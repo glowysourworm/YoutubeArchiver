@@ -4,6 +4,9 @@ import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.YoutubeArchiverEntityBase;
+import YoutubeArchiverDatabase.Model.YoutubeChannel;
+import YoutubeArchiverDatabase.Model.YoutubeVideo;
+import YoutubeArchiverDatabase.Model.YoutubeVideoExtension;
 import YoutubeArchiverDatabase.Service.YoutubeArchiverDatabaseConnection;
 import YoutubeArchiverDatabase.Service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
@@ -213,21 +216,27 @@ public class EntityController implements IYoutubeArchiverController
 
         try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
         {
-            var youtubeChannel = connection.GetChannel(response.payload.channelId);
-            var youtubeVideo = connection.GetVideo(response.payload.id);
+            var youtubeChannel = connection.GetEntity(YoutubeChannel.class, response.payload.channelId);
+            var youtubeVideo = connection.GetEntity(YoutubeVideo.class, response.payload.id);
+            var youtubeVideoExt = connection.GetEntity(YoutubeVideoExtension.class, response.payload.id);
 
             // YoutubeChannel: Add (only)
             if (youtubeChannel == null)
             {
-                youtubeChannel = YoutubeEntityMapper.CreateNew(response.payload.channelId, false);
-                connection.AddUpdate(youtubeChannel);
+                youtubeChannel = YoutubeEntityMapper.Map(response.payload);
+                connection.AddUpdateHashedEntity(youtubeChannel);
             }
 
             // YoutubeVideo: Add / Update
             if (youtubeVideo == null)
+            {
                 youtubeVideo = YoutubeEntityMapper.Map(youtubeChannel, response.payload);
+                youtubeVideoExt = YoutubeEntityMapper.Map(youtubeVideo,response.payload,"",false, false);
+            }
+
 
             connection.AddUpdate(youtubeVideo);
+            connection.AddUpdate(youtubeVideoExt);
         }
         catch ( Exception e)
         {

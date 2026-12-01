@@ -14,7 +14,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 import tools.jackson.databind.DeserializationFeature;
-import tools.jackson.databind.ObjectMapper;
 
 import java.io.FileReader;
 import java.io.IOException;
@@ -102,13 +101,8 @@ public class MainApplication extends Application
         {
             ApplicationHelpers.Log(LogMessage.Info("Reading Configuration File:  " + CONFIGURATION_FILE));
 
-            // Jackson:  Java <-> JSON API (premier Java JSON API; using tools v3.x.x)
-            var mapper = new ObjectMapper();
-
-            // no...THIS one will work.
-            mapper = mapper.rebuild()
-                    .configure(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, false)
-                    .build();
+            // Create Mapper
+            var mapper = ApplicationHelpers.CreateMapper(false);
 
             var fileContents = fileBuffer.readAllAsString();
 
