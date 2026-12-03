@@ -1,12 +1,21 @@
 package com.youtubearchiver.youtubearchiver.UIModel;
 
 import YoutubeArchiverDatabase.Model.YoutubeArchiverTrackedEntity;
+import javafx.geometry.Pos;
 import javafx.scene.control.TableCell;
 
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 public class ReadonlyInstantTableCell extends TableCell<YoutubeArchiverTrackedEntity, Instant>
 {
+    public ReadonlyInstantTableCell()
+    {
+        // Alignment of cell contents (CSS property)
+        setAlignment(Pos.CENTER_LEFT);
+    }
+
     @Override
     protected void updateItem(Instant item, boolean empty)
     {
@@ -21,7 +30,11 @@ public class ReadonlyInstantTableCell extends TableCell<YoutubeArchiverTrackedEn
         }
         else
         {
-            setText(item.toString());
+            var localFormatter = DateTimeFormatter.ofPattern("MM/dd/yyyy hh:mm a z")
+                                                  .withZone(ZoneId.systemDefault());
+            var localString = localFormatter.format(item);
+
+            setText(localString);
         }
     }
 }

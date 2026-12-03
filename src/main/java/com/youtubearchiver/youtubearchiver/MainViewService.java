@@ -29,6 +29,11 @@ public class MainViewService
         return LoadImpl("channel-view.fxml");
     }
 
+    public Parent LoadVideoView() throws IOException, IllegalStateException
+    {
+        return LoadImpl("video-view.fxml");
+    }
+
     private Parent LoadImpl(String viewName) throws IOException
     {
         // FXML Loader

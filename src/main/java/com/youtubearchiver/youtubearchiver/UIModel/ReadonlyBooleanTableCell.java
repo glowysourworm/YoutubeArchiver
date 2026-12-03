@@ -1,6 +1,7 @@
 package com.youtubearchiver.youtubearchiver.UIModel;
 
 import YoutubeArchiverDatabase.Model.YoutubeArchiverTrackedEntity;
+import javafx.geometry.Pos;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TableCell;
 
@@ -22,6 +23,9 @@ public class ReadonlyBooleanTableCell extends TableCell<YoutubeArchiverTrackedEn
 
         // Cell is not applicable to the column
         this.applicabilityPredicate = applicabilityPredicate;
+
+        // Alignment of cell contents (CSS property)
+        setAlignment(Pos.CENTER);
     }
 
     @Override
@@ -38,21 +42,23 @@ public class ReadonlyBooleanTableCell extends TableCell<YoutubeArchiverTrackedEn
         }
         else
         {
-//            // Row Entity
-//            var entity = getTableRow().getItem();
-//
-//            if (this.applicabilityPredicate.test(entity))
-//            {
-//                // Set Value
-//                this.checkBox.setSelected(item);
-//
-//                // Set Graphic
-//                setGraphic(this.checkBox);
-//            }
-//            else
-//            {
-//                setGraphic(new Label("N/A"));
-//            }
+            // Row Entity
+            var entity = getTableRow().getItem();
+
+            if (this.applicabilityPredicate.test(entity))
+            {
+                // Set Value
+                this.checkBox.setSelected(item);
+
+                // Set Graphic
+                setText(null);
+                setGraphic(this.checkBox);
+            }
+            else
+            {
+                setText("N/A");
+                setGraphic(null);
+            }
         }
     }
 }

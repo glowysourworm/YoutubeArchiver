@@ -23,3 +23,14 @@
     /* -fx-background-insets: 5px; */
     /* -fx-border-insets: 10px 10px 10px 10px; */
 }
+
+.table-view .column-header .label
+{
+    -fx-alignment: center-left; /* Options: center-left, center, center-right */
+    -fx-padding: 2px;
+}
+#deleted .label,
+#deletedOnline .label
+{
+    -fx-alignment: center !important;
+}

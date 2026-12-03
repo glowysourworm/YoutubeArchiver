@@ -20,7 +20,6 @@ import com.youtubearchiver.youtubearchiver.Event.YoutubeVideoMetadataCompleteEve
 import com.youtubearchiver.youtubearchiver.MainViewService;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeDownloaderService;
 import com.youtubearchiver.youtubearchiver.UIModel.*;
-import com.youtubearchiver.youtubearchiver.Utility.FXTableViewHelpers;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -30,10 +29,7 @@ import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Parent;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TreeItem;
-import javafx.scene.control.TreeView;
+import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
 import javafx.stage.Stage;
 
@@ -51,7 +47,7 @@ public class EntityController implements IYoutubeArchiverController
     @FXML protected TreeView<EntityTreeCellData> entityTreeView;
     @FXML private TableView<YoutubeArchiverTrackedEntity> entityTableView;
 
-    // Tree Items
+    // Entity Tree
     TreeItem<EntityTreeCellData> rootItem = new TreeItem<>(new EntityTreeCellData("Youtube Archiver"));
     TreeItem<EntityTreeCellData> channelsItem = new TreeItem<>(new EntityTreeCellData("Channels"));
     TreeItem<EntityTreeCellData> videosItem = new TreeItem<>(new EntityTreeCellData("Videos"));
@@ -60,6 +56,9 @@ public class EntityController implements IYoutubeArchiverController
     TreeItem<EntityTreeCellData> commentsItem = new TreeItem<>(new EntityTreeCellData("Comments"));
     TreeItem<EntityTreeCellData> commentHistoryItem = new TreeItem<>(new EntityTreeCellData("Comments (history)"));
     TreeItem<EntityTreeCellData> localCommentsItem = new TreeItem<>(new EntityTreeCellData("Comments (local)"));
+
+    // Entity List
+    Class<? extends YoutubeArchiverTrackedEntity> currentEntityType;
 
     // Data Sources (NOTE:  These had to be specific classes; and not the abstract parent class!)
     protected ObservableList<YoutubeArchiverTrackedEntity> tableViewListSource;
@@ -71,6 +70,7 @@ public class EntityController implements IYoutubeArchiverController
     public EntityController()
     {
         this.configuration = null;
+        this.currentEntityType = null;
 
         // Services:  We're going to perform some basic yt-dlp requests
         //
@@ -128,13 +128,15 @@ public class EntityController implements IYoutubeArchiverController
         this.entityTreeView.setCellFactory(TreeView -> new EntityTreeCell());
 
         // Entity Table View
-        var titleColumn = new TableColumn<YoutubeArchiverTrackedEntity, String>("Title");
+        var idColumn = new TableColumn<YoutubeArchiverTrackedEntity, String>("Id");
+        var titleColumn = new TableColumn<YoutubeArchiverTrackedEntity, String>("Name");
         var dateCreatedColumn = new TableColumn<YoutubeArchiverTrackedEntity, Instant>("Date Created");
         var dateModifiedColumn  =  new TableColumn<YoutubeArchiverTrackedEntity, Instant>("Date Modified");
         var deletedColumn = new TableColumn<YoutubeArchiverTrackedEntity, Boolean>("Deleted");
         var deletedOnlineColumn = new  TableColumn<YoutubeArchiverTrackedEntity, Boolean>("Deleted Online");
-        var linkColumn = new TableColumn<YoutubeArchiverTrackedEntity, YoutubeArchiverTrackedEntity>("");
+        var linkColumn = new TableColumn<YoutubeArchiverTrackedEntity, YoutubeArchiverTrackedEntity>("Origin");
 
+        idColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getId()));
         titleColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().GetName()));
         dateCreatedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue().getDateCreated()));
         dateModifiedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue().getDateModified()));
@@ -142,6 +144,7 @@ public class EntityController implements IYoutubeArchiverController
         deletedOnlineColumn.setCellValueFactory(data -> new SimpleBooleanProperty(data.getValue().getDeletedOnline()));
         linkColumn.setCellValueFactory(data -> new SimpleObjectProperty<YoutubeArchiverTrackedEntity>(data.getValue()));
 
+        idColumn.setCellFactory(column -> new ReadonlyStringTableCell());
         titleColumn.setCellFactory(column -> new ReadonlyStringTableCell());
         dateCreatedColumn.setCellFactory(column -> new ReadonlyInstantTableCell());
         dateModifiedColumn.setCellFactory(column -> new ReadonlyInstantTableCell());
@@ -149,9 +152,27 @@ public class EntityController implements IYoutubeArchiverController
         deletedOnlineColumn.setCellFactory(column -> new ReadonlyBooleanTableCell(item -> !item.isLocal()));
         linkColumn.setCellFactory(column -> new EntityLinkTableCell());
 
-        this.entityTableView.getColumns().addAll(titleColumn, deletedColumn, deletedOnlineColumn, dateCreatedColumn, dateModifiedColumn, linkColumn);
+        deletedColumn.setId("deleted");
+        deletedOnlineColumn.setId("deletedOnline");
+
+        this.entityTableView.getColumns().addAll(idColumn, titleColumn, deletedColumn, deletedOnlineColumn, dateCreatedColumn, dateModifiedColumn, linkColumn);
         this.entityTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         this.entityTableView.setItems(this.tableViewListSource);
+
+        // Row Events:  Naviate to Entity Tab
+        this.entityTableView.setRowFactory(data ->
+        {
+            var row = new TableRow<YoutubeArchiverTrackedEntity>();
+
+            row.setOnMouseClicked(event ->
+            {
+                // Double Click
+                if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2)
+                    CreateEntityTab(row.getItem());
+            });
+
+            return row;
+        });
 
         // Youtube Archiver: Channels, Videos, ...
         //
@@ -166,13 +187,9 @@ public class EntityController implements IYoutubeArchiverController
         // Tree View UI Interaction
         this.entityTreeView.setOnMouseClicked(event ->
         {
-            // Single Click:  Open Entity List
+            // Single Click:  Open Entity List (sets current entity type)
             if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 1)
-                OnTreeViewLoadEntityList(this.entityTreeView.getSelectionModel().getSelectedItem());
-
-//            // Double Click:  Open Entity Tab
-//            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2)
-//                OnTreeViewItemNavigate(this.entityTreeView.getSelectionModel().getSelectedItem());
+                OnTreeViewSingleClick(this.entityTreeView.getSelectionModel().getSelectedItem());
         });
 
         this.entityTreeView.setRoot(this.rootItem);
@@ -236,45 +253,46 @@ public class EntityController implements IYoutubeArchiverController
         }
     }
 
-    private void OnTreeViewLoadEntityList(TreeItem<EntityTreeCellData> treeItem)
+    private void OnTreeViewSingleClick(TreeItem<EntityTreeCellData> treeItem)
     {
-        Class<? extends YoutubeArchiverTrackedEntity> type = null;
+        // Reset
+        this.currentEntityType = null;
 
         // Channels
         if (treeItem == this.channelsItem)
-            type = YoutubeChannel.class;
+            this.currentEntityType = YoutubeChannel.class;
 
         // Videos
         else if (treeItem == this.videosItem)
-            type = YoutubeVideo.class;
+            this.currentEntityType = YoutubeVideo.class;
 
         // Users
         else if (treeItem == this.usersItem)
-            type = YoutubeUser.class;
+            this.currentEntityType = YoutubeUser.class;
 
         // User Groups
         else if (treeItem == this.userGroupsItem)
-            type = UserGroup.class;
+            this.currentEntityType = UserGroup.class;
 
         // Comments
         else if (treeItem == this.commentsItem)
-            type = YoutubeComment.class;
+            this.currentEntityType = YoutubeComment.class;
 
         // Local Comments
         else if (treeItem == this.localCommentsItem)
-            type = LocalComment.class;
+            this.currentEntityType = LocalComment.class;
 
-        if (type != null)
+        if (this.currentEntityType != null)
         {
             try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
             {
-                var entities = connection.GetEntities(type);
+                var entities = connection.GetEntities(this.currentEntityType);
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
 
                 // Auto-Resize
-                FXTableViewHelpers.AutoResizeColumns(this.entityTableView);
+                // FXTableViewHelpers.AutoResizeColumns(this.entityTableView);
             }
             catch (Exception e)
             {
@@ -283,14 +301,24 @@ public class EntityController implements IYoutubeArchiverController
         }
     }
 
-    private void OnTreeViewItemNavigate(TreeItem<EntityTreeCellData> treeItem)
+    private void CreateEntityTab(YoutubeArchiverTrackedEntity entity)
     {
         try
         {
             Parent view = null;
+            String label = "";
 
-            if (treeItem == this.channelsItem)
+            if (entity.getClass() == YoutubeChannel.class)
+            {
                 view = this.mainViewService.LoadChannelView();
+                label = String.format("Channel (%1s)", entity.GetName());
+            }
+            if (entity.getClass() == YoutubeVideo.class)
+            {
+                view = this.mainViewService.LoadVideoView();
+                label = String.format("Video (%1s)", entity.GetName());
+            }
+
 
             // -> Event Aggregator (load view)
             if (view != null)
