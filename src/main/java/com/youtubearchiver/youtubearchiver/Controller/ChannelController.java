@@ -3,6 +3,7 @@ package com.youtubearchiver.youtubearchiver.Controller;
 import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Model.YoutubeVideo;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
+import com.youtubearchiver.youtubearchiver.MainViewService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -74,7 +75,7 @@ public class ChannelController implements IYoutubeArchiverController
     ///
     /// @param primaryStage Primary stage - owner of dialog windows
     @Override
-    public void SetPrimaryStage(Stage primaryStage)
+    public void SetUI(Stage primaryStage, MainViewService mainViewService)
     {
 
     }

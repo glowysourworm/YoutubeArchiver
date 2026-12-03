@@ -2,6 +2,7 @@ package com.youtubearchiver.youtubearchiver.Dialog.Controller;
 
 import YoutubeArchiverDatabase.Configuration;
 import com.youtubearchiver.youtubearchiver.Dialog.Model.GetChannelDialogModel;
+import com.youtubearchiver.youtubearchiver.MainViewService;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
@@ -58,7 +59,7 @@ public class GetChannelDialogController extends DialogControllerBase
     ///
     /// @param primaryStage Primary stage - owner of dialog windows
     @Override
-    public void SetPrimaryStage(Stage primaryStage)
+    public void SetUI(Stage primaryStage, MainViewService mainViewService)
     {
         this.primaryStage = primaryStage;
     }

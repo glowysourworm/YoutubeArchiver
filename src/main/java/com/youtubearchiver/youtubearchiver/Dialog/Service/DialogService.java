@@ -7,6 +7,7 @@ import com.youtubearchiver.youtubearchiver.ControllerFactory;
 import com.youtubearchiver.youtubearchiver.Dialog.Controller.DialogControllerBase;
 import com.youtubearchiver.youtubearchiver.Dialog.Model.DialogModelBase;
 import com.youtubearchiver.youtubearchiver.MainApplication;
+import com.youtubearchiver.youtubearchiver.MainViewService;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -15,12 +16,12 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class DialogService implements IYoutubeArchiverInitializer
 {
     private Configuration configuration;
     private Stage primaryStage;
+    private MainViewService mainViewService;
 
     /// Initializes the component with the application configuration
     ///
@@ -42,22 +43,21 @@ public class DialogService implements IYoutubeArchiverInitializer
 
     /// Sets primary stage from the main application
     /// @param primaryStage Primary stage - owner of dialog windows
-    public void SetPrimaryStage(Stage primaryStage)
+    public void SetUI(Stage primaryStage, MainViewService mainViewService)
     {
         this.primaryStage = primaryStage;
+        this.mainViewService = mainViewService;
     }
 
     /// FXML LOADER PATTERN:  The FXMLLoader does not allow for a controller inheritance
     ///                       pattern
     private <T extends IYoutubeArchiverController> T GetController(Class<?> type)
     {
-        var dialogController = new AtomicReference<T>();
-
         try
         {
-            dialogController.set((T)ControllerFactory.CreateController(type));
+            var factory = new ControllerFactory(this.configuration, this.mainViewService, this.primaryStage);
 
-            return dialogController.get();
+            return (T)factory.CreateController(type);
         }
         catch (Exception e)
         {

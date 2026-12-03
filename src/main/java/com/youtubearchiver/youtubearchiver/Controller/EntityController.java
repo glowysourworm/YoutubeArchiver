@@ -3,10 +3,7 @@ package com.youtubearchiver.youtubearchiver.Controller;
 import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Model.YoutubeArchiverEntityBase;
-import YoutubeArchiverDatabase.Model.YoutubeChannel;
-import YoutubeArchiverDatabase.Model.YoutubeVideo;
-import YoutubeArchiverDatabase.Model.YoutubeVideoExtension;
+import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Service.YoutubeArchiverDatabaseConnection;
 import YoutubeArchiverDatabase.Service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
@@ -17,8 +14,10 @@ import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderRequest;
 import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderResponse;
 import com.youtubearchiver.youtubearchiver.Dialog.Model.GetChannelDialogModel;
 import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
+import com.youtubearchiver.youtubearchiver.Event.LoadTabEvent;
 import com.youtubearchiver.youtubearchiver.Event.YoutubeChannelVideoListCompleteEvent;
 import com.youtubearchiver.youtubearchiver.Event.YoutubeVideoMetadataCompleteEvent;
+import com.youtubearchiver.youtubearchiver.MainViewService;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeDownloaderService;
 import com.youtubearchiver.youtubearchiver.UIModel.EntityTreeCell;
 import com.youtubearchiver.youtubearchiver.UIModel.EntityTreeCellData;
@@ -27,9 +26,11 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Parent;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
+import javafx.scene.input.MouseButton;
 import javafx.stage.Stage;
 
 import java.util.ArrayList;
@@ -37,17 +38,20 @@ import java.util.List;
 
 public class EntityController implements IYoutubeArchiverController
 {
-    // Configuration
+    // Configuration, UI Services
     private Configuration configuration;
+    private MainViewService mainViewService;
 
     // UI Elements
     @FXML protected TreeView<EntityTreeCellData> entityTreeView;
     @FXML private ListView<YoutubeArchiverEntityBase> entityListView;
 
     // Tree Items
+    TreeItem<EntityTreeCellData> rootItem = new TreeItem<>(new EntityTreeCellData("Youtube Archiver"));
     TreeItem<EntityTreeCellData> channelsItem = new TreeItem<>(new EntityTreeCellData("Channels"));
     TreeItem<EntityTreeCellData> videosItem = new TreeItem<>(new EntityTreeCellData("Videos"));
     TreeItem<EntityTreeCellData> usersItem = new TreeItem<>(new EntityTreeCellData("Users"));
+    TreeItem<EntityTreeCellData> userGroupsItem = new TreeItem<>(new EntityTreeCellData("User Groups"));
     TreeItem<EntityTreeCellData> commentsItem = new TreeItem<>(new EntityTreeCellData("Comments"));
     TreeItem<EntityTreeCellData> commentHistoryItem = new TreeItem<>(new EntityTreeCellData("Comments (history)"));
     TreeItem<EntityTreeCellData> localCommentsItem = new TreeItem<>(new EntityTreeCellData("Comments (local)"));
@@ -123,16 +127,26 @@ public class EntityController implements IYoutubeArchiverController
 
         // Youtube Archiver: Channels, Videos, ...
         //
-        var root = new TreeItem<>(new  EntityTreeCellData("Youtube Archiver"));
+        this.rootItem.getChildren().add(this.channelsItem);
+        this.rootItem.getChildren().add(this.videosItem);
+        this.rootItem.getChildren().add(this.usersItem);
+        this.rootItem.getChildren().add(this.userGroupsItem);
+        this.rootItem.getChildren().add(this.commentsItem);
+        this.rootItem.getChildren().add(this.commentHistoryItem);
+        this.rootItem.getChildren().add(this.localCommentsItem);
 
-        root.getChildren().add(this.channelsItem);
-        root.getChildren().add(this.videosItem);
-        root.getChildren().add(this.usersItem);
-        root.getChildren().add(this.commentsItem);
-        root.getChildren().add(this.commentHistoryItem);
-        root.getChildren().add(this.localCommentsItem);
+        // Tree View UI Interaction
+        this.entityTreeView.setOnMouseClicked(event ->
+        {
+            // Double Click
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2)
+                OnTreeViewItemNavigate(this.entityTreeView.getSelectionModel().getSelectedItem());
+        });
 
-        this.entityTreeView.setRoot(root);
+        this.entityTreeView.setRoot(this.rootItem);
+
+        // -> Load Entities (initialize)
+        InitializeEntityData();
     }
 
     /// Returns model object for this controller. This would be the root object needed by the
@@ -149,9 +163,10 @@ public class EntityController implements IYoutubeArchiverController
     ///
     /// @param primaryStage Primary stage - owner of dialog windows
     @Override
-    public void SetPrimaryStage(Stage primaryStage)
+    public void SetUI(Stage primaryStage, MainViewService mainViewService)
     {
-        this.dialogService.SetPrimaryStage(primaryStage);
+        this.mainViewService = mainViewService;
+        this.dialogService.SetUI(primaryStage, mainViewService);
     }
 
     public void getMyChannelsClicked(ActionEvent actionEvent)
@@ -186,6 +201,63 @@ public class EntityController implements IYoutubeArchiverController
         catch (Exception e)
         {
             throw new IllegalStateException("Unable to show modal dialog", e);
+        }
+    }
+
+    private void OnTreeViewItemNavigate(TreeItem<EntityTreeCellData> treeItem)
+    {
+        try
+        {
+            Parent view = null;
+
+            if (treeItem == this.channelsItem)
+                view = this.mainViewService.LoadChannelView();
+
+            // -> Event Aggregator (load view)
+            if (view != null)
+            {
+                EventAggregator.GetEvent(LoadTabEvent.class).Publish(view);
+            }
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error load FXML view", e));
+        }
+    }
+
+    // Runs query for initial data for the entity tree
+    private void InitializeEntityData()
+    {
+        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
+        {
+            var channels = connection.GetEntities(YoutubeChannel.class);
+            var videos = connection.GetEntities(YoutubeVideo.class);
+            var users = connection.GetEntities(YoutubeUser.class);
+            var userGroups = connection.GetEntities(UserGroup.class);
+            var comments = connection.GetEntities(YoutubeComment.class);
+            var commentsHistorical =  connection.GetEntities(YoutubeCommentHistorical.class);
+            var commentsLocal = connection.GetEntities(LocalComment.class);
+
+            this.channelsItem.getValue().countTotal = channels.size();
+            this.videosItem.getValue().countTotal = videos.size();
+            this.usersItem.getValue().countTotal = users.size();
+            this.userGroupsItem.getValue().countTotal = userGroups.size();
+            this.commentsItem.getValue().countTotal = comments.size();
+            this.commentHistoryItem.getValue().countTotal = commentsHistorical.size();
+            this.localCommentsItem.getValue().countTotal = commentsLocal.size();
+
+            // Total
+            this.rootItem.getValue().countTotal = channels.size() +
+                                                  videos.size() +
+                                                  users.size() +
+                                                  userGroups.size() +
+                                                  comments.size() +
+                                                  commentsHistorical.size() +
+                                                  commentsLocal.size();
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
         }
     }
 
@@ -227,16 +299,25 @@ public class EntityController implements IYoutubeArchiverController
                 connection.AddUpdateHashedEntity(youtubeChannel);
             }
 
+            // YoutubeVideo (hashed) <- YoutubeVideoExtension (non-hashed)
+
             // YoutubeVideo: Add / Update
             if (youtubeVideo == null)
             {
                 youtubeVideo = YoutubeEntityMapper.Map(youtubeChannel, response.payload);
-                youtubeVideoExt = YoutubeEntityMapper.Map(youtubeVideo,response.payload,"",false, false);
+
+                connection.AddUpdateHashedEntity(youtubeVideo);
             }
 
+            // YoutubeVideoExtension: Add / Update
+            if (youtubeVideoExt == null)
+            {
+                // NOTE:  Have to requery "transient" instance of the YoutubeVideo
+                youtubeVideo = connection.GetEntity(YoutubeVideo.class, response.payload.id);
+                youtubeVideoExt = YoutubeEntityMapper.Map(youtubeVideo, response.payload,"",false, false);
 
-            connection.AddUpdate(youtubeVideo);
-            connection.AddUpdate(youtubeVideoExt);
+                connection.AddUpdate(youtubeVideoExt);
+            }
         }
         catch ( Exception e)
         {

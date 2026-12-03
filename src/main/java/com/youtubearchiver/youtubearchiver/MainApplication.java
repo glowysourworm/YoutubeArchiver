@@ -8,12 +8,9 @@ import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Event.*;
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
-import tools.jackson.databind.DeserializationFeature;
 
 import java.io.FileReader;
 import java.io.IOException;
@@ -34,6 +31,9 @@ public class MainApplication extends Application
 
     // Main Scene (passed in at the "start" method)
     private Scene mainScene;
+
+    // Primary FXML Loader
+    private MainViewService mainViewService;
 
     private boolean initializationError;
 
@@ -65,6 +65,7 @@ public class MainApplication extends Application
         // Event Aggregator:  Experimenting with event aggregator pattern.. The observable
         //                    pattern will work here as well.
         //
+        EventAggregator.RegisterEvent(new LoadTabEvent());
         EventAggregator.RegisterEvent(new LogMessageEvent());
         EventAggregator.RegisterEvent(new YoutubeEntityResultEvent());
         EventAggregator.RegisterEvent(new YoutubeAudioDownloadCompleteEvent());
@@ -152,28 +153,11 @@ public class MainApplication extends Application
             System.exit(1);
         }
 
-        // FXML Loader
-        FXMLLoader fxmlLoader = new FXMLLoader(MainApplication.class.getResource("main-view.fxml"));
+        // -> Main View Service (initialize)
+        this.mainViewService = new MainViewService(this.configuration, mainStage);
 
-        // Controller Factory / Configuration
-        ControllerFactory.SetConfiguration(this.configuration);
-
-        // -> Set Controller Factory
-        fxmlLoader.setControllerFactory(type ->
-        {
-            try
-            {
-                return ControllerFactory.CreateController(type);
-            }
-            catch (Exception e)
-            {
-                // This will contain the error detail. We need to throw
-                throw new IllegalStateException(e);
-            }
-        });
-
-        // Load Control Tree (instantiates controllers)
-        var parent = (Parent)fxmlLoader.load();
+        // -> Main View (load)
+        var parent = this.mainViewService.LoadMainView();
 
         // Create Scene
         this.mainScene = new Scene(parent, 800, 600);

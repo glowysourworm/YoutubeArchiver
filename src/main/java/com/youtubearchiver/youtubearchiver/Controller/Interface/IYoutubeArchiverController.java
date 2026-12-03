@@ -1,6 +1,7 @@
 package com.youtubearchiver.youtubearchiver.Controller.Interface;
 
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
+import com.youtubearchiver.youtubearchiver.MainViewService;
 import javafx.stage.Stage;
 
 public interface IYoutubeArchiverController extends IYoutubeArchiverInitializer
@@ -12,5 +13,6 @@ public interface IYoutubeArchiverController extends IYoutubeArchiverInitializer
 
     /// Sets primary stage from the main application
     /// @param primaryStage Primary stage - owner of dialog windows
-    void SetPrimaryStage(Stage primaryStage);
+    /// @param mainViewService Service used to create FXML views
+    void SetUI(Stage primaryStage, MainViewService mainViewService);
 }

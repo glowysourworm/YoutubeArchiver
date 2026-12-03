@@ -3,6 +3,7 @@ package com.youtubearchiver.youtubearchiver.Dialog.Controller;
 import YoutubeArchiverDatabase.Configuration;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.Dialog.Model.DialogModelBase;
+import com.youtubearchiver.youtubearchiver.MainViewService;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.layout.AnchorPane;
@@ -55,7 +56,7 @@ public class DialogControllerBase implements IYoutubeArchiverController
     ///
     /// @param primaryStage Primary stage - owner of dialog windows
     @Override
-    public void SetPrimaryStage(Stage primaryStage)
+    public void SetUI(Stage primaryStage, MainViewService mainViewService)
     {
         throw new UnsupportedOperationException("Must inherit and use SetPrimaryStage method");
     }

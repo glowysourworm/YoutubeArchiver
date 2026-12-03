@@ -1,12 +1,13 @@
 package com.youtubearchiver.youtubearchiver.Controller;
 
 import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Event.EventAggregator;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
+import com.youtubearchiver.youtubearchiver.Event.LoadTabEvent;
+import com.youtubearchiver.youtubearchiver.MainViewService;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.SplitPane;
-import javafx.scene.control.TabPane;
-import javafx.scene.control.ToolBar;
+import javafx.scene.Parent;
+import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -18,8 +19,9 @@ import java.util.Arrays;
 
 public class MainController implements IYoutubeArchiverController
 {
-    // Configuration
+    // Configuration, UI Services
     protected Configuration configuration;
+    protected MainViewService mainViewService;
 
     // UI Elements (main-view.fxml)
     @FXML private SplitPane mainSplitPane;
@@ -71,9 +73,9 @@ public class MainController implements IYoutubeArchiverController
     ///
     /// @param primaryStage Primary stage - owner of dialog windows
     @Override
-    public void SetPrimaryStage(Stage primaryStage)
+    public void SetUI(Stage primaryStage, MainViewService mainViewService)
     {
-
+        this.mainViewService = mainViewService;
     }
 
     @FXML
@@ -108,6 +110,9 @@ public class MainController implements IYoutubeArchiverController
         icon.setFill(Color.BLACK);
 
         this.toggleConsoleButton.setGraphic(icon);
+
+        // Event Aggregator
+        EventAggregator.GetEvent(LoadTabEvent.class).Subscribe(this::OnTabLoaded);
     }
 
     @FXML
@@ -146,5 +151,13 @@ public class MainController implements IYoutubeArchiverController
 
         // -> Divider Position (calls handler)
         this.mainSplitPane.setDividerPositions(nextDividerPosition);
+    }
+
+    private void OnTabLoaded(Parent tabView)
+    {
+        var tab = new Tab("TAB");
+        tab.setClosable(true);
+
+        this.mainTabPane.getTabs().add(tab);
     }
 }
