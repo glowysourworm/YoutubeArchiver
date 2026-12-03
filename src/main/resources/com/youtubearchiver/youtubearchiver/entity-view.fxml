@@ -42,7 +42,7 @@
         <AnchorPane>
 
             <!-- Entity List -->
-            <ListView fx:id="entityListView"
+            <TableView fx:id="entityTableView"
                       AnchorPane.bottomAnchor="0"
                       AnchorPane.topAnchor="0"
                       AnchorPane.leftAnchor="0"

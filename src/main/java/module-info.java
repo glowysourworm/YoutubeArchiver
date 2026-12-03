@@ -17,6 +17,8 @@ module com.youtubearchiver.youtubearchiver
     requires org.kordamp.ikonli.core;
     requires org.kordamp.ikonli.fontawesome;
     requires java.management;
+    requires java.desktop;
+    requires jdk.xml.dom;
 
     opens com.youtubearchiver.youtubearchiver to javafx.fxml;
     opens com.youtubearchiver.youtubearchiver.Controller to javafx.fxml;
