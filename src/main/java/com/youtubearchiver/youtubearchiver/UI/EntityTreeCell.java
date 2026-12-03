@@ -1,4 +1,4 @@
-package com.youtubearchiver.youtubearchiver.UIModel;
+package com.youtubearchiver.youtubearchiver.UI;
 
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;

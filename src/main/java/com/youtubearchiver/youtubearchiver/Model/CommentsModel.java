@@ -1,21 +1,33 @@
 package com.youtubearchiver.youtubearchiver.Model;
 
+import YoutubeArchiverDatabase.Model.YoutubeArchiverTrackedEntity;
 import YoutubeArchiverDatabase.Model.YoutubeComment;
 import com.youtubearchiver.youtubearchiver.DataModel.Comment;
+import javafx.scene.Parent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-public class CommentsModel
+public class CommentsModel<T extends YoutubeArchiverTrackedEntity> extends DisplayDataModelBase
 {
     public final HashMap<String, Comment> rootComments;
     public final HashMap<String, Comment> allComments;
 
+    public CommentsModel()
+    {
+        super(null, null, null);
+
+        this.rootComments = new HashMap<>();
+        this.allComments = new HashMap<>();
+    }
+
     /// Creates a comment model by linking together the YoutubeComment entities recursively
     /// @param comments Raw comment entities (parent entity should be loaded)
-    public CommentsModel(List<YoutubeComment> comments)
+    public CommentsModel(Parent view, T relatedEntity, String header, List<YoutubeComment> comments)
     {
+        super(view, relatedEntity, header);
+
         this.rootComments = new HashMap<>();
         this.allComments = new HashMap<>();
 

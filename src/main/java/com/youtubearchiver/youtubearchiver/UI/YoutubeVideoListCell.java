@@ -1,4 +1,4 @@
-package com.youtubearchiver.youtubearchiver.UIModel;
+package com.youtubearchiver.youtubearchiver.UI;
 
 import YoutubeArchiverDatabase.Model.YoutubeVideo;
 import javafx.scene.control.Label;

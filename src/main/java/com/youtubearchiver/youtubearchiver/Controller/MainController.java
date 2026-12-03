@@ -3,10 +3,11 @@ package com.youtubearchiver.youtubearchiver.Controller;
 import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
-import com.youtubearchiver.youtubearchiver.Event.LoadTabEvent;
+import com.youtubearchiver.youtubearchiver.Event.LoadChannelTabEvent;
+import com.youtubearchiver.youtubearchiver.Event.LoadVideoTabEvent;
 import com.youtubearchiver.youtubearchiver.MainViewService;
+import com.youtubearchiver.youtubearchiver.Model.DisplayDataModelBase;
 import javafx.fxml.FXML;
-import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.VBox;
@@ -112,7 +113,8 @@ public class MainController implements IYoutubeArchiverController
         this.toggleConsoleButton.setGraphic(icon);
 
         // Event Aggregator
-        EventAggregator.GetEvent(LoadTabEvent.class).Subscribe(this::OnTabLoaded);
+        EventAggregator.GetEvent(LoadChannelTabEvent.class).Subscribe(this::OnTabLoaded);
+        EventAggregator.GetEvent(LoadVideoTabEvent.class).Subscribe(this::OnTabLoaded);
     }
 
     @FXML
@@ -153,7 +155,7 @@ public class MainController implements IYoutubeArchiverController
         this.mainSplitPane.setDividerPositions(nextDividerPosition);
     }
 
-    private void OnTabLoaded(Parent tabView)
+    private void OnTabLoaded(DisplayDataModelBase data)
     {
         var tab = new Tab("TAB");
         tab.setClosable(true);

@@ -29,8 +29,13 @@
     -fx-alignment: center-left; /* Options: center-left, center, center-right */
     -fx-padding: 2px;
 }
-#deleted .label,
-#deletedOnline .label
+#deletedColumn .label,
+#deletedOnlineColumn .label
 {
-    -fx-alignment: center !important;
+    -fx-alignment: center;
+}
+
+#linkColumn .label
+{
+    -fx-alignment: center-right;
 }

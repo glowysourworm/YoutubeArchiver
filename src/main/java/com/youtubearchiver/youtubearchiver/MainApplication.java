@@ -65,7 +65,11 @@ public class MainApplication extends Application
         // Event Aggregator:  Experimenting with event aggregator pattern.. The observable
         //                    pattern will work here as well.
         //
-        EventAggregator.RegisterEvent(new LoadTabEvent());
+        EventAggregator.RegisterEvent(new LoadChannelTabEvent());
+        EventAggregator.RegisterEvent(new LoadUserCommentsTabEvent());
+        EventAggregator.RegisterEvent(new LoadUserTabEvent());
+        EventAggregator.RegisterEvent(new LoadVideoCommentsTabEvent());
+        EventAggregator.RegisterEvent(new LoadVideoTabEvent());
         EventAggregator.RegisterEvent(new LogMessageEvent());
         EventAggregator.RegisterEvent(new YoutubeEntityResultEvent());
         EventAggregator.RegisterEvent(new YoutubeAudioDownloadCompleteEvent());

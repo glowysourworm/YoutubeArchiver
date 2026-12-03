@@ -1,4 +1,4 @@
-package com.youtubearchiver.youtubearchiver.UIModel;
+package com.youtubearchiver.youtubearchiver.UI;
 
 import YoutubeArchiverDatabase.Model.YoutubeArchiverTrackedEntity;
 import javafx.geometry.HPos;

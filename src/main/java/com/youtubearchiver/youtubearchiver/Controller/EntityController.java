@@ -14,12 +14,15 @@ import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderRequest;
 import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderResponse;
 import com.youtubearchiver.youtubearchiver.Dialog.Model.GetChannelDialogModel;
 import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
-import com.youtubearchiver.youtubearchiver.Event.LoadTabEvent;
+import com.youtubearchiver.youtubearchiver.Event.LoadChannelTabEvent;
+import com.youtubearchiver.youtubearchiver.Event.LoadVideoTabEvent;
 import com.youtubearchiver.youtubearchiver.Event.YoutubeChannelVideoListCompleteEvent;
 import com.youtubearchiver.youtubearchiver.Event.YoutubeVideoMetadataCompleteEvent;
 import com.youtubearchiver.youtubearchiver.MainViewService;
+import com.youtubearchiver.youtubearchiver.Model.ChannelModel;
+import com.youtubearchiver.youtubearchiver.Model.VideoModel;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeDownloaderService;
-import com.youtubearchiver.youtubearchiver.UIModel.*;
+import com.youtubearchiver.youtubearchiver.UI.*;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -28,7 +31,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
 import javafx.stage.Stage;
@@ -152,8 +154,9 @@ public class EntityController implements IYoutubeArchiverController
         deletedOnlineColumn.setCellFactory(column -> new ReadonlyBooleanTableCell(item -> !item.isLocal()));
         linkColumn.setCellFactory(column -> new EntityLinkTableCell());
 
-        deletedColumn.setId("deleted");
-        deletedOnlineColumn.setId("deletedOnline");
+        deletedColumn.setId("deletedColumn");
+        deletedOnlineColumn.setId("deletedOnlineColumn");
+        linkColumn.setId("linkColumn");
 
         this.entityTableView.getColumns().addAll(idColumn, titleColumn, deletedColumn, deletedOnlineColumn, dateCreatedColumn, dateModifiedColumn, linkColumn);
         this.entityTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -305,25 +308,25 @@ public class EntityController implements IYoutubeArchiverController
     {
         try
         {
-            Parent view = null;
-            String label = "";
-
             if (entity.getClass() == YoutubeChannel.class)
             {
-                view = this.mainViewService.LoadChannelView();
-                label = String.format("Channel (%1s)", entity.GetName());
+                var view = this.mainViewService.LoadChannelView();
+                var label = String.format("Channel (%1s)", entity.GetName());
+
+                var payload = new ChannelModel(view, (YoutubeChannel)entity, label, new ArrayList<YoutubeVideo>());
+
+                // -> Publish
+                EventAggregator.GetEvent(LoadChannelTabEvent.class).Publish(payload);
             }
             if (entity.getClass() == YoutubeVideo.class)
             {
-                view = this.mainViewService.LoadVideoView();
-                label = String.format("Video (%1s)", entity.GetName());
-            }
+                var view = this.mainViewService.LoadVideoView();
+                var label = String.format("Video (%1s)", entity.GetName());
 
+                var payload = new VideoModel(view, (YoutubeVideo)entity, label, new ArrayList<YoutubeComment>());
 
-            // -> Event Aggregator (load view)
-            if (view != null)
-            {
-                EventAggregator.GetEvent(LoadTabEvent.class).Publish(view);
+                // -> Publish
+                EventAggregator.GetEvent(LoadVideoTabEvent.class).Publish(payload);
             }
         }
         catch (Exception e)
