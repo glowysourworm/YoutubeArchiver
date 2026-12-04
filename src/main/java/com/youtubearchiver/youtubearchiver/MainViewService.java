@@ -1,22 +1,18 @@
 package com.youtubearchiver.youtubearchiver;
 
-import YoutubeArchiverDatabase.Configuration;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.stage.Stage;
 
 import java.io.IOException;
 
 public class MainViewService
 {
-    private final Configuration configuration;
     private final ControllerFactory controllerFactory;
 
-    public MainViewService(Configuration configuration, Stage primaryStage)
+    public MainViewService(ControllerFactory controllerFactory)
     {
-        this.configuration = configuration;
-        this.controllerFactory = new ControllerFactory(configuration, this, primaryStage);
+        this.controllerFactory = controllerFactory;
     }
 
     public Parent LoadMainView() throws IOException, IllegalStateException

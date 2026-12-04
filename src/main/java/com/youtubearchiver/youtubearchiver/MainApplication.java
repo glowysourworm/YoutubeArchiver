@@ -6,7 +6,9 @@ import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Logging.LogLevel;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
 import com.youtubearchiver.youtubearchiver.Event.*;
+import com.youtubearchiver.youtubearchiver.Service.YoutubeDownloaderService;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -15,13 +17,9 @@ import javafx.stage.Stage;
 import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
 
 public class MainApplication extends Application 
 {
-    // ENVIRONMENT VARIABLE(S)
-    public final static String PYTHON_SCRIPT_FOLDER_KEY = "PYTHON_SCRIPT_FOLDER";
-
     /// Primary configuration file for the application (user-end)
     private final static String CONFIGURATION_FILE = "youtube-archiver.json";
     private final static String CONFIGURATION_YOUTUBE_DATA_DIR_DEFAULT = "youtube-data";
@@ -32,35 +30,20 @@ public class MainApplication extends Application
     // Main Scene (passed in at the "start" method)
     private Scene mainScene;
 
-    // Primary FXML Loader
-    private MainViewService mainViewService;
-
+    // Initialization (here)
     private boolean initializationError;
+
+    // Application Components:  (IOC components)
+    private ControllerFactory controllerFactory;
+    private MainViewService mainViewService;
+    private DialogService dialogService;
+    private YoutubeDownloaderService youtubeDownloaderService;
 
     @Override
     public void init() throws Exception
     {
         // Base class initialization
         super.init();
-
-        // Logging:  Send console to custom stream to include log4j; and
-        //           add custom appender to be able to access log messages.
-        //
-        //           Log messages are forwarded using the EventAggregator.
-        //
-
-        // Custom PrintStream
-        //
-
-        // Redirect System.out to ILogger Info level
-//        System.setOut(new PrintStream(
-//                new SimpleOutputStream(ApplicationHelpers.GetLogger(), LogLevel.Info), true)
-//        );
-//
-//        // Redirect System.err to ILogger Error level
-//        System.setErr(new PrintStream(
-//                new SimpleOutputStream(ApplicationHelpers.GetLogger(), LogLevel.Error), true)
-//        );
 
         // Event Aggregator:  Experimenting with event aggregator pattern.. The observable
         //                    pattern will work here as well.
@@ -83,23 +66,6 @@ public class MainApplication extends Application
         // *** Log4j Initialization Complete ***
 
         this.initializationError = false;
-
-        // Environment Variable(s) Check
-        try
-        {
-            ApplicationHelpers.Log(LogMessage.Info("Initializing Environment Variables"));
-
-            var scriptFolder = System.getenv(PYTHON_SCRIPT_FOLDER_KEY);
-
-            if (!Files.exists(Path.of(scriptFolder)))
-                throw new Exception("Missing / Invalid Environment Variable:  " + PYTHON_SCRIPT_FOLDER_KEY);
-        }
-        catch (Exception e)
-        {
-            ApplicationHelpers.Log(LogMessage.Error("Missing / Invalid Environment Variable", e));
-
-            this.initializationError = true;
-        }
 
         // Read Configuration
         try (var fileBuffer = new FileReader(CONFIGURATION_FILE))
@@ -149,16 +115,31 @@ public class MainApplication extends Application
         if (this.initializationError)
         {
             var alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Missing Environment Variable(s)");
-            alert.setHeaderText("Some environment variables are required for this application");
-            alert.setContentText(PYTHON_SCRIPT_FOLDER_KEY + ":  This must point to your python's script directory");
-            alert.showAndWait();
+            alert.setTitle("Initialization Error:  Please check configuration");
 
             System.exit(1);
         }
 
-        // -> Main View Service (initialize)
-        this.mainViewService = new MainViewService(this.configuration, mainStage);
+        // IocContainer:  This will be the primary store for our application components. The
+        //                reflection will handle basic big pieces that have Class<?> support -
+        //                which means no nested class templates; or a way to bundle them up
+        //                (a child class which hides the template complexity)
+        //
+
+        // Components:  This will be where to initialize a few primary components. These will
+        //              create other pieces at runtime (for our little IOC framework)
+        //
+
+        this.controllerFactory = new ControllerFactory(this.configuration);
+        this.mainViewService = new MainViewService(this.controllerFactory);
+        this.dialogService = new DialogService(this.controllerFactory, mainStage);
+        this.youtubeDownloaderService = new YoutubeDownloaderService();
+
+        IocContainer.Set(Configuration.class, this.configuration);
+        IocContainer.Set(ControllerFactory.class, this.controllerFactory);
+        IocContainer.Set(MainViewService.class, this.mainViewService);
+        IocContainer.Set(DialogService.class, this.dialogService);
+        IocContainer.Set(YoutubeDownloaderService.class, this.youtubeDownloaderService);
 
         // -> Main View (load)
         var parent = this.mainViewService.LoadMainView();

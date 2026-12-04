@@ -33,7 +33,6 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
-import javafx.stage.Stage;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -41,13 +40,15 @@ import java.util.List;
 
 public class EntityController implements IYoutubeArchiverController
 {
-    // Configuration, UI Services
-    private Configuration configuration;
-    private MainViewService mainViewService;
+    // Components: Configuration, UI Services
+    private final Configuration configuration;
+    private final YoutubeDownloaderService youtubeDownloaderService;
+    private final DialogService dialogService;
+    private final MainViewService mainViewService;
 
     // UI Elements
     @FXML protected TreeView<EntityTreeCellData> entityTreeView;
-    @FXML private TableView<YoutubeArchiverTrackedEntity> entityTableView;
+    @FXML protected TableView<YoutubeArchiverTrackedEntity> entityTableView;
 
     // Entity Tree
     TreeItem<EntityTreeCellData> rootItem = new TreeItem<>(new EntityTreeCellData("Youtube Archiver"));
@@ -65,13 +66,16 @@ public class EntityController implements IYoutubeArchiverController
     // Data Sources (NOTE:  These had to be specific classes; and not the abstract parent class!)
     protected ObservableList<YoutubeArchiverTrackedEntity> tableViewListSource;
 
-    // Services
-    protected YoutubeDownloaderService youtubeDownloaderService;
-    protected DialogService dialogService;
-
-    public EntityController()
+    @IocConstructor
+    public EntityController(Configuration configuration,
+                            MainViewService mainViewService,
+                            DialogService dialogService,
+                            YoutubeDownloaderService youtubeDownloaderService)
     {
-        this.configuration = null;
+        this.configuration = configuration;
+        this.mainViewService = mainViewService;
+        this.dialogService = dialogService;
+        this.youtubeDownloaderService = youtubeDownloaderService;
         this.currentEntityType = null;
 
         // Services:  We're going to perform some basic yt-dlp requests
@@ -91,32 +95,6 @@ public class EntityController implements IYoutubeArchiverController
                            // Main Thread
                            Platform.runLater(() -> OnYoutubeVideoMetadataComplete(response));
                        });
-    }
-
-    /// Initializes the component with the application configuration
-    ///
-    /// @param configuration Application configuration
-    @Override
-    public void Initialize(Configuration configuration)
-    {
-        this.configuration = configuration;
-
-        // Services
-        this.youtubeDownloaderService = new YoutubeDownloaderService();
-        this.dialogService = new DialogService();
-
-        // -> Initialize
-        this.youtubeDownloaderService.Initialize(configuration);
-        this.dialogService.Initialize(configuration);
-    }
-
-    /// Returns true if the component has already been initialized
-    ///
-    /// @return true / false indicating initialization
-    @Override
-    public boolean IsInitialized()
-    {
-        return this.configuration != null;
     }
 
     // UI Initialization
@@ -199,26 +177,6 @@ public class EntityController implements IYoutubeArchiverController
 
         // -> Load Entities (initialize)
         InitializeEntityData();
-    }
-
-    /// Returns model object for this controller. This would be the root object needed by the
-    /// view. (TODO: Think of a way to handle templates for the model)
-    ///
-    /// @return The object (root) of the view's model
-    @Override
-    public Object GetModel()
-    {
-        return null;
-    }
-
-    /// Sets primary stage from the main application
-    ///
-    /// @param primaryStage Primary stage - owner of dialog windows
-    @Override
-    public void SetUI(Stage primaryStage, MainViewService mainViewService)
-    {
-        this.mainViewService = mainViewService;
-        this.dialogService.SetUI(primaryStage, mainViewService);
     }
 
     public void getMyChannelsClicked(ActionEvent actionEvent)

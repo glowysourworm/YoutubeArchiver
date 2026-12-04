@@ -20,6 +20,7 @@ module com.youtubearchiver.youtubearchiver
     requires java.desktop;
     requires jdk.xml.dom;
     requires com.google.api.client.auth;
+    requires com.google.common;
 
     opens com.youtubearchiver.youtubearchiver to javafx.fxml;
     opens com.youtubearchiver.youtubearchiver.Controller to javafx.fxml;

@@ -12,7 +12,6 @@ import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.stage.Stage;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
 
@@ -40,43 +39,8 @@ public class MainController implements IYoutubeArchiverController
     {
         // Must wait for fxml code to compile (see @FXML initialize)
 
+        // Initial value for console output
         this.showingOutput = true;
-    }
-
-    /// Sets application configuration - must be done during startup; and before user gets
-    /// to the UI.
-    /// @param configuration Primary (readonly configuration)
-    public void Initialize(final Configuration configuration)
-    {
-        this.configuration = configuration;
-    }
-
-    /// Returns true if the component has already been initialized
-    ///
-    /// @return true / false indicating initialization
-    @Override
-    public boolean IsInitialized()
-    {
-        return this.configuration != null;
-    }
-
-    /// Returns model object for this controller. This would be the root object needed by the
-    /// view. (TODO: Think of a way to handle templates for the model)
-    ///
-    /// @return The object (root) of the view's model
-    @Override
-    public Object GetModel()
-    {
-        return null;
-    }
-
-    /// Sets primary stage from the main application
-    ///
-    /// @param primaryStage Primary stage - owner of dialog windows
-    @Override
-    public void SetUI(Stage primaryStage, MainViewService mainViewService)
-    {
-        this.mainViewService = mainViewService;
     }
 
     @FXML

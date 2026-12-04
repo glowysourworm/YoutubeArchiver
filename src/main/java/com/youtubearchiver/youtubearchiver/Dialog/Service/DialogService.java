@@ -1,13 +1,10 @@
 package com.youtubearchiver.youtubearchiver.Dialog.Service;
 
-import YoutubeArchiverDatabase.Configuration;
-import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.ControllerFactory;
 import com.youtubearchiver.youtubearchiver.Dialog.Controller.DialogControllerBase;
 import com.youtubearchiver.youtubearchiver.Dialog.Model.DialogModelBase;
 import com.youtubearchiver.youtubearchiver.MainApplication;
-import com.youtubearchiver.youtubearchiver.MainViewService;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -15,62 +12,19 @@ import javafx.scene.Scene;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-import java.io.IOException;
-
-public class DialogService implements IYoutubeArchiverInitializer
+public class DialogService
 {
-    private Configuration configuration;
-    private Stage primaryStage;
-    private MainViewService mainViewService;
+    private final ControllerFactory controllerFactory;
+    private final Stage primaryStage;
 
-    /// Initializes the component with the application configuration
-    ///
-    /// @param configuration Application configuration
-    @Override
-    public void Initialize(Configuration configuration)
+    public DialogService(ControllerFactory controllerFactory, Stage primaryStage)
     {
-        this.configuration = configuration;
-    }
-
-    /// Returns true if the component has already been initialized
-    ///
-    /// @return true / false indicating initialization
-    @Override
-    public boolean IsInitialized()
-    {
-        return this.configuration != null;
-    }
-
-    /// Sets primary stage from the main application
-    /// @param primaryStage Primary stage - owner of dialog windows
-    public void SetUI(Stage primaryStage, MainViewService mainViewService)
-    {
+        this.controllerFactory = controllerFactory;
         this.primaryStage = primaryStage;
-        this.mainViewService = mainViewService;
     }
 
-    /// FXML LOADER PATTERN:  The FXMLLoader does not allow for a controller inheritance
-    ///                       pattern
-    private <T extends IYoutubeArchiverController> T GetController(Class<?> type)
+    public <T extends IYoutubeArchiverController> T ShowModalDialog(DialogModelBase model) throws Exception
     {
-        try
-        {
-            var factory = new ControllerFactory(this.configuration, this.mainViewService, this.primaryStage);
-
-            return (T)factory.CreateController(type);
-        }
-        catch (Exception e)
-        {
-            // This will contain the error detail. We need to throw
-            throw new IllegalStateException(e);
-        }
-    }
-
-    public <T extends IYoutubeArchiverController> T ShowModalDialog(DialogModelBase model) throws IOException
-    {
-        if (!this.IsInitialized())
-            throw new IllegalStateException("Dialog Service must be initialized first.");
-
         // Procedure:  This is simulating an inheritance pattern for the View/Model/Controller dialog
         //             service.
         //
@@ -99,7 +53,18 @@ public class DialogService implements IYoutubeArchiverInitializer
         // Dialog Controller:  Must use child controller to get inheritance
         //                     along with the view "inheritance" pattern!
         //
-        loaderChild.setControllerFactory(this::GetController);
+        loaderChild.setControllerFactory(type ->
+        {
+            try
+            {
+                return this.controllerFactory.CreateController(type);
+            }
+            catch (Exception e)
+            {
+                throw new RuntimeException(e);
+            }
+        });
+
 
         var childRoot = (Parent)loaderChild.load();
         var controller = (DialogControllerBase)loaderChild.getController();
