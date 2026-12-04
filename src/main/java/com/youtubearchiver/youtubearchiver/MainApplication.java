@@ -135,6 +135,9 @@ public class MainApplication extends Application
         this.dialogService = new DialogService(this.controllerFactory, mainStage);
         this.youtubeDownloaderService = new YoutubeDownloaderService();
 
+        // Initialize Services
+        this.youtubeDownloaderService.Initialize(this.configuration);
+
         IocContainer.Set(Configuration.class, this.configuration);
         IocContainer.Set(ControllerFactory.class, this.controllerFactory);
         IocContainer.Set(MainViewService.class, this.mainViewService);
