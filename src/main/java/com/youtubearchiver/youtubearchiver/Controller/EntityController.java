@@ -2,28 +2,18 @@ package com.youtubearchiver.youtubearchiver.Controller;
 
 import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
-import YoutubeArchiverDatabase.Service.YoutubeArchiverDatabaseConnection;
-import YoutubeArchiverDatabase.Service.YoutubeEntityMapper;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderMetadata;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderRequest;
-import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderResponse;
 import com.youtubearchiver.youtubearchiver.Dialog.Model.GetChannelDialogModel;
 import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
 import com.youtubearchiver.youtubearchiver.Event.LoadChannelTabEvent;
 import com.youtubearchiver.youtubearchiver.Event.LoadVideoTabEvent;
-import com.youtubearchiver.youtubearchiver.Event.YoutubeChannelVideoListCompleteEvent;
-import com.youtubearchiver.youtubearchiver.Event.YoutubeVideoMetadataCompleteEvent;
 import com.youtubearchiver.youtubearchiver.MainViewService;
-import com.youtubearchiver.youtubearchiver.Model.ChannelModel;
-import com.youtubearchiver.youtubearchiver.Model.VideoModel;
+import com.youtubearchiver.youtubearchiver.Service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeDownloaderService;
 import com.youtubearchiver.youtubearchiver.UI.*;
-import javafx.application.Platform;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -36,12 +26,12 @@ import javafx.scene.input.MouseButton;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.List;
 
 public class EntityController implements IYoutubeArchiverController
 {
     // Components: Configuration, UI Services
     private final Configuration configuration;
+    private final YoutubeArchiverService youtubeArchiverService;
     private final YoutubeDownloaderService youtubeDownloaderService;
     private final DialogService dialogService;
     private final MainViewService mainViewService;
@@ -70,31 +60,15 @@ public class EntityController implements IYoutubeArchiverController
     public EntityController(Configuration configuration,
                             MainViewService mainViewService,
                             DialogService dialogService,
+                            YoutubeArchiverService youtubeArchiverService,
                             YoutubeDownloaderService youtubeDownloaderService)
     {
         this.configuration = configuration;
         this.mainViewService = mainViewService;
         this.dialogService = dialogService;
+        this.youtubeArchiverService = youtubeArchiverService;
         this.youtubeDownloaderService = youtubeDownloaderService;
         this.currentEntityType = null;
-
-        // Services:  We're going to perform some basic yt-dlp requests
-        //
-        // Event Subscriptions:  YoutubeChannelVideoListCompleteEvent, YoutubeVideoMetadataCompleteEvent
-
-        EventAggregator.GetEvent(YoutubeChannelVideoListCompleteEvent.class)
-                       .Subscribe((response) ->
-                       {
-                           // Main Thread
-                           Platform.runLater(() -> OnYoutubeChannelListDownloadComplete(response));
-                       });
-
-        EventAggregator.GetEvent(YoutubeVideoMetadataCompleteEvent.class)
-                       .Subscribe(response ->
-                       {
-                           // Main Thread
-                           Platform.runLater(() -> OnYoutubeVideoMetadataComplete(response));
-                       });
     }
 
     // UI Initialization
@@ -204,7 +178,7 @@ public class EntityController implements IYoutubeArchiverController
                 request.runType = YoutubeDownloaderRunType.ChannelVideoList;
                 request.channelId = channelId;
 
-                // -> Async Request
+                // -> Async Request -> YoutubeArchiverService (see EventAggregator)
                 this.youtubeDownloaderService.ExecuteRequestAsync(request);
             }
         }
@@ -245,151 +219,60 @@ public class EntityController implements IYoutubeArchiverController
 
         if (this.currentEntityType != null)
         {
-            try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-            {
-                var entities = connection.GetEntities(this.currentEntityType);
+            var entities = this.youtubeArchiverService.GetEntities(this.currentEntityType);
 
-                this.tableViewListSource.clear();
-                this.tableViewListSource.addAll(entities);
+            this.tableViewListSource.clear();
+            this.tableViewListSource.addAll(entities.values());
 
-                // Auto-Resize
-                // FXTableViewHelpers.AutoResizeColumns(this.entityTableView);
-            }
-            catch (Exception e)
-            {
-                ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
-            }
+            // Auto-Resize
+            // FXTableViewHelpers.AutoResizeColumns(this.entityTableView);
         }
     }
 
     private void CreateEntityTab(YoutubeArchiverTrackedEntity entity)
     {
-        try
+        if (entity.getClass() == YoutubeChannel.class)
         {
-            if (entity.getClass() == YoutubeChannel.class)
-            {
-                var view = this.mainViewService.LoadChannelView();
-                var label = String.format("Channel (%1s)", entity.GetName());
+            var payload = this.youtubeArchiverService.GetChannelModel(entity.getId());
 
-                var payload = new ChannelModel(view, (YoutubeChannel)entity, label, new ArrayList<YoutubeVideo>());
-
-                // -> Publish
-                EventAggregator.GetEvent(LoadChannelTabEvent.class).Publish(payload);
-            }
-            if (entity.getClass() == YoutubeVideo.class)
-            {
-                var view = this.mainViewService.LoadVideoView();
-                var label = String.format("Video (%1s)", entity.GetName());
-
-                var payload = new VideoModel(view, (YoutubeVideo)entity, label, new ArrayList<YoutubeComment>());
-
-                // -> Publish
-                EventAggregator.GetEvent(LoadVideoTabEvent.class).Publish(payload);
-            }
+            // -> Publish
+            EventAggregator.GetEvent(LoadChannelTabEvent.class).Publish(payload);
         }
-        catch (Exception e)
+        if (entity.getClass() == YoutubeVideo.class)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error load FXML view", e));
+            var payload = this.youtubeArchiverService.GetVideoModel(entity.getId());
+
+            // -> Publish
+            EventAggregator.GetEvent(LoadVideoTabEvent.class).Publish(payload);
         }
     }
 
     // Runs query for initial data for the entity tree
     private void InitializeEntityData()
     {
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            var channels = connection.GetEntities(YoutubeChannel.class);
-            var videos = connection.GetEntities(YoutubeVideo.class);
-            var users = connection.GetEntities(YoutubeUser.class);
-            var userGroups = connection.GetEntities(UserGroup.class);
-            var comments = connection.GetEntities(YoutubeComment.class);
-            var commentsHistorical =  connection.GetEntities(YoutubeCommentHistorical.class);
-            var commentsLocal = connection.GetEntities(LocalComment.class);
+        var channelCount = this.youtubeArchiverService.GetEntityCount(YoutubeChannel.class);
+        var videoCount = this.youtubeArchiverService.GetEntityCount(YoutubeVideo.class);
+        var userCount = this.youtubeArchiverService.GetEntityCount(YoutubeUser.class);
+        var userGroupCount = this.youtubeArchiverService.GetEntityCount(UserGroup.class);
+        var commentCount = this.youtubeArchiverService.GetEntityCount(YoutubeComment.class);
+        var commentHistoricalCount = this.youtubeArchiverService.GetEntityCount(YoutubeCommentHistorical.class);
+        var commentLocalCount = this.youtubeArchiverService.GetEntityCount(LocalComment.class);
 
-            this.channelsItem.getValue().countTotal = channels.size();
-            this.videosItem.getValue().countTotal = videos.size();
-            this.usersItem.getValue().countTotal = users.size();
-            this.userGroupsItem.getValue().countTotal = userGroups.size();
-            this.commentsItem.getValue().countTotal = comments.size();
-            this.commentHistoryItem.getValue().countTotal = commentsHistorical.size();
-            this.localCommentsItem.getValue().countTotal = commentsLocal.size();
+        this.channelsItem.getValue().countTotal = channelCount;
+        this.videosItem.getValue().countTotal = videoCount;
+        this.usersItem.getValue().countTotal = userCount;
+        this.userGroupsItem.getValue().countTotal = userGroupCount;
+        this.commentsItem.getValue().countTotal = commentCount;
+        this.commentHistoryItem.getValue().countTotal = commentHistoricalCount;
+        this.localCommentsItem.getValue().countTotal = commentLocalCount;
 
-            // Total
-            this.rootItem.getValue().countTotal = channels.size() +
-                                                  videos.size() +
-                                                  users.size() +
-                                                  userGroups.size() +
-                                                  comments.size() +
-                                                  commentsHistorical.size() +
-                                                  commentsLocal.size();
-        }
-        catch (Exception e)
-        {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading entity data from database:  " + e.getMessage(), e));
-        }
-    }
-
-    // Youtube Channel Video List -> (Add/Update YoutubeChannel, get video metadata)
-    private void OnYoutubeChannelListDownloadComplete(YoutubeDownloaderResponse<List<String>> response)
-    {
-        // Request Failed
-        if (!response.result)
-            return;
-
-        for (var videoId : response.payload)
-        {
-            var request = new YoutubeDownloaderRequest();
-            request.videoId = videoId;
-            request.runType = YoutubeDownloaderRunType.VideoMetadata;
-
-            // -> Async Request (Video Metadata)
-            this.youtubeDownloaderService.ExecuteRequestAsync(request);
-        }
-    }
-
-    // Youtube Video Metadata -> (Add/Update YoutubeChannel) (Add/Update YoutubeVideo)
-    private void OnYoutubeVideoMetadataComplete(YoutubeDownloaderResponse<YoutubeDownloaderMetadata> response)
-    {
-        // Request Failed
-        if (!response.result)
-            return;
-
-        try(var connection = new YoutubeArchiverDatabaseConnection(this.configuration))
-        {
-            var youtubeChannel = connection.GetEntity(YoutubeChannel.class, response.payload.channelId);
-            var youtubeVideo = connection.GetEntity(YoutubeVideo.class, response.payload.id);
-            var youtubeVideoExt = connection.GetEntity(YoutubeVideoExtension.class, response.payload.id);
-
-            // YoutubeChannel: Add (only)
-            if (youtubeChannel == null)
-            {
-                youtubeChannel = YoutubeEntityMapper.Map(response.payload);
-                connection.AddUpdateHashedEntity(youtubeChannel);
-            }
-
-            // YoutubeVideo (hashed) <- YoutubeVideoExtension (non-hashed)
-
-            // YoutubeVideo: Add / Update
-            if (youtubeVideo == null)
-            {
-                youtubeVideo = YoutubeEntityMapper.Map(youtubeChannel, response.payload);
-
-                connection.AddUpdateHashedEntity(youtubeVideo);
-            }
-
-            // YoutubeVideoExtension: Add / Update
-            if (youtubeVideoExt == null)
-            {
-                // NOTE:  Have to requery "transient" instance of the YoutubeVideo
-                youtubeVideo = connection.GetEntity(YoutubeVideo.class, response.payload.id);
-                youtubeVideoExt = YoutubeEntityMapper.Map(youtubeVideo, response.payload,"",false, false);
-
-                connection.AddUpdate(youtubeVideoExt);
-            }
-        }
-        catch ( Exception e)
-        {
-            ApplicationHelpers.Log(LogMessage.Error("Error updating Youtube Archiver Database:  " + e.getMessage(), e));
-        }
+        // Total
+        this.rootItem.getValue().countTotal = channelCount +
+                                              videoCount +
+                                              userCount +
+                                              userGroupCount +
+                                              commentCount +
+                                              commentHistoricalCount +
+                                              commentLocalCount;
     }
 }

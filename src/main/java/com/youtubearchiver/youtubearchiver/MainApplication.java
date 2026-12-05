@@ -5,9 +5,11 @@ import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Logging.LogLevel;
 import YoutubeArchiverDatabase.Logging.LogMessage;
+import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
 import com.youtubearchiver.youtubearchiver.Event.*;
+import com.youtubearchiver.youtubearchiver.Service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeDownloaderService;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -37,7 +39,9 @@ public class MainApplication extends Application
     private ControllerFactory controllerFactory;
     private MainViewService mainViewService;
     private DialogService dialogService;
+    private YoutubeEntityService youtubeEntityService;
     private YoutubeDownloaderService youtubeDownloaderService;
+    private YoutubeArchiverService youtubeArchiverService;
 
     @Override
     public void init() throws Exception
@@ -134,15 +138,21 @@ public class MainApplication extends Application
         this.mainViewService = new MainViewService(this.controllerFactory);
         this.dialogService = new DialogService(this.controllerFactory, mainStage);
         this.youtubeDownloaderService = new YoutubeDownloaderService();
-
-        // Initialize Services
-        this.youtubeDownloaderService.Initialize(this.configuration);
+        this.youtubeEntityService = new YoutubeEntityService();
+        this.youtubeArchiverService = new YoutubeArchiverService(this.mainViewService,this.youtubeEntityService, this.youtubeDownloaderService);
 
         IocContainer.Set(Configuration.class, this.configuration);
         IocContainer.Set(ControllerFactory.class, this.controllerFactory);
         IocContainer.Set(MainViewService.class, this.mainViewService);
         IocContainer.Set(DialogService.class, this.dialogService);
         IocContainer.Set(YoutubeDownloaderService.class, this.youtubeDownloaderService);
+        IocContainer.Set(YoutubeEntityService.class, this.youtubeEntityService);
+        IocContainer.Set(YoutubeArchiverService.class, this.youtubeArchiverService);
+
+        // Initialize Services
+        this.youtubeDownloaderService.Initialize(this.configuration);
+        this.youtubeEntityService.Initialize(this.configuration);
+        this.youtubeArchiverService.Initialize(this.configuration);
 
         // -> Main View (load)
         var parent = this.mainViewService.LoadMainView();

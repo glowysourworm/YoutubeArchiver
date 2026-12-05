@@ -26,6 +26,7 @@ module com.youtubearchiver.youtubearchiver
     opens com.youtubearchiver.youtubearchiver.Controller to javafx.fxml;
 
     exports com.youtubearchiver.youtubearchiver;
+    exports com.youtubearchiver.youtubearchiver.Model;
     exports com.youtubearchiver.youtubearchiver.Controller;
     exports com.youtubearchiver.youtubearchiver.DataModel;
     exports com.youtubearchiver.youtubearchiver.Event;
