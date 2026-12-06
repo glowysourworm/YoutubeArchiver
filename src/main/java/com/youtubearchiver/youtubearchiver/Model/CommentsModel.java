@@ -3,7 +3,6 @@ package com.youtubearchiver.youtubearchiver.Model;
 import YoutubeArchiverDatabase.Model.YoutubeArchiverTrackedEntity;
 import YoutubeArchiverDatabase.Model.YoutubeComment;
 import com.youtubearchiver.youtubearchiver.DataModel.Comment;
-import javafx.scene.Parent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -16,7 +15,7 @@ public class CommentsModel<T extends YoutubeArchiverTrackedEntity> extends Displ
 
     public CommentsModel()
     {
-        super(null, null, null);
+        super(null, null);
 
         this.rootComments = new HashMap<>();
         this.allComments = new HashMap<>();
@@ -24,9 +23,9 @@ public class CommentsModel<T extends YoutubeArchiverTrackedEntity> extends Displ
 
     /// Creates a comment model by linking together the YoutubeComment entities recursively
     /// @param comments Raw comment entities (parent entity should be loaded)
-    public CommentsModel(Parent view, T relatedEntity, String header, List<YoutubeComment> comments)
+    public CommentsModel(T relatedEntity, String header, List<YoutubeComment> comments)
     {
-        super(view, relatedEntity, header);
+        super(relatedEntity, header);
 
         this.rootComments = new HashMap<>();
         this.allComments = new HashMap<>();

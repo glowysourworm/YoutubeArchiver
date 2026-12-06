@@ -1,6 +1,7 @@
 package com.youtubearchiver.youtubearchiver;
 
 import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Logging.LogLevel;
@@ -58,6 +59,7 @@ public class MainApplication extends Application
         EventAggregator.RegisterEvent(new LoadVideoCommentsTabEvent());
         EventAggregator.RegisterEvent(new LoadVideoTabEvent());
         EventAggregator.RegisterEvent(new LogMessageEvent());
+        EventAggregator.RegisterEvent(new DatabaseChangedEvent());
         EventAggregator.RegisterEvent(new YoutubeEntityResultEvent());
         EventAggregator.RegisterEvent(new YoutubeAudioDownloadCompleteEvent());
         EventAggregator.RegisterEvent(new YoutubeChannelVideoListCompleteEvent());
@@ -155,7 +157,7 @@ public class MainApplication extends Application
         this.youtubeArchiverService.Initialize(this.configuration);
 
         // -> Main View (load)
-        var parent = this.mainViewService.LoadMainView();
+        var parent = this.mainViewService.LoadMainView(null);
 
         // Create Scene
         this.mainScene = new Scene(parent, 800, 600);

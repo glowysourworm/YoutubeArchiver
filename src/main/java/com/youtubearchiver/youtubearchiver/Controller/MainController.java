@@ -81,6 +81,11 @@ public class MainController implements IYoutubeArchiverController
         EventAggregator.GetEvent(LoadVideoTabEvent.class).Subscribe(this::OnTabLoaded);
     }
 
+    public void Initialize(Object dataModel)
+    {
+
+    }
+
     @FXML
     protected void onToggleConsoleClicked()
     {
@@ -121,8 +126,9 @@ public class MainController implements IYoutubeArchiverController
 
     private void OnTabLoaded(DisplayDataModelBase data)
     {
-        var tab = new Tab("TAB");
+        var tab = new Tab(data.header);
         tab.setClosable(true);
+        tab.setContent(data.GetView());
 
         this.mainTabPane.getTabs().add(tab);
     }

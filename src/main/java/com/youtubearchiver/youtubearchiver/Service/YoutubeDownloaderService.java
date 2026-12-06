@@ -5,9 +5,9 @@ import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.*;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.Comments;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.Subtitles;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderMetadata;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.Comments;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.Subtitles;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderRequest;
 import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderResponse;
@@ -126,7 +126,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
             CheckWork();
         });
     }
-    private void OnYoutubeVideoMetadataComplete(YoutubeDownloaderMetadata metadata)
+    private void OnYoutubeVideoMetadataComplete(YoutubeVideoMetadata metadata)
     {
         Platform.runLater(() ->
         {
@@ -275,7 +275,7 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                 {
                     var runner = new YoutubeChannelVideoListRunner(this.configuration);
                     runner.AddListener(this::OnYoutubeChannelVideoListComplete);
-                    runner.Initialize(request.channelId);
+                    runner.Initialize(request.channelUrl);
                     runner.Execute();
                 }
                 break;

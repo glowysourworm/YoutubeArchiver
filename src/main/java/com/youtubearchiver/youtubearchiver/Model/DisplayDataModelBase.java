@@ -7,12 +7,20 @@ public abstract class DisplayDataModelBase
 {
     public final Object entity;
     public final String header;
-    public final Parent view;
+    private Parent view;
 
-    public DisplayDataModelBase(Parent view, Object entity, String header)
+    public DisplayDataModelBase(Object entity, String header)
     {
         this.entity = entity;
         this.header = header;
+    }
+
+    public Parent GetView()
+    {
+        return this.view;
+    }
+    public void SetView(Parent view)
+    {
         this.view = view;
     }
 }

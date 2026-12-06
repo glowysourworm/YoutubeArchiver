@@ -1,26 +1,26 @@
 package com.youtubearchiver.youtubearchiver.Model;
 
+import YoutubeArchiverDatabase.Model.Video;
 import YoutubeArchiverDatabase.Model.YoutubeComment;
 import YoutubeArchiverDatabase.Model.YoutubeVideo;
-import javafx.scene.Parent;
 
 import java.util.List;
 
 public class VideoModel extends DisplayDataModelBase
 {
-    public final CommentsModel<YoutubeVideo> comments;
+    public final CommentsModel<Video> comments;
 
     public VideoModel()
     {
-        super(null, null, null);
+        super(null, null);
 
         this.comments = new CommentsModel<>();
     }
 
-    public VideoModel(Parent view, YoutubeVideo entity, String header, List<YoutubeComment> comments)
+    public VideoModel(Video entity, String header, List<YoutubeComment> comments)
     {
-        super(view, entity, header);
+        super(entity, header);
 
-        this.comments = new CommentsModel<YoutubeVideo>(view, entity, header, comments);
+        this.comments = new CommentsModel<Video>(entity, header, comments);
     }
 }

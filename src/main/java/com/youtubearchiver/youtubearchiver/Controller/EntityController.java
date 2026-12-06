@@ -1,19 +1,20 @@
 package com.youtubearchiver.youtubearchiver.Controller;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.Utility.YoutubeUrlParser;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderRequest;
-import com.youtubearchiver.youtubearchiver.Dialog.Model.GetChannelDialogModel;
+import com.youtubearchiver.youtubearchiver.Dialog.Model.TextFieldDialogModel;
 import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
 import com.youtubearchiver.youtubearchiver.Event.LoadChannelTabEvent;
 import com.youtubearchiver.youtubearchiver.Event.LoadVideoTabEvent;
-import com.youtubearchiver.youtubearchiver.MainViewService;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeDownloaderService;
 import com.youtubearchiver.youtubearchiver.UI.*;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -30,11 +31,9 @@ import java.util.ArrayList;
 public class EntityController implements IYoutubeArchiverController
 {
     // Components: Configuration, UI Services
-    private final Configuration configuration;
     private final YoutubeArchiverService youtubeArchiverService;
     private final YoutubeDownloaderService youtubeDownloaderService;
     private final DialogService dialogService;
-    private final MainViewService mainViewService;
 
     // UI Elements
     @FXML protected TreeView<EntityTreeCellData> entityTreeView;
@@ -57,14 +56,10 @@ public class EntityController implements IYoutubeArchiverController
     protected ObservableList<YoutubeArchiverTrackedEntity> tableViewListSource;
 
     @IocConstructor
-    public EntityController(Configuration configuration,
-                            MainViewService mainViewService,
-                            DialogService dialogService,
+    public EntityController(DialogService dialogService,
                             YoutubeArchiverService youtubeArchiverService,
                             YoutubeDownloaderService youtubeDownloaderService)
     {
-        this.configuration = configuration;
-        this.mainViewService = mainViewService;
         this.dialogService = dialogService;
         this.youtubeArchiverService = youtubeArchiverService;
         this.youtubeDownloaderService = youtubeDownloaderService;
@@ -149,8 +144,20 @@ public class EntityController implements IYoutubeArchiverController
 
         this.entityTreeView.setRoot(this.rootItem);
 
+        // Event Aggregator
+        EventAggregator.GetEvent(DatabaseChangedEvent.class).Subscribe(payload ->
+        {
+            // Reset Entity Counts
+            Platform.runLater(this::InitializeEntityData);
+        });
+
         // -> Load Entities (initialize)
         InitializeEntityData();
+    }
+
+    public void Initialize(Object dataModel)
+    {
+
     }
 
     public void getMyChannelsClicked(ActionEvent actionEvent)
@@ -163,7 +170,11 @@ public class EntityController implements IYoutubeArchiverController
         try
         {
             // Model
-            var model = new GetChannelDialogModel();
+            var model = new TextFieldDialogModel("text-field-dialog-view.fxml",
+                                                 "",
+                                                 "Channel URL",
+                                                 "Add Youtube Channel",
+                                                 "Copy the channel URL from the Youtube channel you wish to import here");
 
             // Show Modal
             this.dialogService.ShowModalDialog(model);
@@ -171,12 +182,45 @@ public class EntityController implements IYoutubeArchiverController
             // -> Result
             if (model.getConfirm())
             {
-                var channelId = model.getChannelUrl();
-
                 // -> yt-dlp (get channel video list)
                 var request = new YoutubeDownloaderRequest();
                 request.runType = YoutubeDownloaderRunType.ChannelVideoList;
-                request.channelId = channelId;
+                request.channelUrl = model.GetText();
+
+                // -> Async Request -> YoutubeArchiverService (see EventAggregator)
+                this.youtubeDownloaderService.ExecuteRequestAsync(request);
+            }
+        }
+        catch (Exception e)
+        {
+            throw new IllegalStateException("Unable to show modal dialog", e);
+        }
+    }
+
+    public void getVideoClicked(ActionEvent actionEvent)
+    {
+        try
+        {
+            // Model
+            var model = new TextFieldDialogModel("text-field-dialog-view.fxml",
+                                                 "",
+                                                 "Video URL",
+                                                 "Add Youtube Video",
+                                                 "Copy the video URL from the Youtube video you wish to import here");
+
+            // Show Modal
+            this.dialogService.ShowModalDialog(model);
+
+            // Youtube Url Parser
+            var parser = new YoutubeUrlParser();
+
+            // -> Result
+            if (model.getConfirm() && parser.ParseVideoId(model.GetText()))
+            {
+                // -> yt-dlp (get channel video list)
+                var request = new YoutubeDownloaderRequest();
+                request.runType = YoutubeDownloaderRunType.VideoMetadata;
+                request.videoId = parser.GetResult();
 
                 // -> Async Request -> YoutubeArchiverService (see EventAggregator)
                 this.youtubeDownloaderService.ExecuteRequestAsync(request);
@@ -274,5 +318,9 @@ public class EntityController implements IYoutubeArchiverController
                                               commentCount +
                                               commentHistoricalCount +
                                               commentLocalCount;
+
+        // JavaFX Refresh:  TODO: Unsure what their model is for "refreshing" since there were not many
+        //                  TODO: methods on Scene, or Stage for refreshing...
+        this.entityTreeView.refresh();
     }
 }

@@ -4,13 +4,10 @@ import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Model.YoutubeArchiverEntityBase;
-import YoutubeArchiverDatabase.Model.YoutubeChannel;
-import YoutubeArchiverDatabase.Model.YoutubeUser;
-import YoutubeArchiverDatabase.Model.YoutubeVideo;
+import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderMetadata;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import com.youtubearchiver.youtubearchiver.Controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderRequest;
@@ -188,10 +185,12 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
         try
         {
             var entity = this.youtubeEntityService.GetEntity(YoutubeChannel.class, id);
-            var view = this.mainViewService.LoadChannelView();
             var label = String.format("Channel (%1s)", entity.GetName());
             var videos = this.youtubeEntityService.GetChannelVideos(id);
-            var model = new ChannelModel(view, entity, label, videos);
+            var model = new ChannelModel(entity, label, videos);
+            var view = this.mainViewService.LoadChannelView(model);
+
+            model.SetView(view);
 
             this.loadedChannels.put(id, model);
         }
@@ -204,11 +203,13 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
     {
         try
         {
-            var entity = this.youtubeEntityService.GetEntity(YoutubeVideo.class, id);
-            var view = this.mainViewService.LoadVideoView();
+            var entity = this.youtubeEntityService.GetEntity(Video.class, id);
             var label = String.format("Video (%1s)", entity.GetName());
             var comments = this.youtubeEntityService.GetVideoComments(id);
-            var model = new VideoModel(view, entity, label, comments);
+            var model = new VideoModel(entity, label, comments);
+            var view = this.mainViewService.LoadVideoView(model);
+
+            model.SetView(view);
 
             this.loadedVideos.put(id, model);
         }
@@ -231,7 +232,7 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
     }
 
     // Youtube Video Metadata -> (Add/Update YoutubeChannel) (Add/Update YoutubeVideo)
-    private void OnYoutubeVideoMetadataComplete(YoutubeDownloaderResponse<YoutubeDownloaderMetadata> response)
+    private void OnYoutubeVideoMetadataComplete(YoutubeDownloaderResponse<YoutubeVideoMetadata> response)
     {
         // Request Failed
         if (!response.result)

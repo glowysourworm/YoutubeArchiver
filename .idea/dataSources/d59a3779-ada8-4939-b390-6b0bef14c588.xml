@@ -1507,7 +1507,7 @@
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <Current>1</Current>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2026-12-05.04:00:00</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2026-12-06.03:06:16</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </schema>
     <user id="559" parent="1" name="mariadb.sys">
@@ -1581,658 +1581,768 @@
       <Engine>InnoDB</Engine>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </table>
-    <column id="574" parent="564" name="id">
+    <view id="574" parent="558" name="video">
+      <Definer>root@localhost</Definer>
+      <DetailsLevel>3</DetailsLevel>
+      <SourceTextLength>1159</SourceTextLength>
+    </view>
+    <column id="575" parent="564" name="id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="575" parent="564" name="userId">
+    <column id="576" parent="564" name="userId">
       <Position>2</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="576" parent="564" name="channelId">
+    <column id="577" parent="564" name="channelId">
       <Position>3</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="577" parent="564" name="videoId">
+    <column id="578" parent="564" name="videoId">
       <Position>4</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="578" parent="564" name="commentId">
+    <column id="579" parent="564" name="commentId">
       <Comment>This is implicitly a youtube comment id. The local comment is not, itself, a comment tree.</Comment>
       <Position>5</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="579" parent="564" name="dateCreated">
+    <column id="580" parent="564" name="dateCreated">
       <NotNull>1</NotNull>
       <Position>6</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="580" parent="564" name="dateModified">
+    <column id="581" parent="564" name="dateModified">
       <Comment>Null indicates first instance</Comment>
       <Position>7</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="581" parent="564" name="suspicious">
+    <column id="582" parent="564" name="suspicious">
       <NotNull>1</NotNull>
       <Position>8</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="582" parent="564" name="malicious">
+    <column id="583" parent="564" name="malicious">
       <NotNull>1</NotNull>
       <Position>9</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="583" parent="564" name="deleted">
+    <column id="584" parent="564" name="deleted">
       <NotNull>1</NotNull>
       <Position>10</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="584" parent="564" name="text">
+    <column id="585" parent="564" name="text">
       <Position>11</Position>
       <StoredType>varchar(10000)|0s</StoredType>
     </column>
-    <foreign-key id="585" parent="564" name="User_FK">
+    <foreign-key id="586" parent="564" name="User_FK">
       <ColNames>userId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubeuser</RefTableName>
     </foreign-key>
-    <foreign-key id="586" parent="564" name="Channel_FK">
+    <foreign-key id="587" parent="564" name="Channel_FK">
       <ColNames>channelId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubechannel</RefTableName>
     </foreign-key>
-    <foreign-key id="587" parent="564" name="Video_FK">
+    <foreign-key id="588" parent="564" name="Video_FK">
       <ColNames>videoId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubevideo</RefTableName>
     </foreign-key>
-    <foreign-key id="588" parent="564" name="Comment_FK">
+    <foreign-key id="589" parent="564" name="Comment_FK">
       <ColNames>commentId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubecomment</RefTableName>
     </foreign-key>
-    <index id="589" parent="564" name="PRIMARY">
+    <index id="590" parent="564" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="590" parent="564" name="User_FK">
+    <index id="591" parent="564" name="User_FK">
       <ColNames>userId</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="591" parent="564" name="Channel_FK">
+    <index id="592" parent="564" name="Channel_FK">
       <ColNames>channelId</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="592" parent="564" name="Video_FK">
+    <index id="593" parent="564" name="Video_FK">
       <ColNames>videoId</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="593" parent="564" name="Comment_FK">
+    <index id="594" parent="564" name="Comment_FK">
       <ColNames>commentId</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="594" parent="564" name="PRIMARY">
+    <key id="595" parent="564" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="595" parent="565" name="id">
+    <column id="596" parent="565" name="id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="596" parent="565" name="name">
+    <column id="597" parent="565" name="name">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="597" parent="565" name="description">
+    <column id="598" parent="565" name="description">
       <Position>3</Position>
       <StoredType>varchar(1000)|0s</StoredType>
     </column>
-    <column id="598" parent="565" name="dateCreated">
+    <column id="599" parent="565" name="dateCreated">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="599" parent="565" name="dateModified">
+    <column id="600" parent="565" name="dateModified">
       <Comment>Null indicates first instance</Comment>
       <Position>5</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="600" parent="565" name="deleted">
+    <column id="601" parent="565" name="deleted">
       <NotNull>1</NotNull>
       <Position>6</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <index id="601" parent="565" name="PRIMARY">
+    <index id="602" parent="565" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="602" parent="565" name="PRIMARY">
+    <key id="603" parent="565" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="603" parent="566" name="id">
+    <column id="604" parent="566" name="id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="604" parent="566" name="userId">
+    <column id="605" parent="566" name="userId">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="605" parent="566" name="userGroupId">
+    <column id="606" parent="566" name="userGroupId">
       <DefaultExpression>&apos;&apos;</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="606" parent="566" name="isLeader">
+    <column id="607" parent="566" name="isLeader">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <foreign-key id="607" parent="566" name="UserGroupMap_User_FK">
+    <foreign-key id="608" parent="566" name="UserGroupMap_User_FK">
       <ColNames>userId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubeuser</RefTableName>
     </foreign-key>
-    <foreign-key id="608" parent="566" name="UserGroupMap_UserGroup_FK">
+    <foreign-key id="609" parent="566" name="UserGroupMap_UserGroup_FK">
       <ColNames>userGroupId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>usergroup</RefTableName>
     </foreign-key>
-    <index id="609" parent="566" name="PRIMARY">
+    <index id="610" parent="566" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="610" parent="566" name="UserGroupMap_User_FK">
+    <index id="611" parent="566" name="UserGroupMap_User_FK">
       <ColNames>userId</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="611" parent="566" name="UserGroupMap_UserGroup_FK">
+    <index id="612" parent="566" name="UserGroupMap_UserGroup_FK">
       <ColNames>userGroupId</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="612" parent="566" name="PRIMARY">
+    <key id="613" parent="566" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="613" parent="567" name="id">
+    <column id="614" parent="567" name="id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="614" parent="567" name="name">
+    <column id="615" parent="567" name="name">
       <Position>2</Position>
       <StoredType>varchar(500)|0s</StoredType>
     </column>
-    <column id="615" parent="567" name="imageURL">
+    <column id="616" parent="567" name="imageURL">
       <Position>3</Position>
       <StoredType>varchar(3000)|0s</StoredType>
     </column>
-    <column id="616" parent="567" name="description">
+    <column id="617" parent="567" name="description">
       <Position>4</Position>
       <StoredType>varchar(10000)|0s</StoredType>
     </column>
-    <column id="617" parent="567" name="followerCount">
+    <column id="618" parent="567" name="followerCount">
       <Position>5</Position>
       <StoredType>int(11)|0s</StoredType>
     </column>
-    <column id="618" parent="567" name="verified">
+    <column id="619" parent="567" name="verified">
       <Position>6</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="619" parent="567" name="hashValue">
+    <column id="620" parent="567" name="hashValue">
       <Comment>etag or computed hash value</Comment>
       <NotNull>1</NotNull>
       <Position>7</Position>
       <StoredType>varchar(1000)|0s</StoredType>
     </column>
-    <column id="620" parent="567" name="apiCreated">
+    <column id="621" parent="567" name="apiCreated">
       <NotNull>1</NotNull>
       <Position>8</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="621" parent="567" name="deleted">
+    <column id="622" parent="567" name="deleted">
       <NotNull>1</NotNull>
       <Position>9</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="622" parent="567" name="deletedOnline">
+    <column id="623" parent="567" name="deletedOnline">
       <NotNull>1</NotNull>
       <Position>10</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="623" parent="567" name="dateCreated">
+    <column id="624" parent="567" name="dateCreated">
       <NotNull>1</NotNull>
       <Position>11</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="624" parent="567" name="dateModified">
+    <column id="625" parent="567" name="dateModified">
       <Comment>Null indicates first instance</Comment>
       <Position>12</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="625" parent="567" name="dateDeletedOnline">
+    <column id="626" parent="567" name="dateDeletedOnline">
       <Position>13</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <index id="626" parent="567" name="PRIMARY">
+    <index id="627" parent="567" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="627" parent="567" name="PRIMARY">
+    <key id="628" parent="567" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="628" parent="568" name="id">
+    <column id="629" parent="568" name="id">
       <DefaultExpression>&apos;&apos;</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="629" parent="568" name="parentId">
+    <column id="630" parent="568" name="parentId">
       <Position>2</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="630" parent="568" name="userId">
+    <column id="631" parent="568" name="userId">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="631" parent="568" name="channelId">
+    <column id="632" parent="568" name="channelId">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="632" parent="568" name="videoId">
+    <column id="633" parent="568" name="videoId">
       <DefaultExpression>&apos;&apos;</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>5</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="633" parent="568" name="dateCreated">
+    <column id="634" parent="568" name="dateCreated">
       <NotNull>1</NotNull>
       <Position>6</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="634" parent="568" name="dateModified">
+    <column id="635" parent="568" name="dateModified">
       <Comment>Null indicates first instance</Comment>
       <Position>7</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="635" parent="568" name="dateDeletedOnline">
+    <column id="636" parent="568" name="dateDeletedOnline">
       <Position>8</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="636" parent="568" name="apiCreated">
+    <column id="637" parent="568" name="apiCreated">
       <NotNull>1</NotNull>
       <Position>9</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="637" parent="568" name="deleted">
+    <column id="638" parent="568" name="deleted">
       <NotNull>1</NotNull>
       <Position>10</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="638" parent="568" name="deletedOnline">
+    <column id="639" parent="568" name="deletedOnline">
       <NotNull>1</NotNull>
       <Position>11</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="639" parent="568" name="hashValue">
+    <column id="640" parent="568" name="hashValue">
       <NotNull>1</NotNull>
       <Position>12</Position>
       <StoredType>varchar(1000)|0s</StoredType>
     </column>
-    <column id="640" parent="568" name="text">
+    <column id="641" parent="568" name="text">
       <Position>13</Position>
       <StoredType>varchar(10000)|0s</StoredType>
     </column>
-    <foreign-key id="641" parent="568" name="Comment_Comment_FK">
+    <foreign-key id="642" parent="568" name="Comment_Comment_FK">
       <ColNames>parentId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubecomment</RefTableName>
     </foreign-key>
-    <foreign-key id="642" parent="568" name="Comment_User_FK">
+    <foreign-key id="643" parent="568" name="Comment_User_FK">
       <ColNames>userId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubeuser</RefTableName>
     </foreign-key>
-    <foreign-key id="643" parent="568" name="Comment_Channel_FK">
+    <foreign-key id="644" parent="568" name="Comment_Channel_FK">
       <ColNames>channelId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubechannel</RefTableName>
     </foreign-key>
-    <foreign-key id="644" parent="568" name="Comment_Video_FK">
+    <foreign-key id="645" parent="568" name="Comment_Video_FK">
       <ColNames>videoId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubevideo</RefTableName>
     </foreign-key>
-    <index id="645" parent="568" name="PRIMARY">
+    <index id="646" parent="568" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="646" parent="568" name="Comment_Comment_FK">
+    <index id="647" parent="568" name="Comment_Comment_FK">
       <ColNames>parentId</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="647" parent="568" name="Comment_User_FK">
+    <index id="648" parent="568" name="Comment_User_FK">
       <ColNames>userId</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="648" parent="568" name="Comment_Channel_FK">
+    <index id="649" parent="568" name="Comment_Channel_FK">
       <ColNames>channelId</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="649" parent="568" name="Comment_Video_FK">
+    <index id="650" parent="568" name="Comment_Video_FK">
       <ColNames>videoId</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="650" parent="568" name="PRIMARY">
+    <key id="651" parent="568" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="651" parent="569" name="id">
+    <column id="652" parent="569" name="id">
       <DefaultExpression>&apos;&apos;</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="652" parent="569" name="commentId">
+    <column id="653" parent="569" name="commentId">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="653" parent="569" name="dateCreated">
+    <column id="654" parent="569" name="dateCreated">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="654" parent="569" name="apiCreated">
+    <column id="655" parent="569" name="apiCreated">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="655" parent="569" name="hashValue">
+    <column id="656" parent="569" name="hashValue">
       <Comment>etag or computed hash value</Comment>
       <NotNull>1</NotNull>
       <Position>5</Position>
       <StoredType>varchar(1000)|0s</StoredType>
     </column>
-    <column id="656" parent="569" name="text">
+    <column id="657" parent="569" name="text">
       <Position>6</Position>
       <StoredType>varchar(10000)|0s</StoredType>
     </column>
-    <index id="657" parent="569" name="PRIMARY">
+    <index id="658" parent="569" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="658" parent="569" name="PRIMARY">
+    <key id="659" parent="569" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="659" parent="570" name="id">
+    <column id="660" parent="570" name="id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="660" parent="570" name="name">
+    <column id="661" parent="570" name="name">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="661" parent="570" name="userIconURL">
+    <column id="662" parent="570" name="userIconURL">
       <Position>3</Position>
       <StoredType>varchar(3000)|0s</StoredType>
     </column>
-    <column id="662" parent="570" name="verified">
+    <column id="663" parent="570" name="verified">
       <NotNull>1</NotNull>
       <Position>4</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="663" parent="570" name="apiCreated">
+    <column id="664" parent="570" name="apiCreated">
       <NotNull>1</NotNull>
       <Position>5</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="664" parent="570" name="deleted">
+    <column id="665" parent="570" name="deleted">
       <NotNull>1</NotNull>
       <Position>6</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="665" parent="570" name="deletedOnline">
+    <column id="666" parent="570" name="deletedOnline">
       <NotNull>1</NotNull>
       <Position>7</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="666" parent="570" name="dateCreated">
+    <column id="667" parent="570" name="dateCreated">
       <NotNull>1</NotNull>
       <Position>8</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="667" parent="570" name="dateModified">
+    <column id="668" parent="570" name="dateModified">
       <Comment>Null indicates first instance</Comment>
       <Position>9</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="668" parent="570" name="dateDeletedOnline">
+    <column id="669" parent="570" name="dateDeletedOnline">
       <Position>10</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="669" parent="570" name="hashValue">
+    <column id="670" parent="570" name="hashValue">
       <Comment>etag or computed application value</Comment>
       <DefaultExpression>&apos;&apos;</DefaultExpression>
       <NotNull>1</NotNull>
       <Position>11</Position>
       <StoredType>varchar(1000)|0s</StoredType>
     </column>
-    <index id="670" parent="570" name="PRIMARY">
+    <index id="671" parent="570" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="671" parent="570" name="PRIMARY">
+    <key id="672" parent="570" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="672" parent="571" name="id">
+    <column id="673" parent="571" name="id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="673" parent="571" name="userId">
+    <column id="674" parent="571" name="userId">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="674" parent="571" name="channelId">
+    <column id="675" parent="571" name="channelId">
       <NotNull>1</NotNull>
       <Position>3</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <foreign-key id="675" parent="571" name="MAP_USER_FK">
+    <foreign-key id="676" parent="571" name="MAP_USER_FK">
       <ColNames>userId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubeuser</RefTableName>
     </foreign-key>
-    <foreign-key id="676" parent="571" name="MAP_CHANNEL_FK">
+    <foreign-key id="677" parent="571" name="MAP_CHANNEL_FK">
       <ColNames>channelId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubechannel</RefTableName>
     </foreign-key>
-    <index id="677" parent="571" name="PRIMARY">
+    <index id="678" parent="571" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="678" parent="571" name="MAP_USER_FK">
+    <index id="679" parent="571" name="MAP_USER_FK">
       <ColNames>userId</ColNames>
       <Type>btree</Type>
     </index>
-    <index id="679" parent="571" name="MAP_CHANNEL_FK">
+    <index id="680" parent="571" name="MAP_CHANNEL_FK">
       <ColNames>channelId</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="680" parent="571" name="PRIMARY">
+    <key id="681" parent="571" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="681" parent="572" name="id">
+    <column id="682" parent="572" name="id">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="682" parent="572" name="channelId">
+    <column id="683" parent="572" name="channelId">
       <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="683" parent="572" name="title">
+    <column id="684" parent="572" name="title">
       <Position>3</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="684" parent="572" name="imageURL">
+    <column id="685" parent="572" name="imageURL">
       <Position>4</Position>
       <StoredType>varchar(3000)|0s</StoredType>
     </column>
-    <column id="685" parent="572" name="hashValue">
+    <column id="686" parent="572" name="hashValue">
       <Comment>Independent of extension hash value</Comment>
       <NotNull>1</NotNull>
       <Position>5</Position>
       <StoredType>varchar(1000)|0s</StoredType>
     </column>
-    <column id="686" parent="572" name="apiCreated">
+    <column id="687" parent="572" name="apiCreated">
       <NotNull>1</NotNull>
       <Position>6</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="687" parent="572" name="deleted">
+    <column id="688" parent="572" name="deleted">
       <NotNull>1</NotNull>
       <Position>7</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="688" parent="572" name="deletedOnline">
+    <column id="689" parent="572" name="deletedOnline">
       <NotNull>1</NotNull>
       <Position>8</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="689" parent="572" name="dateCreated">
+    <column id="690" parent="572" name="dateCreated">
       <NotNull>1</NotNull>
       <Position>9</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="690" parent="572" name="dateModified">
+    <column id="691" parent="572" name="dateModified">
       <Position>10</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <column id="691" parent="572" name="dateDeletedOnline">
+    <column id="692" parent="572" name="dateDeletedOnline">
       <Position>11</Position>
       <StoredType>datetime|0s</StoredType>
     </column>
-    <foreign-key id="692" parent="572" name="VIDEO_CHANNEL_FK">
+    <foreign-key id="693" parent="572" name="VIDEO_CHANNEL_FK">
       <ColNames>channelId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubechannel</RefTableName>
     </foreign-key>
-    <index id="693" parent="572" name="PRIMARY">
+    <index id="694" parent="572" name="PRIMARY">
       <ColNames>id</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <index id="694" parent="572" name="VIDEO_CHANNEL_FK">
+    <index id="695" parent="572" name="VIDEO_CHANNEL_FK">
       <ColNames>channelId</ColNames>
       <Type>btree</Type>
     </index>
-    <key id="695" parent="572" name="PRIMARY">
+    <key id="696" parent="572" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
-    <column id="696" parent="573" name="videoId">
+    <column id="697" parent="573" name="videoId">
       <NotNull>1</NotNull>
       <Position>1</Position>
       <StoredType>varchar(100)|0s</StoredType>
     </column>
-    <column id="697" parent="573" name="duration">
+    <column id="698" parent="573" name="duration">
       <Position>2</Position>
       <StoredType>time|0s</StoredType>
     </column>
-    <column id="698" parent="573" name="viewCount">
+    <column id="699" parent="573" name="viewCount">
       <Position>3</Position>
       <StoredType>int(11)|0s</StoredType>
     </column>
-    <column id="699" parent="573" name="likeCount">
+    <column id="700" parent="573" name="likeCount">
       <Position>4</Position>
       <StoredType>int(11)|0s</StoredType>
     </column>
-    <column id="700" parent="573" name="commentCount">
+    <column id="701" parent="573" name="commentCount">
       <Position>5</Position>
       <StoredType>int(11)|0s</StoredType>
     </column>
-    <column id="701" parent="573" name="isLive">
+    <column id="702" parent="573" name="isLive">
       <Position>6</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="702" parent="573" name="wasLive">
+    <column id="703" parent="573" name="wasLive">
       <Position>7</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="703" parent="573" name="isDownloaded">
+    <column id="704" parent="573" name="isDownloaded">
       <Position>8</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="704" parent="573" name="isAudioOnlyDownload">
+    <column id="705" parent="573" name="isAudioOnlyDownload">
       <Position>9</Position>
       <StoredType>bit(1)|0s</StoredType>
     </column>
-    <column id="705" parent="573" name="formatExtension">
+    <column id="706" parent="573" name="formatExtension">
       <Position>10</Position>
       <StoredType>varchar(30)|0s</StoredType>
     </column>
-    <column id="706" parent="573" name="fullTitle">
+    <column id="707" parent="573" name="fullTitle">
       <Position>11</Position>
       <StoredType>varchar(300)|0s</StoredType>
     </column>
-    <column id="707" parent="573" name="fileName">
+    <column id="708" parent="573" name="fileName">
       <Position>12</Position>
       <StoredType>varchar(300)|0s</StoredType>
     </column>
-    <column id="708" parent="573" name="description">
+    <column id="709" parent="573" name="description">
       <Position>13</Position>
       <StoredType>varchar(10000)|0s</StoredType>
     </column>
-    <foreign-key id="709" parent="573" name="VideoExtension_Video_FK">
+    <foreign-key id="710" parent="573" name="VideoExtension_Video_FK">
       <ColNames>videoId</ColNames>
       <RefColNames>id</RefColNames>
       <RefTableName>youtubevideo</RefTableName>
     </foreign-key>
-    <index id="710" parent="573" name="PRIMARY">
+    <index id="711" parent="573" name="PRIMARY">
       <ColNames>videoId</ColNames>
       <Type>btree</Type>
       <Unique>1</Unique>
     </index>
-    <key id="711" parent="573" name="PRIMARY">
+    <key id="712" parent="573" name="PRIMARY">
       <NameSurrogate>1</NameSurrogate>
       <Primary>1</Primary>
       <UnderlyingIndexName>PRIMARY</UnderlyingIndexName>
     </key>
+    <column id="713" parent="574" name="id">
+      <NotNull>1</NotNull>
+      <Position>1</Position>
+      <StoredType>varchar(100)|0s</StoredType>
+    </column>
+    <column id="714" parent="574" name="channelId">
+      <NotNull>1</NotNull>
+      <Position>2</Position>
+      <StoredType>varchar(100)|0s</StoredType>
+    </column>
+    <column id="715" parent="574" name="title">
+      <Position>3</Position>
+      <StoredType>varchar(100)|0s</StoredType>
+    </column>
+    <column id="716" parent="574" name="imageURL">
+      <Position>4</Position>
+      <StoredType>varchar(3000)|0s</StoredType>
+    </column>
+    <column id="717" parent="574" name="hashValue">
+      <Comment>Independent of extension hash value</Comment>
+      <NotNull>1</NotNull>
+      <Position>5</Position>
+      <StoredType>varchar(1000)|0s</StoredType>
+    </column>
+    <column id="718" parent="574" name="apiCreated">
+      <NotNull>1</NotNull>
+      <Position>6</Position>
+      <StoredType>bit(1)|0s</StoredType>
+    </column>
+    <column id="719" parent="574" name="deleted">
+      <NotNull>1</NotNull>
+      <Position>7</Position>
+      <StoredType>bit(1)|0s</StoredType>
+    </column>
+    <column id="720" parent="574" name="deletedOnline">
+      <NotNull>1</NotNull>
+      <Position>8</Position>
+      <StoredType>bit(1)|0s</StoredType>
+    </column>
+    <column id="721" parent="574" name="dateCreated">
+      <NotNull>1</NotNull>
+      <Position>9</Position>
+      <StoredType>datetime|0s</StoredType>
+    </column>
+    <column id="722" parent="574" name="dateModified">
+      <Position>10</Position>
+      <StoredType>datetime|0s</StoredType>
+    </column>
+    <column id="723" parent="574" name="dateDeletedOnline">
+      <Position>11</Position>
+      <StoredType>datetime|0s</StoredType>
+    </column>
+    <column id="724" parent="574" name="videoId">
+      <NotNull>1</NotNull>
+      <Position>12</Position>
+      <StoredType>varchar(100)|0s</StoredType>
+    </column>
+    <column id="725" parent="574" name="duration">
+      <Position>13</Position>
+      <StoredType>time|0s</StoredType>
+    </column>
+    <column id="726" parent="574" name="viewCount">
+      <Position>14</Position>
+      <StoredType>int(11)|0s</StoredType>
+    </column>
+    <column id="727" parent="574" name="likeCount">
+      <Position>15</Position>
+      <StoredType>int(11)|0s</StoredType>
+    </column>
+    <column id="728" parent="574" name="commentCount">
+      <Position>16</Position>
+      <StoredType>int(11)|0s</StoredType>
+    </column>
+    <column id="729" parent="574" name="isLive">
+      <Position>17</Position>
+      <StoredType>bit(1)|0s</StoredType>
+    </column>
+    <column id="730" parent="574" name="wasLive">
+      <Position>18</Position>
+      <StoredType>bit(1)|0s</StoredType>
+    </column>
+    <column id="731" parent="574" name="isDownloaded">
+      <Position>19</Position>
+      <StoredType>bit(1)|0s</StoredType>
+    </column>
+    <column id="732" parent="574" name="isAudioOnlyDownload">
+      <Position>20</Position>
+      <StoredType>bit(1)|0s</StoredType>
+    </column>
+    <column id="733" parent="574" name="formatExtension">
+      <Position>21</Position>
+      <StoredType>varchar(30)|0s</StoredType>
+    </column>
+    <column id="734" parent="574" name="fullTitle">
+      <Position>22</Position>
+      <StoredType>varchar(300)|0s</StoredType>
+    </column>
+    <column id="735" parent="574" name="fileName">
+      <Position>23</Position>
+      <StoredType>varchar(300)|0s</StoredType>
+    </column>
+    <column id="736" parent="574" name="description">
+      <Position>24</Position>
+      <StoredType>varchar(10000)|0s</StoredType>
+    </column>
   </database-model>
 </dataSource>

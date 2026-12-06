@@ -1,6 +1,5 @@
 package com.youtubearchiver.youtubearchiver.Controller;
 
-import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
@@ -58,6 +57,11 @@ public class OutputController implements IYoutubeArchiverController
         {
             appendLogMessage(ApplicationHelpers.GetLogger().FormatMessage(message));
         });
+    }
+
+    public void Initialize(Object dataModel)
+    {
+
     }
 
     private void appendLogMessage(String message)

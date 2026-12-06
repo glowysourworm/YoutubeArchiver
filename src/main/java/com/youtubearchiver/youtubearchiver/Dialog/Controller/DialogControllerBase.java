@@ -7,10 +7,10 @@ import javafx.scene.Node;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.text.Text;
 
-public class DialogControllerBase implements IYoutubeArchiverController
+public class DialogControllerBase<T extends DialogModelBase> implements IYoutubeArchiverController
 {
     // Dialog Data Model (for all controllers derived from DialogControllerBase)
-    private DialogModelBase dialogModel;
+    private T dialogModel;
 
     @FXML AnchorPane childContainer;
     @FXML Text descriptionText;
@@ -19,6 +19,11 @@ public class DialogControllerBase implements IYoutubeArchiverController
     public void initialize()
     {
 
+    }
+
+    public void Initialize(Object dataModel)
+    {
+        // Nothing to do
     }
 
     /// Sets the view content for the dialog. It is advised that you set AnchorPane properties
@@ -31,13 +36,13 @@ public class DialogControllerBase implements IYoutubeArchiverController
     }
 
     /// Dialog Controllers Only:  Sets the data model for the controller (for all controllers derived from DialogControllerBase)
-    public void SetModel(DialogModelBase model)
+    public void SetModel(T model)
     {
         this.dialogModel = model;
     }
 
     /// Dialog Controllers Only:  Gets the data model for the controller
-    public DialogModelBase GetModel()
+    public T GetModel()
     {
         return this.dialogModel;
     }

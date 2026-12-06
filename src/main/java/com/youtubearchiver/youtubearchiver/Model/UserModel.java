@@ -13,14 +13,14 @@ public class UserModel extends DisplayDataModelBase
 
     public UserModel()
     {
-        super(null, null, null);
+        super( null, null);
 
         this.comments = new ArrayList<>();
     }
 
     public UserModel(Parent view, YoutubeUser entity, String header)
     {
-        super(view, entity, header);
+        super(entity, header);
 
         this.comments = new ArrayList<>();
     }

@@ -8,4 +8,6 @@ public class YoutubeDownloaderRequest
     public YoutubeDownloaderRunType runType;
     public String videoId;
     public String channelId;
+    public String channelName;
+    public String channelUrl;
 }

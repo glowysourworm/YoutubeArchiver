@@ -24,11 +24,65 @@
     /* -fx-border-insets: 10px 10px 10px 10px; */
 }
 
+.video-list-cell .label {
+    -fx-text-fill: gray;
+}
+.video-list-cell #title-text {
+    -fx-font-size: 14;
+}
+/* Selected item when the ListView is focused */
+.video-list-cell:filled:selected:focused {
+    -fx-background-color: #e6f0fa;
+}
+
+/* Selected item when the ListView loses focus */
+.video-list-cell:filled:selected {
+    -fx-background-color: #e6f0fa;
+}
+
+/* Optional: Hover effect for unselected items */
+.video-list-cell:filled:hover {
+    -fx-background-color: #e6f0fa;
+    -fx-text-fill: black;
+}
+
+.video-list-cell .ikonli-font-icon {
+    -fx-icon-size: 32px;           /* Sets size (px, em, etc.) */
+    -fx-cursor: hand;
+}
+.video-list-cell .ikonli-font-icon:hover {
+    -fx-opacity: 0.50;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: white;
+}
+
+.grid-pane .even-row-region {
+    -fx-background-color: #ffffff;
+}
+
+.grid-pane .odd-row-region {
+    -fx-background-color: #f2f4f8;
+}
+
+/* Label, Text, CheckBox */
+.grid-pane .label {
+    -fx-label-padding: 3px;
+    -fx-alignment: top-center;
+}
+
+#channelTitleLabel {
+}
+#channelImageView {
+}
+
 .table-view .column-header .label
 {
     -fx-alignment: center-left; /* Options: center-left, center, center-right */
     -fx-padding: 2px;
 }
+
 #deletedColumn .label,
 #deletedOnlineColumn .label
 {

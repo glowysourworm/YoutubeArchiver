@@ -15,28 +15,37 @@ public class MainViewService
         this.controllerFactory = controllerFactory;
     }
 
-    public Parent LoadMainView() throws IOException, IllegalStateException
+    public Parent LoadMainView(Object dataModel) throws IOException, IllegalStateException
     {
-        return LoadImpl("main-view.fxml");
+        return LoadImpl("main-view.fxml", dataModel);
     }
 
-    public Parent LoadChannelView() throws IOException, IllegalStateException
+    public Parent LoadChannelView(Object dataModel) throws IOException, IllegalStateException
     {
-        return LoadImpl("channel-view.fxml");
+        return LoadImpl("channel-view.fxml", dataModel);
     }
 
-    public Parent LoadVideoView() throws IOException, IllegalStateException
+    public Parent LoadVideoView(Object dataModel) throws IOException, IllegalStateException
     {
-        return LoadImpl("video-view.fxml");
+        return LoadImpl("video-view.fxml", dataModel);
     }
 
-    private Parent LoadImpl(String viewName) throws IOException
+    private Parent LoadImpl(String viewName, Object dataModel) throws IOException
     {
         // FXML Loader
         FXMLLoader fxmlLoader = new FXMLLoader(MainApplication.class.getResource(viewName));
 
         // -> Set Controller Factory
-        fxmlLoader.setControllerFactory(type -> CreateControllerImpl((Class<? extends IYoutubeArchiverController>)type));
+        fxmlLoader.setControllerFactory(type ->
+        {
+            var controller = CreateControllerImpl((Class<? extends IYoutubeArchiverController>)type);
+
+            // -> Initialize
+            controller.Initialize(dataModel);
+
+            return controller;
+        });
+
 
         // Load Control Tree (instantiates controllers)
         return (Parent)fxmlLoader.load();

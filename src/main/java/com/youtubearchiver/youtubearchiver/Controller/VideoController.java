@@ -8,4 +8,9 @@ public class VideoController implements IYoutubeArchiverController
     {
 
     }
+
+    public void Initialize(Object dataModel)
+    {
+
+    }
 }

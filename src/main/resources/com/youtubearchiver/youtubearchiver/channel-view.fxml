@@ -7,34 +7,143 @@
 <?import javafx.scene.layout.*?>
 
 <?import javafx.scene.text.Text?>
+<?import com.sun.javafx.scene.control.DoubleField?>
+<?import javafx.scene.image.ImageView?>
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             stylesheets="@style.css"
             fx:controller="com.youtubearchiver.youtubearchiver.Controller.ChannelController"
             prefHeight="400.0" prefWidth="600.0">
-    <SplitPane>
+    <fx:define>
+        <Double fx:id="DefaultRowHeight" fx:value="28" />
+    </fx:define>
 
-        <!-- Left Pane:  Video List -->
-        <ListView fx:id="videoListView" />
+    <GridPane AnchorPane.bottomAnchor="0"
+              AnchorPane.topAnchor="0"
+              AnchorPane.leftAnchor="0"
+              AnchorPane.rightAnchor="0">
 
-        <!-- Right Pane:  Video Details (just some metadata fields for now) -->
-        <GridPane>
-            <columnConstraints>
-                <ColumnConstraints minWidth="140" maxWidth="140" />
-                <ColumnConstraints hgrow="ALWAYS" />
-            </columnConstraints>
-            <rowConstraints>
-                <RowConstraints minHeight="32" maxHeight="32" />
-                <RowConstraints minHeight="32" maxHeight="32" />
-                <RowConstraints minHeight="32" maxHeight="32" />
-                <RowConstraints minHeight="32" maxHeight="32" />
-                <RowConstraints minHeight="32" maxHeight="32" />
-            </rowConstraints>
+        <rowConstraints>
+            <!-- TODO:  Need to get the Channel banner, or thumbnail -->
+            <RowConstraints minHeight="0" maxHeight="0" />
+            <RowConstraints minHeight="0" maxHeight="Infinity" vgrow="ALWAYS" />
+        </rowConstraints>
 
-            <Label text="Video Id" />
-            <Text text="{$selectedVideo.id}" GridPane.columnIndex="1" />
+        <!-- Channel Banner -->
+        <HBox GridPane.hgrow="ALWAYS"
+              GridPane.vgrow="ALWAYS">
+            <ImageView fx:id="channelImageView" fitHeight="60" fitWidth="60" />
+            <Label fx:id="channelTitleLabel"  />
+        </HBox>
 
-        </GridPane>
+        <SplitPane fx:id="splitPane"
+                   GridPane.hgrow="ALWAYS"
+                   GridPane.vgrow="ALWAYS"
+                   GridPane.rowIndex="1">
 
-    </SplitPane>
+            <!-- Left Pane:  Video List -->
+            <ListView fx:id="videoListView" />
+
+            <!-- Right Pane:  Video Details (just some metadata fields for now) -->
+            <ScrollPane fx:id="videoPropertyScrollPane" minWidth="240" maxWidth="600">
+                <GridPane fx:id="videoPropertyGrid" styleClass="grid-pane">
+
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="140" maxWidth="140" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="Infinity" />
+                    </rowConstraints>
+
+                    <!-- Background Colors -->
+                    <Region styleClass="even-row-region" GridPane.rowIndex="0" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="odd-row-region" GridPane.rowIndex="1" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="even-row-region" GridPane.rowIndex="2" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="odd-row-region" GridPane.rowIndex="3" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="even-row-region" GridPane.rowIndex="4" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="odd-row-region" GridPane.rowIndex="5" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="even-row-region" GridPane.rowIndex="6" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="odd-row-region" GridPane.rowIndex="7" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="even-row-region" GridPane.rowIndex="8" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="odd-row-region" GridPane.rowIndex="9" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="even-row-region" GridPane.rowIndex="10" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="odd-row-region" GridPane.rowIndex="11" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="even-row-region" GridPane.rowIndex="12" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="odd-row-region" GridPane.rowIndex="13" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="even-row-region" GridPane.rowIndex="14" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="odd-row-region" GridPane.rowIndex="15" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="even-row-region" GridPane.rowIndex="16" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="odd-row-region" GridPane.rowIndex="17" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="even-row-region" GridPane.rowIndex="18" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                    <Region styleClass="odd-row-region" GridPane.rowIndex="19" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+
+                    <Label text="Id" />
+                    <Label text="Channel Id" GridPane.rowIndex="1" />
+                    <Label text="Title" GridPane.rowIndex="2" />
+                    <Label text="Full Title" GridPane.rowIndex="3" />
+                    <Label text="Image Url" GridPane.rowIndex="4" />
+                    <Label text="Duration" GridPane.rowIndex="5" />
+                    <Label text="Like Count" GridPane.rowIndex="6" />
+                    <Label text="Comment Count" GridPane.rowIndex="7" />
+                    <Label text="Is Live" GridPane.rowIndex="8" />
+                    <Label text="Was Live" GridPane.rowIndex="9" />
+                    <Label text="Downloaded File" GridPane.rowIndex="10" />
+                    <Label text="Downloaded As Audio" GridPane.rowIndex="11" />
+                    <Label text="Google API (created)" GridPane.rowIndex="12" />
+                    <Label text="Deleted" GridPane.rowIndex="13" />
+                    <Label text="Deleted Online" GridPane.rowIndex="14" />
+                    <Label text="Date Created" GridPane.rowIndex="15" />
+                    <Label text="Date Modified" GridPane.rowIndex="16" />
+                    <Label text="Date Deleted" GridPane.rowIndex="17" />
+                    <Label text="Date Deleted Online" GridPane.rowIndex="18" />
+                    <Label text="Description" GridPane.rowIndex="19" />
+
+                    <Text fx:id="videoIdText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                    <Text fx:id="videoChannelIdText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    <Text fx:id="videoTitleText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                    <Text fx:id="videoFullTitleText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                    <Hyperlink fx:id="videoImageUrlText" GridPane.columnIndex="1"  GridPane.rowIndex="4" />
+                    <Text fx:id="videoDurationText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                    <Text fx:id="videoLikeCountText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                    <Text fx:id="videoCommentCountText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                    <CheckBox fx:id="videoIsLiveCB" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                    <CheckBox fx:id="videoWasLiveCB" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+                    <Text fx:id="videoFileNameText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="10" />
+                    <CheckBox fx:id="videoDownloadedAsAudioCB" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="11" />
+                    <CheckBox fx:id="videoApiCreatedCB" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="12" />
+                    <CheckBox fx:id="videoDeletedCB" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="13" />
+                    <CheckBox fx:id="videoDeletedOnlineCB" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="14" />
+                    <Text fx:id="videoDateCreatedText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="15" />
+                    <Text fx:id="videoDateModifiedText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="16" />
+                    <Text fx:id="videoDateDeletedText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="17" />
+                    <Text fx:id="videoDateDeletedOnlineText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="18" />
+                    <Text fx:id="videoDescriptionText" disable="true" GridPane.columnIndex="1" GridPane.rowIndex="19" GridPane.vgrow="ALWAYS" />
+
+                </GridPane>
+            </ScrollPane>
+
+        </SplitPane>
+
+    </GridPane>
+
 </AnchorPane>

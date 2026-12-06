@@ -1,27 +1,26 @@
 package com.youtubearchiver.youtubearchiver.Model;
 
+import YoutubeArchiverDatabase.Model.Video;
 import YoutubeArchiverDatabase.Model.YoutubeChannel;
-import YoutubeArchiverDatabase.Model.YoutubeVideo;
-import javafx.scene.Parent;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class ChannelModel extends DisplayDataModelBase
 {
-    public final List<YoutubeVideo> videos;
+    public final List<Video> videos;
 
     public ChannelModel()
     {
-        super(null, null, null);
+        super(null, null);
 
         this.videos = new ArrayList<>();
     }
 
 
-    public ChannelModel(Parent view, YoutubeChannel entity, String header, List<YoutubeVideo> videos)
+    public ChannelModel(YoutubeChannel entity, String header, List<Video> videos)
     {
-        super(view, entity, header);
+        super(entity, header);
 
         this.videos = videos;
     }

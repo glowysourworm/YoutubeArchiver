@@ -29,8 +29,9 @@
                 <contextMenu>
                     <ContextMenu>
                         <items>
-                            <MenuItem text="Get My Channel(s)" onAction="#getMyChannelsClicked" />
-                            <MenuItem text="Get Channel" onAction="#getChannelClicked" />
+                            <MenuItem fx:id="getMyChannelsItem" text="Get My Channel(s)" onAction="#getMyChannelsClicked" />
+                            <MenuItem fx:id="getChannelItem" text="Get Channel" onAction="#getChannelClicked" />
+                            <MenuItem fx:id="getVideoItem" text="Get Video" onAction="#getVideoClicked" />
                         </items>
                     </ContextMenu>
                 </contextMenu>

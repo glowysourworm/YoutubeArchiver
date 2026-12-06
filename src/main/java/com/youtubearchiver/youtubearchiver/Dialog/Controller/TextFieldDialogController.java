@@ -1,18 +1,20 @@
 package com.youtubearchiver.youtubearchiver.Dialog.Controller;
 
-import com.youtubearchiver.youtubearchiver.Dialog.Model.GetChannelDialogModel;
+import com.youtubearchiver.youtubearchiver.Dialog.Model.TextFieldDialogModel;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
-public class GetChannelDialogController extends DialogControllerBase
+public class TextFieldDialogController extends DialogControllerBase<TextFieldDialogModel>
 {
     // Primary Stage:  For child dialog windows
     private Stage primaryStage;
 
     @FXML private TextField textInput;
+    @FXML private Label label;
 
-    public GetChannelDialogController()
+    public TextFieldDialogController()
     {
     }
 
@@ -30,9 +32,11 @@ public class GetChannelDialogController extends DialogControllerBase
         super.InitializeDialog();
 
         // Our model is now ready
-        var model = (GetChannelDialogModel)this.GetModel();
+        var model = this.GetModel();
 
         // UI Bindings
-        this.textInput.textProperty().bindBidirectional(model.ChannelUrl);
+        this.textInput.textProperty()
+                      .bindBidirectional(model.TextProperty);
+        this.label.setText(model.GetLabel());
     }
 }
