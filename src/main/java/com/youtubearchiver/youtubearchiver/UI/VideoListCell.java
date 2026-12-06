@@ -2,6 +2,7 @@ package com.youtubearchiver.youtubearchiver.UI;
 
 import YoutubeArchiverDatabase.Model.Video;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import com.youtubearchiver.youtubearchiver.Utility.ApplicationResources;
 import com.youtubearchiver.youtubearchiver.Utility.FXImageFactory;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
@@ -24,8 +25,6 @@ import java.time.ZoneOffset;
 
 public class VideoListCell extends ListCell<Video>
 {
-    private final static String PLACEHOLDER_RESOURCE_PATH = "/images/video-placeholder.jpg";
-
     private final GridPane grid = new GridPane();
     private final ImageView videoImageView = new ImageView();
     private final Rectangle clipRectangle = new Rectangle();
@@ -116,7 +115,7 @@ public class VideoListCell extends ListCell<Video>
         });
 
         replayGlyph.setIconColor(Color.rgb(255, 0, 0));
-        commentsGlyph.setIconColor(Color.rgb(50,50,50));
+        commentsGlyph.setIconColor(Color.rgb(75,75,75));
 
         this.linkIcons.setPadding(new Insets(2));
         this.linkIcons.setSpacing(5);
@@ -192,7 +191,7 @@ public class VideoListCell extends ListCell<Video>
                 // Placeholder
                 if (newImageUrl == null || newImageUrl.isBlank())
                     this.videoImageView.setImage(
-                            FXImageFactory.GetImage(PLACEHOLDER_RESOURCE_PATH, true, true, imageWidth, imageHeight));
+                            FXImageFactory.GetImageResource(ApplicationResources.VideoPlaceholderImage, imageWidth, imageHeight));
 
                     // Video Image
                 else
@@ -215,7 +214,7 @@ public class VideoListCell extends ListCell<Video>
                 else
                 {
                     this.videoImageView.setImage(
-                            FXImageFactory.GetImage(PLACEHOLDER_RESOURCE_PATH, true, true, imageWidth, imageHeight));
+                            FXImageFactory.GetImageResource(ApplicationResources.VideoPlaceholderImage, imageWidth, imageHeight));
                 }
             }
         }

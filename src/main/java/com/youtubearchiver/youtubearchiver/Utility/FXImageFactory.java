@@ -37,6 +37,16 @@ public class FXImageFactory
         return image;
     }
 
+    /// Returns image resource for specified enumerated resource (image)
+    /// @param resource Enumerated resource image
+    /// @param width desired width
+    /// @param height desired height
+    /// @return New image with lazy loading set to the specified dimensions
+    public static Image GetImageResource(ApplicationResources resource, int width, int height)
+    {
+        return GetImageResource(FXApplicationHelpers.GetResourcePath(resource), width, height);
+    }
+
     private static Image GetImageResource(String resourceUrl, int width, int height) throws MissingResourceException
     {
         try

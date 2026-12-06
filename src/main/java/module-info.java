@@ -1,5 +1,6 @@
 module com.youtubearchiver.youtubearchiver
 {
+    requires javafx.media;
     requires javafx.controls;
     requires javafx.fxml;
 

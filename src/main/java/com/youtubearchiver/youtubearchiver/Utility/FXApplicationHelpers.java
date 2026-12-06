@@ -6,6 +6,8 @@ import java.util.function.Consumer;
 
 public class FXApplicationHelpers
 {
+    private final static String PLACEHOLDER_RESOURCE_PATH = "/images/video-placeholder.jpg";
+
     /// Applies function to main thread if it was supplied on another thread.
     ///
     /// @param consumer The function to invoke
@@ -23,5 +25,16 @@ public class FXApplicationHelpers
         }
         else
             consumer.accept(argument);
+    }
+
+    public static String GetResourcePath(ApplicationResources resource)
+    {
+        switch (resource)
+        {
+            case VideoPlaceholderImage:
+                return  PLACEHOLDER_RESOURCE_PATH;
+            default:
+                throw new  IllegalArgumentException("Unknown resource type: " + resource);
+        }
     }
 }
