@@ -130,6 +130,9 @@ public class EntityController implements IYoutubeArchiverController
         this.rootItem.getChildren().add(this.commentHistoryItem);
         this.rootItem.getChildren().add(this.localCommentsItem);
 
+        // UI Settings
+        this.rootItem.setExpanded(true);
+
         // Tree View UI Interaction
         this.entityTreeView.setOnMouseClicked(event ->
         {
