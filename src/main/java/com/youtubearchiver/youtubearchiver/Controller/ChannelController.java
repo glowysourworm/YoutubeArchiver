@@ -111,9 +111,9 @@ public class ChannelController implements IYoutubeArchiverController
         this.videoDateCreatedText.setText(video.getDateCreated() != null ? video.getDateCreated().toString() : "");
         this.videoDateModifiedText.setText(video.getDateModified() != null ? video.getDateModified().toString() : "");
         //this.videoDateDeletedText.setText(video.getDateDeleted().toString());
-        this.videoDateDeletedOnlineText.setText(video.getDateDeletedOnline() != null ? video.getDateDeletedOnline().toString() : "");
-        this.videoDeletedCB.setSelected(video.getDeleted());
-        this.videoDeletedOnlineCB.setSelected(video.getDeletedOnline());
+        //this.videoDateDeletedOnlineText.setText(video.getDateDeletedOnline() != null ? video.getDateDeletedOnline().toString() : "");
+        //this.videoDeletedCB.setSelected(video.getDeleted());
+        //this.videoDeletedOnlineCB.setSelected(video.getDeletedOnline());
         this.videoDescriptionText.setText(video.getDescription());
         this.videoDownloadedAsAudioCB.setSelected(video.getIsAudioOnlyDownload());
         this.videoDurationText.setText(video.getDuration() != null ? video.getDuration().toString() : "");

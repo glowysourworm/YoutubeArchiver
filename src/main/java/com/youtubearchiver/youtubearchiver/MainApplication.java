@@ -64,6 +64,7 @@ public class MainApplication extends Application
         EventAggregator.RegisterEvent(new YoutubeAudioDownloadCompleteEvent());
         EventAggregator.RegisterEvent(new YoutubeChannelVideoListCompleteEvent());
         EventAggregator.RegisterEvent(new YoutubeVideoCommentsCompleteEvent());
+        EventAggregator.RegisterEvent(new YoutubeVideoLiveChatCompleteEvent());
         EventAggregator.RegisterEvent(new YoutubeVideoDescriptionCompleteEvent());
         EventAggregator.RegisterEvent(new YoutubeVideoDownloadCompleteEvent());
         EventAggregator.RegisterEvent(new YoutubeVideoMetadataCompleteEvent());

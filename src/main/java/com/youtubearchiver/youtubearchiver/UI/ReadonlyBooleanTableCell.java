@@ -1,21 +1,21 @@
 package com.youtubearchiver.youtubearchiver.UI;
 
-import YoutubeArchiverDatabase.Model.YoutubeArchiverTrackedEntity;
+import YoutubeArchiverDatabase.Model.YoutubeArchiverEntityBase;
 import javafx.geometry.Pos;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TableCell;
 
 import java.util.function.Predicate;
 
-public class ReadonlyBooleanTableCell extends TableCell<YoutubeArchiverTrackedEntity, Boolean>
+public class ReadonlyBooleanTableCell extends TableCell<YoutubeArchiverEntityBase, Boolean>
 {
     private final CheckBox checkBox = new CheckBox();
-    private final Predicate<YoutubeArchiverTrackedEntity> applicabilityPredicate;
+    private final Predicate<YoutubeArchiverEntityBase> applicabilityPredicate;
 
 
     /// Creates a readonly boolean cell with an applicability predicate (replaces the cell value with N/A)
     /// @param applicabilityPredicate Predicate to check for applicability of the cell to the row's data
-    public ReadonlyBooleanTableCell(Predicate<YoutubeArchiverTrackedEntity> applicabilityPredicate)
+    public ReadonlyBooleanTableCell(Predicate<YoutubeArchiverEntityBase> applicabilityPredicate)
     {
         // Readonly
         this.checkBox.setDisable(true);

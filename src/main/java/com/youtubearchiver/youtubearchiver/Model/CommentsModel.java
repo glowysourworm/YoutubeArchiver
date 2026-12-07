@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.Model;
 
-import YoutubeArchiverDatabase.Model.YoutubeArchiverTrackedEntity;
+import YoutubeArchiverDatabase.Model.YoutubeArchiverEntityBase;
 import YoutubeArchiverDatabase.Model.YoutubeComment;
 import com.youtubearchiver.youtubearchiver.DataModel.Comment;
 
@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-public class CommentsModel<T extends YoutubeArchiverTrackedEntity> extends DisplayDataModelBase
+public class CommentsModel<T extends YoutubeArchiverEntityBase> extends DisplayDataModelBase
 {
     public final HashMap<String, Comment> rootComments;
     public final HashMap<String, Comment> allComments;
@@ -45,14 +45,14 @@ public class CommentsModel<T extends YoutubeArchiverTrackedEntity> extends Displ
         // Initialize Hash Table
         for (YoutubeComment comment : comments)
         {
-            allNodes.put(comment.getId(), comment);
-            childNodes.put(comment.getId(), new  ArrayList<>());
+            allNodes.put(comment.GetId(), comment);
+            childNodes.put(comment.GetId(), new  ArrayList<>());
 
             // -> Children (if parent is present)
             if (comment.getParent() != null &&
-                allNodes.containsKey(comment.getParent().getId()))
+                allNodes.containsKey(comment.getParent().GetId()))
             {
-                var children = childNodes.get(comment.getParent().getId());
+                var children = childNodes.get(comment.getParent().GetId());
 
                 // -> Add (child node)
                 children.add(comment);
@@ -69,10 +69,10 @@ public class CommentsModel<T extends YoutubeArchiverTrackedEntity> extends Displ
             // -> Children (if parent is present)
             if (comment.getParent() != null)
             {
-                if (!childNodes.containsKey(comment.getParent().getId()))
+                if (!childNodes.containsKey(comment.getParent().GetId()))
                     throw new IllegalStateException("Comment collection has a missing parent node");
 
-                var children = childNodes.get(comment.getParent().getId());
+                var children = childNodes.get(comment.getParent().GetId());
 
                 // -> Add (child node)
                 if (!children.contains(comment))
@@ -113,7 +113,7 @@ public class CommentsModel<T extends YoutubeArchiverTrackedEntity> extends Displ
             var comment = this.allComments.get(commentId);
             var children = childNodes.get(commentId)
                                      .stream()
-                                     .map(item -> this.allComments.get(item.getId()))
+                                     .map(item -> this.allComments.get(item.GetId()))
                                      .toList();
 
             // -> Children

@@ -7,12 +7,14 @@ import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import com.youtubearchiver.youtubearchiver.Controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderRequest;
 import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderResponse;
 import com.youtubearchiver.youtubearchiver.Event.YoutubeChannelVideoListCompleteEvent;
+import com.youtubearchiver.youtubearchiver.Event.YoutubeVideoLiveChatCompleteEvent;
 import com.youtubearchiver.youtubearchiver.Event.YoutubeVideoMetadataCompleteEvent;
 import com.youtubearchiver.youtubearchiver.MainViewService;
 import com.youtubearchiver.youtubearchiver.Model.ChannelModel;
@@ -60,7 +62,8 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
 
         // Services:  We're going to perform some basic yt-dlp requests
         //
-        // Event Subscriptions:  YoutubeChannelVideoListCompleteEvent, YoutubeVideoMetadataCompleteEvent
+        // Event Subscriptions:  YoutubeChannelVideoListCompleteEvent, YoutubeVideoMetadataCompleteEvent, YoutubeVideoLiveChatCompleteEvent
+        //
 
         EventAggregator.GetEvent(YoutubeChannelVideoListCompleteEvent.class)
                        .Subscribe((response) ->
@@ -75,6 +78,13 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
                             // Main Thread
                             Platform.runLater(() -> OnYoutubeVideoMetadataComplete(response));
                        });
+
+        EventAggregator.GetEvent(YoutubeVideoLiveChatCompleteEvent.class)
+                       .Subscribe(response ->
+                        {
+                            // Main Thread
+                            Platform.runLater(() -> OnYoutubeVideoLiveChatComplete(response));
+                        });
     }
 
     /// Provides entities from the YoutubeEntityService (directly) as a Map.
@@ -86,7 +96,7 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
         return this.youtubeEntityService
                    .GetEntities(type)
                    .stream()
-                   .collect(Collectors.toMap(YoutubeArchiverEntityBase::getId, item -> (T)item));
+                   .collect(Collectors.toMap(YoutubeArchiverEntityBase::GetId, item -> (T)item));
     }
 
     /// Provides entity from the YoutubeEntityService (directory)
@@ -151,6 +161,7 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
 
         return this.loadedVideoComments.get(id);
     }
+
     public CommentsModel<YoutubeUser> GetCommentsForUserModel(String id)
     {
         if (!this.loadedUserComments.containsKey(id))
@@ -206,7 +217,8 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
             var entity = this.youtubeEntityService.GetEntity(Video.class, id);
             var label = String.format("Video (%1s)", entity.GetName());
             var comments = this.youtubeEntityService.GetVideoComments(id);
-            var model = new VideoModel(entity, label, comments);
+            var liveChat = this.youtubeEntityService.GetVideoLiveChat(id);
+            var model = new VideoModel(entity, label, comments, liveChat);
             var view = this.mainViewService.LoadVideoView(model);
 
             model.SetView(view);
@@ -231,16 +243,6 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
 
     }
 
-    // Youtube Video Metadata -> (Add/Update YoutubeChannel) (Add/Update YoutubeVideo)
-    private void OnYoutubeVideoMetadataComplete(YoutubeDownloaderResponse<YoutubeVideoMetadata> response)
-    {
-        // Request Failed
-        if (!response.result)
-            return;
-
-        this.youtubeEntityService.ApplyMetadataResult(response.payload);
-    }
-
     // Youtube Channel Video List -> (Add/Update YoutubeChannel, get video metadata)
     private void OnYoutubeChannelListDownloadComplete(YoutubeDownloaderResponse<List<String>> response)
     {
@@ -258,5 +260,41 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
             // -> Async Request (Video Metadata)
             this.youtubeDownloaderService.ExecuteRequestAsync(request);
         }
+    }
+
+    // Youtube Video Metadata -> (Add/Update YoutubeChannel) (Add/Update YoutubeVideo)
+    //                        -> Youtube Video Live Chat (Runner)
+    private void OnYoutubeVideoMetadataComplete(YoutubeDownloaderResponse<YoutubeVideoMetadata> response)
+    {
+        // Request Failed
+        if (!response.result)
+            return;
+
+        this.youtubeEntityService.ApplyMetadataResult(response.payload);
+
+        // TODO: Find better way to manage event chains.. Maybe there should be a centralized workflow for
+        //       each download feature (which we're not done with)
+
+        // -> Youtube Video Live Chat
+        if (response.payload.wasLive ||
+            response.payload.isLive)
+        {
+            var request = new YoutubeDownloaderRequest();
+            request.videoId = response.payload.id;
+            request.runType = YoutubeDownloaderRunType.VideoLiveChat;
+
+            // -> Async Request (Video Metadata)
+            this.youtubeDownloaderService.ExecuteRequestAsync(request);
+        }
+    }
+
+    // Youtube Live Chat -> (Add/Update YoutubeChat(s))
+    private void OnYoutubeVideoLiveChatComplete(YoutubeDownloaderResponse<YoutubeLiveChat> response)
+    {
+        // Request Failed
+        if (!response.result)
+            return;
+
+        this.youtubeEntityService.ApplyLiveChatResult(response.payload);
     }
 }

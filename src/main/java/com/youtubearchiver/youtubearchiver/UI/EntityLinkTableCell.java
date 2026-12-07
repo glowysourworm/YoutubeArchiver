@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.UI;
 
-import YoutubeArchiverDatabase.Model.YoutubeArchiverTrackedEntity;
+import YoutubeArchiverDatabase.Model.YoutubeArchiverEntityBase;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -13,7 +13,7 @@ import javafx.scene.paint.Color;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
 
-public class EntityLinkTableCell extends TableCell<YoutubeArchiverTrackedEntity, YoutubeArchiverTrackedEntity>
+public class EntityLinkTableCell extends TableCell<YoutubeArchiverEntityBase, YoutubeArchiverEntityBase>
 {
     private final GridPane grid = new GridPane();
 
@@ -52,7 +52,7 @@ public class EntityLinkTableCell extends TableCell<YoutubeArchiverTrackedEntity,
     }
 
     @Override
-    protected void updateItem(YoutubeArchiverTrackedEntity item, boolean empty)
+    protected void updateItem(YoutubeArchiverEntityBase item, boolean empty)
     {
         super.updateItem(item, empty);
 

@@ -45,7 +45,9 @@
 
         <!-- Right Pane -->
         <GridPane fx:id="liveChatContainer" minWidth="400">
-
+            <ListView fx:id="liveChatListView"
+                      GridPane.hgrow="ALWAYS"
+                      GridPane.vgrow="ALWAYS" />
         </GridPane>
 
     </SplitPane>

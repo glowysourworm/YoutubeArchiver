@@ -5,6 +5,7 @@ import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.*;
+import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.Comments;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.Subtitles;
 import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
@@ -94,6 +95,20 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
             // -> Publish Response (request (saved), payload, success / failure)
             EventAggregator.GetEvent(YoutubeVideoCommentsCompleteEvent.class)
                            .Publish(new YoutubeDownloaderResponse(comments, comments != null));
+
+            CheckWork();
+        });
+    }
+    private void OnYoutubeVideoLiveChatComplete(YoutubeLiveChat youtubeLiveChat)
+    {
+        Platform.runLater(() ->
+        {
+            // Work Count
+            this.workCount.decrementAndGet();
+
+            // -> Publish Response (request (saved), payload, success / failure)
+            EventAggregator.GetEvent(YoutubeVideoLiveChatCompleteEvent.class)
+                           .Publish(new YoutubeDownloaderResponse(youtubeLiveChat, true));
 
             CheckWork();
         });
@@ -235,6 +250,14 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                 {
                     var runner = new YoutubeVideoCommentsRunner(this.configuration);
                     runner.AddListener(this::OnYoutubeVideoCommentsComplete);
+                    runner.Initialize(request.videoId);
+                    runner.Execute();
+                }
+                break;
+                case VideoLiveChat:
+                {
+                    var runner = new YoutubeVideoLiveChatRunner(this.configuration);
+                    runner.AddListener(this::OnYoutubeVideoLiveChatComplete);
                     runner.Initialize(request.videoId);
                     runner.Execute();
                 }

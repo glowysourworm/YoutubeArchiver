@@ -15,7 +15,6 @@ import com.youtubearchiver.youtubearchiver.Service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeDownloaderService;
 import com.youtubearchiver.youtubearchiver.UI.*;
 import javafx.application.Platform;
-import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -37,7 +36,7 @@ public class EntityController implements IYoutubeArchiverController
 
     // UI Elements
     @FXML protected TreeView<EntityTreeCellData> entityTreeView;
-    @FXML protected TableView<YoutubeArchiverTrackedEntity> entityTableView;
+    @FXML protected TableView<YoutubeArchiverEntityBase> entityTableView;
 
     // Entity Tree
     TreeItem<EntityTreeCellData> rootItem = new TreeItem<>(new EntityTreeCellData("Youtube Archiver"));
@@ -45,15 +44,16 @@ public class EntityController implements IYoutubeArchiverController
     TreeItem<EntityTreeCellData> videosItem = new TreeItem<>(new EntityTreeCellData("Videos"));
     TreeItem<EntityTreeCellData> usersItem = new TreeItem<>(new EntityTreeCellData("Users"));
     TreeItem<EntityTreeCellData> userGroupsItem = new TreeItem<>(new EntityTreeCellData("User Groups"));
+    TreeItem<EntityTreeCellData> liveChatsItem = new TreeItem<>(new EntityTreeCellData("Live Chats"));
     TreeItem<EntityTreeCellData> commentsItem = new TreeItem<>(new EntityTreeCellData("Comments"));
     TreeItem<EntityTreeCellData> commentHistoryItem = new TreeItem<>(new EntityTreeCellData("Comments (history)"));
     TreeItem<EntityTreeCellData> localCommentsItem = new TreeItem<>(new EntityTreeCellData("Comments (local)"));
 
     // Entity List
-    Class<? extends YoutubeArchiverTrackedEntity> currentEntityType;
+    Class<? extends YoutubeArchiverEntityBase> currentEntityType;
 
     // Data Sources (NOTE:  These had to be specific classes; and not the abstract parent class!)
-    protected ObservableList<YoutubeArchiverTrackedEntity> tableViewListSource;
+    protected ObservableList<YoutubeArchiverEntityBase> tableViewListSource;
 
     @IocConstructor
     public EntityController(DialogService dialogService,
@@ -77,42 +77,37 @@ public class EntityController implements IYoutubeArchiverController
         this.entityTreeView.setCellFactory(TreeView -> new EntityTreeCell());
 
         // Entity Table View
-        var idColumn = new TableColumn<YoutubeArchiverTrackedEntity, String>("Id");
-        var titleColumn = new TableColumn<YoutubeArchiverTrackedEntity, String>("Name");
-        var dateCreatedColumn = new TableColumn<YoutubeArchiverTrackedEntity, Instant>("Date Created");
-        var dateModifiedColumn  =  new TableColumn<YoutubeArchiverTrackedEntity, Instant>("Date Modified");
-        var deletedColumn = new TableColumn<YoutubeArchiverTrackedEntity, Boolean>("Deleted");
-        var deletedOnlineColumn = new  TableColumn<YoutubeArchiverTrackedEntity, Boolean>("Deleted Online");
-        var linkColumn = new TableColumn<YoutubeArchiverTrackedEntity, YoutubeArchiverTrackedEntity>("Origin");
+        var idColumn = new TableColumn<YoutubeArchiverEntityBase, String>("Id");
+        var titleColumn = new TableColumn<YoutubeArchiverEntityBase, String>("Name");
+        var dateCreatedColumn = new TableColumn<YoutubeArchiverEntityBase, Instant>("Date Created");
+        var dateModifiedColumn  =  new TableColumn<YoutubeArchiverEntityBase, Instant>("Date Modified");
+        var dateDeletedColumn = new TableColumn<YoutubeArchiverEntityBase, Instant>("Date Deleted");
+        var linkColumn = new TableColumn<YoutubeArchiverEntityBase, YoutubeArchiverEntityBase>("Origin");
 
-        idColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getId()));
+        idColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().GetId()));
         titleColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().GetName()));
         dateCreatedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue().getDateCreated()));
         dateModifiedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue().getDateModified()));
-        deletedColumn.setCellValueFactory(data -> new SimpleBooleanProperty(data.getValue().getDeleted()));
-        deletedOnlineColumn.setCellValueFactory(data -> new SimpleBooleanProperty(data.getValue().getDeletedOnline()));
-        linkColumn.setCellValueFactory(data -> new SimpleObjectProperty<YoutubeArchiverTrackedEntity>(data.getValue()));
+        dateDeletedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue().getDateDeleted()));
+        linkColumn.setCellValueFactory(data -> new SimpleObjectProperty<YoutubeArchiverEntityBase>(data.getValue()));
 
         idColumn.setCellFactory(column -> new ReadonlyStringTableCell());
         titleColumn.setCellFactory(column -> new ReadonlyStringTableCell());
         dateCreatedColumn.setCellFactory(column -> new ReadonlyInstantTableCell());
         dateModifiedColumn.setCellFactory(column -> new ReadonlyInstantTableCell());
-        deletedColumn.setCellFactory(column -> new ReadonlyBooleanTableCell(item -> true));
-        deletedOnlineColumn.setCellFactory(column -> new ReadonlyBooleanTableCell(item -> !item.isLocal()));
+        dateDeletedColumn.setCellFactory(column -> new ReadonlyInstantTableCell());
         linkColumn.setCellFactory(column -> new EntityLinkTableCell());
 
-        deletedColumn.setId("deletedColumn");
-        deletedOnlineColumn.setId("deletedOnlineColumn");
         linkColumn.setId("linkColumn");
 
-        this.entityTableView.getColumns().addAll(idColumn, titleColumn, deletedColumn, deletedOnlineColumn, dateCreatedColumn, dateModifiedColumn, linkColumn);
+        this.entityTableView.getColumns().addAll(idColumn, titleColumn, dateCreatedColumn, dateModifiedColumn, linkColumn);
         this.entityTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         this.entityTableView.setItems(this.tableViewListSource);
 
         // Row Events:  Naviate to Entity Tab
         this.entityTableView.setRowFactory(data ->
         {
-            var row = new TableRow<YoutubeArchiverTrackedEntity>();
+            var row = new TableRow<YoutubeArchiverEntityBase>();
 
             row.setOnMouseClicked(event ->
             {
@@ -130,6 +125,7 @@ public class EntityController implements IYoutubeArchiverController
         this.rootItem.getChildren().add(this.videosItem);
         this.rootItem.getChildren().add(this.usersItem);
         this.rootItem.getChildren().add(this.userGroupsItem);
+        this.rootItem.getChildren().add(this.liveChatsItem);
         this.rootItem.getChildren().add(this.commentsItem);
         this.rootItem.getChildren().add(this.commentHistoryItem);
         this.rootItem.getChildren().add(this.localCommentsItem);
@@ -253,6 +249,9 @@ public class EntityController implements IYoutubeArchiverController
         else if (treeItem == this.userGroupsItem)
             this.currentEntityType = UserGroup.class;
 
+        else if (treeItem == this.liveChatsItem)
+            this.currentEntityType = YoutubeChat.class;
+
         // Comments
         else if (treeItem == this.commentsItem)
             this.currentEntityType = YoutubeComment.class;
@@ -273,18 +272,18 @@ public class EntityController implements IYoutubeArchiverController
         }
     }
 
-    private void CreateEntityTab(YoutubeArchiverTrackedEntity entity)
+    private void CreateEntityTab(YoutubeArchiverEntityBase entity)
     {
         if (entity.getClass() == YoutubeChannel.class)
         {
-            var payload = this.youtubeArchiverService.GetChannelModel(entity.getId());
+            var payload = this.youtubeArchiverService.GetChannelModel(entity.GetId());
 
             // -> Publish
             EventAggregator.GetEvent(LoadChannelTabEvent.class).Publish(payload);
         }
         if (entity.getClass() == YoutubeVideo.class)
         {
-            var payload = this.youtubeArchiverService.GetVideoModel(entity.getId());
+            var payload = this.youtubeArchiverService.GetVideoModel(entity.GetId());
 
             // -> Publish
             EventAggregator.GetEvent(LoadVideoTabEvent.class).Publish(payload);
@@ -298,6 +297,7 @@ public class EntityController implements IYoutubeArchiverController
         var videoCount = this.youtubeArchiverService.GetEntityCount(YoutubeVideo.class);
         var userCount = this.youtubeArchiverService.GetEntityCount(YoutubeUser.class);
         var userGroupCount = this.youtubeArchiverService.GetEntityCount(UserGroup.class);
+        var liveChatCount = this.youtubeArchiverService.GetEntityCount(YoutubeChat.class);
         var commentCount = this.youtubeArchiverService.GetEntityCount(YoutubeComment.class);
         var commentHistoricalCount = this.youtubeArchiverService.GetEntityCount(YoutubeCommentHistorical.class);
         var commentLocalCount = this.youtubeArchiverService.GetEntityCount(LocalComment.class);
@@ -306,6 +306,7 @@ public class EntityController implements IYoutubeArchiverController
         this.videosItem.getValue().countTotal = videoCount;
         this.usersItem.getValue().countTotal = userCount;
         this.userGroupsItem.getValue().countTotal = userGroupCount;
+        this.liveChatsItem.getValue().countTotal = liveChatCount;
         this.commentsItem.getValue().countTotal = commentCount;
         this.commentHistoryItem.getValue().countTotal = commentHistoricalCount;
         this.localCommentsItem.getValue().countTotal = commentLocalCount;
@@ -315,6 +316,7 @@ public class EntityController implements IYoutubeArchiverController
                                               videoCount +
                                               userCount +
                                               userGroupCount +
+                                              liveChatCount +
                                               commentCount +
                                               commentHistoricalCount +
                                               commentLocalCount;

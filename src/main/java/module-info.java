@@ -4,24 +4,30 @@ module com.youtubearchiver.youtubearchiver
     requires javafx.controls;
     requires javafx.fxml;
 
-    requires org.controlsfx.controls;
-    requires org.kordamp.ikonli.javafx;
-    requires YoutubeArchiverDatabase;
-    requires jdk.compiler;
-    requires jakarta.persistence;
-    requires org.hibernate.orm.core;
-    requires tools.jackson.databind;
-    requires org.apache.httpcomponents.httpcore;
-    requires jsr305;
+    requires com.google.common;
+    requires com.google.api.client.auth;
     requires com.google.api.services.youtube;
+
+    requires org.apache.httpcomponents.httpcore;
+    requires org.controlsfx.controls;
+    requires org.hibernate.orm.core;
+    requires org.kordamp.ikonli.javafx;
+
+    requires jdk.compiler;
+    requires jdk.xml.dom;
+
+    requires jakarta.persistence;
+    requires java.desktop;
+    requires java.management;
     requires java.naming;
+    requires jsr305;
+
     requires org.kordamp.ikonli.core;
     requires org.kordamp.ikonli.fontawesome;
-    requires java.management;
-    requires java.desktop;
-    requires jdk.xml.dom;
-    requires com.google.api.client.auth;
-    requires com.google.common;
+
+    requires tools.jackson.databind;
+
+    requires YoutubeArchiverDatabase;
 
     opens com.youtubearchiver.youtubearchiver to javafx.fxml;
     opens com.youtubearchiver.youtubearchiver.Controller to javafx.fxml;

@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.UI;
 
-import YoutubeArchiverDatabase.Model.YoutubeArchiverTrackedEntity;
+import YoutubeArchiverDatabase.Model.YoutubeArchiverEntityBase;
 import javafx.geometry.Pos;
 import javafx.scene.control.TableCell;
 
@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
-public class ReadonlyInstantTableCell extends TableCell<YoutubeArchiverTrackedEntity, Instant>
+public class ReadonlyInstantTableCell extends TableCell<YoutubeArchiverEntityBase, Instant>
 {
     public ReadonlyInstantTableCell()
     {

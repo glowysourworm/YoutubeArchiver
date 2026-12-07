@@ -6,20 +6,115 @@ Primary Goals:
 	- Open Source (free) Youtube Metadata Service
 	- Google API (quota) Youtube Service (option)
 	- Database:
-		- Channel Metadata
-		- Video Metadata
-		- Playlist Metadata
-		- User Metadata
-		- Comment Metadata
 
+	    Entity Tracking:  Base entity for tracking activity for derived entities
+	        - Id (UUID (for local), or Youtube / Google's Id for remote entities)
+	        - Created Date
+	        - Modified Date
+	        - API Created (implying not a local entity)
+	        - Hash Value (tracking) (to base "modifications" on)
+	        - Deleted (soft delete)
+
+	        Verbiage:  The Google API may be used for downloading Youtube / other data
+	                   related to online activity; and, so the created / deleted verbs
+	                   become uploaded / removed (or just "deleted online", or "taken offline")
+
+        Online Entity:  Next base entity for adding a "download -> filter ?-> view (mark read)"
+                        pattern; or to immediately flag as suspicious, malicious, important, or
+                        related to another field on a search filter.
+
+            - Unread
+            - Deleted (online)
+            - Deleted Date (online)
+
+            To be applied by a filter:
+
+            - Important
+            - Suspicious
+            - Malicious
+
+            And then, the filter will have related data for the context with which the
+            data was given (chat message, user, video, channel, ...) which the application
+            user supplies in order to make use of their "feed":  (example)
+
+            Search Filter:  "My Group Filter" marks any comments by User X (in my user group Y)
+                            and flags them as "please read" or Important.
+
+                            "My non-Group Filter" marks any comments by all other users as
+                            read and does not inform me of any changes.
+
+                            "Suspicious Comment Filter" marks any comments by all users using
+                            a text filter as "Important" and "Malicious" - making them appear
+                            red in all lists; and (optionally) marking the user as suspicious
+                            or malicious.
+
+                            and so on...
+
+		- Channel (tracked)
+		- Video (tracked)
+		- Playlist (tracked)
+		- User (tracked)
+		- Comment (tracked)
+		- Comment History (tracked)
+		- Live Chat (tracked)
 		- Local Comment (attachments):  Any use of these will be to attach to Youtube entities
+
+	    Local Data:  The tracked entities are going to be the above (unless there are specific
+	                 versioning requirements needed by others for: Local Comment (histories); or
+	                 any related notes involved) (tracked meaning a simple created / modified base)
+
 		- Local User Grouping
 		- Local User Flagging
-		- Youtube Comment History
-		- Youtube Video History
 
-		* Soft Deletes
-		* Video / Audio File Tracking
+		User Filters:  Client side filters may be serialized to the database in JSON format; and
+		               easily applied to service runners to thin out data, or to alert the user
+		               when they find something of interest.
+
+        Service Runners:  Settings for Video, Channel, or User updates. Each update service
+                          will have a set of options, frequency, and priority for scheduling
+                          the updates to run on a queue. The queue will be built on startup;
+                          and be manageable by the user in order to modify: how much data to
+                          download; turn on / off specific videos, video features; or to de-
+                          prioritize updates in order to save time or disk space.
+
+            Video Options:   Metadata, Comments, Live Chats, and Audio / Video File
+            Channel Options: Metadata, Videos (based on a filter), (default) Video Options
+                             are passed onto the video options individually.
+            User Options:    These will be Comment updates based likely on Search Filters.
+
+            These data should suffice for a table row for the service runners:
+
+            - Metadata (boolean)
+            - Comments (boolean)
+            - Live Chats (boolean)
+            - Video File (boolean)
+            - Audio Only (boolean)
+            - Optional Filter (-> Search Filter)
+
+		Statistics:  Some statistics for download speeds; and service runner planning will be
+		             needed.
+
+		             Example:
+
+		             - Download Speed:  Video, Comment, Video Metadata, and Video Live Chat
+		               download speeds will be used for feedback to allow the user to manage
+		               the service runners; and to prioritize or cancel downloads.
+
+
+    - Video / Audio Downloads:
+
+        Youtube Downloader:  The yt-dlp project currently has 203k supporters; and is used in "1000's of
+                             active projects!". So, it is assumed this will be a reliable source for the
+                             browser automation required to accomplish public data gathering.
+
+                             The video / audio downloads will be available; and fully featured. The addition
+                             of download time; and baby-sitting of the yt-dlp shell runners will take some
+                             attention to detail and service queue maintaining while handling return data.
+
+                             The (local) video will be supported; and likely online embedding at some point
+                             in the near future; and live-chat replay will be available thanks to yt-dlp. The
+                             offline data files may be managed in the configured "youtube-data" directory for
+                             the user - by channel folder.
 
 	- Search / Filter Features
 		- Users:  Quick Comment Searches; Local Comments attached; User Groups; malicious users
@@ -27,10 +122,40 @@ Primary Goals:
 		- Videos: Textual Search; Historical Search
 		- Channels:  Textual Search; Historical Search
 
+		User Filters:  The use of search filters during downloading; or for the service runners would be very
+		               nice; and allow the user to tune their archiver to fetch only what is needed; or to
+		               alert them when there is something they're keeping track of - suspicious or malicious
+		               users, comments, or comment text would be simple to include in the service configuration.
+
 	- Google API:
 		- Quota Estimates
 		- Quota Query (Google Cloud Service)
 		- Configurable On / Off to protect data usage
+
+		Fight the Power:  The Google API allows 10,000 free "quota" per day; and applies a white glove
+		                  approach to what's considered "for you" which encourages that you "file a plea"
+		                  to the company for a greater alotment.
+
+		                  An example would be the 300 quota it costs to "run the algorithm" - which would
+		                  be the equivalent of one screen's worth of scrolling - (5 to 10 videos).
+
+		                  So, don't scroll too far when testing... (if you're using "the algorithm" that way)
+
+		                  *** Also, branching data out to find related users, comments, etc.. would be
+		                  prohibitively expensive for most users.
+
+		                  The likely use for the Google API would be to gather your user or users' subscription
+		                  data and to start off the application by downloading those data.
+
+		                  Quota estimation is a part of the "services provided" from the perspective
+		                  of application development, in order to alert the user of options while dealing
+		                  with online service content. And, to allow them to choose, turn off Google API,
+		                  avoid any possible overages, etc.. or to ONLY use Google API in the event that
+		                  their corporate budget pays for any other tech services, developer services,
+		                  non-for-profits, free-lancers, etc...
+
+		                  A hybrid approach should be sufficient; and many people have been working with
+		                  various applications for Youtube integration using the Google.
 
 Visualization:
 
@@ -51,4 +176,4 @@ Visualization:
 	- Comment / Local Comment:  Single List View (for searching); Popup (for editing)
 
 	- Console:  "Terminal" output window (bottom dock)
-	- Video Viewer:  Viewing / Listening to product files (audio / video)	
+	- Video Viewer:  Viewing / Listening to product files (audio / video), and for live chat replay.

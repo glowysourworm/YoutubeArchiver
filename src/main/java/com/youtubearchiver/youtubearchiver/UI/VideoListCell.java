@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.UI;
 
 import YoutubeArchiverDatabase.Model.Video;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import com.youtubearchiver.youtubearchiver.Utility.ApplicationResources;
 import com.youtubearchiver.youtubearchiver.Utility.FXImageFactory;
 import javafx.geometry.HPos;
@@ -171,7 +171,7 @@ public class VideoListCell extends ListCell<Video>
             setGraphic(grid);
 
             this.titleText.setText(item.getTitle());
-            this.dateUploadedText.setText(ApplicationHelpers.FormatDate(item.getDateCreated(), "yyyy-MM-dd HH:mm:ss", ZoneOffset.UTC));
+            this.dateUploadedText.setText(DateTimeHelpers.FormatDate(item.getDateCreated(), "yyyy-MM-dd HH:mm:ss", ZoneOffset.UTC));
             this.commentCountText.setText(item.getCommentCount() != null ? item.getCommentCount().toString() : "0");
             this.likeCountText.setText(item.getLikeCount() != null ? item.getLikeCount().toString() : "0");
 
