@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.Model;
 
 import YoutubeArchiverDatabase.Model.YoutubeUser;
-import com.youtubearchiver.youtubearchiver.DataModel.Comment;
+import com.youtubearchiver.youtubearchiver.DataModel.CommentModel;
 import javafx.scene.Parent;
 
 import java.util.ArrayList;
@@ -9,7 +9,7 @@ import java.util.List;
 
 public class UserModel extends DisplayDataModelBase
 {
-    public final List<Comment> comments;
+    public final List<CommentModel> comments;
 
     public UserModel()
     {

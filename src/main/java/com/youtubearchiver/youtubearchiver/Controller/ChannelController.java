@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.Controller;
 
-import YoutubeArchiverDatabase.Model.Video;
+import YoutubeArchiverDatabase.Model.VideoView;
 import YoutubeArchiverDatabase.Model.YoutubeChannel;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.Model.ChannelModel;
@@ -19,7 +19,7 @@ public class ChannelController implements IYoutubeArchiverController
 {
     @FXML private ImageView channelImageView;
     @FXML private Label channelTitleLabel;
-    @FXML private ListView<Video> videoListView;
+    @FXML private ListView<VideoView> videoListView;
     @FXML private SplitPane splitPane;
     @FXML private GridPane videoPropertyGrid;
     @FXML private ScrollPane videoPropertyScrollPane;
@@ -44,10 +44,10 @@ public class ChannelController implements IYoutubeArchiverController
     @FXML private Text videoDateDeletedOnlineText;
     @FXML private Text videoDescriptionText;
 
-    ObservableList<Video> videoListSource;
+    ObservableList<VideoView> videoListSource;
 
     private ChannelModel model;
-    private Video selectedVideo;
+    private VideoView selectedVideo;
 
     public ChannelController()
     {
@@ -101,7 +101,7 @@ public class ChannelController implements IYoutubeArchiverController
         this.videoListSource.addAll(this.model.videos);
     }
 
-    private void SetSelectedVideo(Video video)
+    private void SetSelectedVideo(VideoView video)
     {
         this.selectedVideo = video;
 

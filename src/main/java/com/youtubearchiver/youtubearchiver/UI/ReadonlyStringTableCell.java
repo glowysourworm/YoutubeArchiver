@@ -1,10 +1,10 @@
 package com.youtubearchiver.youtubearchiver.UI;
 
-import YoutubeArchiverDatabase.Model.YoutubeArchiverEntityBase;
+import YoutubeArchiverDatabase.Model.YoutubeArchiverViewBase;
 import javafx.geometry.Pos;
 import javafx.scene.control.TableCell;
 
-public class ReadonlyStringTableCell extends TableCell<YoutubeArchiverEntityBase, String>
+public class ReadonlyStringTableCell extends TableCell<YoutubeArchiverViewBase, String>
 {
     public ReadonlyStringTableCell()
     {

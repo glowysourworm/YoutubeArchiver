@@ -4,6 +4,9 @@
     <option name="migrateIndexesAndConstraints" value="true" />
     <option name="reverseEngineeringLastDbConnectionId" value="d59a3779-ada8-4939-b390-6b0bef14c588" />
   </component>
+  <component name="JpaPluginProjectSettings" mapReferencesToBasicType="true" commentSavingStrategy="@Comment annotation" reExcludeTablePrefixes="" reExcludeColumnPrefixes="" reExcludeTableSuffixes="" reExcludeColumnSuffixes="">
+    <option name="reUseLazyOnToOneAssociations" value="false" />
+  </component>
   <component name="PersistenceUnitSettings">
     <persistence-units>
       <persistence-unit moduleName="YoutubeArchiverDatabase" name="default" framework="JPA" ormUnit="YoutubeArchiverDatabase:default" defaultDataSourceId="d59a3779-ada8-4939-b390-6b0bef14c588" />

@@ -36,7 +36,7 @@ public class EntityController implements IYoutubeArchiverController
 
     // UI Elements
     @FXML protected TreeView<EntityTreeCellData> entityTreeView;
-    @FXML protected TableView<YoutubeArchiverEntityBase> entityTableView;
+    @FXML protected TableView<YoutubeArchiverViewBase> entityTableView;
 
     // Entity Tree
     TreeItem<EntityTreeCellData> rootItem = new TreeItem<>(new EntityTreeCellData("Youtube Archiver"));
@@ -50,10 +50,10 @@ public class EntityController implements IYoutubeArchiverController
     TreeItem<EntityTreeCellData> localCommentsItem = new TreeItem<>(new EntityTreeCellData("Comments (local)"));
 
     // Entity List
-    Class<? extends YoutubeArchiverEntityBase> currentEntityType;
+    Class<? extends YoutubeArchiverViewBase> currentEntityType;
 
     // Data Sources (NOTE:  These had to be specific classes; and not the abstract parent class!)
-    protected ObservableList<YoutubeArchiverEntityBase> tableViewListSource;
+    protected ObservableList<YoutubeArchiverViewBase> tableViewListSource;
 
     @IocConstructor
     public EntityController(DialogService dialogService,
@@ -77,19 +77,19 @@ public class EntityController implements IYoutubeArchiverController
         this.entityTreeView.setCellFactory(TreeView -> new EntityTreeCell());
 
         // Entity Table View
-        var idColumn = new TableColumn<YoutubeArchiverEntityBase, String>("Id");
-        var titleColumn = new TableColumn<YoutubeArchiverEntityBase, String>("Name");
-        var dateCreatedColumn = new TableColumn<YoutubeArchiverEntityBase, Instant>("Date Created");
-        var dateModifiedColumn  =  new TableColumn<YoutubeArchiverEntityBase, Instant>("Date Modified");
-        var dateDeletedColumn = new TableColumn<YoutubeArchiverEntityBase, Instant>("Date Deleted");
-        var linkColumn = new TableColumn<YoutubeArchiverEntityBase, YoutubeArchiverEntityBase>("Origin");
+        var idColumn = new TableColumn<YoutubeArchiverViewBase, String>("Id");
+        var titleColumn = new TableColumn<YoutubeArchiverViewBase, String>("Name");
+        var dateCreatedColumn = new TableColumn<YoutubeArchiverViewBase, Instant>("Date Created");
+        var dateModifiedColumn  =  new TableColumn<YoutubeArchiverViewBase, Instant>("Date Modified");
+        var dateDeletedColumn = new TableColumn<YoutubeArchiverViewBase, Instant>("Date Deleted");
+        var linkColumn = new TableColumn<YoutubeArchiverViewBase, YoutubeArchiverViewBase>("Origin");
 
         idColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().GetId()));
         titleColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().GetName()));
         dateCreatedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue().getDateCreated()));
         dateModifiedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue().getDateModified()));
         dateDeletedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue().getDateDeleted()));
-        linkColumn.setCellValueFactory(data -> new SimpleObjectProperty<YoutubeArchiverEntityBase>(data.getValue()));
+        linkColumn.setCellValueFactory(data -> new SimpleObjectProperty<YoutubeArchiverViewBase>(data.getValue()));
 
         idColumn.setCellFactory(column -> new ReadonlyStringTableCell());
         titleColumn.setCellFactory(column -> new ReadonlyStringTableCell());
@@ -107,7 +107,7 @@ public class EntityController implements IYoutubeArchiverController
         // Row Events:  Naviate to Entity Tab
         this.entityTableView.setRowFactory(data ->
         {
-            var row = new TableRow<YoutubeArchiverEntityBase>();
+            var row = new TableRow<YoutubeArchiverViewBase>();
 
             row.setOnMouseClicked(event ->
             {
@@ -238,30 +238,34 @@ public class EntityController implements IYoutubeArchiverController
 
         // Channels
         if (treeItem == this.channelsItem)
-            this.currentEntityType = YoutubeChannel.class;
+            this.currentEntityType = ChannelView.class;
 
         // Videos
         else if (treeItem == this.videosItem)
-            this.currentEntityType = YoutubeVideo.class;
+            this.currentEntityType = VideoView.class;
 
         // Users
         else if (treeItem == this.usersItem)
-            this.currentEntityType = YoutubeUser.class;
+            this.currentEntityType = UserView.class;
 
         // User Groups
         else if (treeItem == this.userGroupsItem)
-            this.currentEntityType = UserGroup.class;
+            this.currentEntityType = UserGroupView.class;
 
         else if (treeItem == this.liveChatsItem)
-            this.currentEntityType = YoutubeChat.class;
+            this.currentEntityType = LiveChatView.class;
 
         // Comments
         else if (treeItem == this.commentsItem)
-            this.currentEntityType = YoutubeComment.class;
+            this.currentEntityType = CommentView.class;
 
         // Local Comments
         else if (treeItem == this.localCommentsItem)
-            this.currentEntityType = LocalComment.class;
+            this.currentEntityType = LocalCommentView.class;
+
+        // Historical Comments
+        else if (treeItem == this.commentHistoryItem)
+            this.currentEntityType = CommentHistoricalView.class;
 
         if (this.currentEntityType != null)
         {

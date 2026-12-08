@@ -1,19 +1,19 @@
 package com.youtubearchiver.youtubearchiver.Model;
 
+import YoutubeArchiverDatabase.Model.CommentView;
 import YoutubeArchiverDatabase.Model.YoutubeArchiverEntityBase;
-import YoutubeArchiverDatabase.Model.YoutubeComment;
-import com.youtubearchiver.youtubearchiver.DataModel.Comment;
+import com.youtubearchiver.youtubearchiver.DataModel.CommentModel;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-public class CommentsModel<T extends YoutubeArchiverEntityBase> extends DisplayDataModelBase
+public class CommentThreadModel<T extends YoutubeArchiverEntityBase> extends DisplayDataModelBase
 {
-    public final HashMap<String, Comment> rootComments;
-    public final HashMap<String, Comment> allComments;
+    public final HashMap<String, CommentModel> rootComments;
+    public final HashMap<String, CommentModel> allComments;
 
-    public CommentsModel()
+    public CommentThreadModel()
     {
         super(null, null);
 
@@ -21,9 +21,9 @@ public class CommentsModel<T extends YoutubeArchiverEntityBase> extends DisplayD
         this.allComments = new HashMap<>();
     }
 
-    /// Creates a comment model by linking together the YoutubeComment entities recursively
+    /// Creates a comment model by linking together the Comment entities recursively
     /// @param comments Raw comment entities (parent entity should be loaded)
-    public CommentsModel(T relatedEntity, String header, List<YoutubeComment> comments)
+    public CommentThreadModel(T relatedEntity, String header, List<CommentView> comments)
     {
         super(relatedEntity, header);
 
@@ -33,26 +33,26 @@ public class CommentsModel<T extends YoutubeArchiverEntityBase> extends DisplayD
         RebuildComments(comments);
     }
 
-    private void RebuildComments(List<YoutubeComment> comments)
+    private void RebuildComments(List<CommentView> comments)
     {
         this.rootComments.clear();
         this.allComments.clear();
 
         // Any Node:  Node -> Immediate Children
-        var allNodes = new HashMap<String, YoutubeComment>();
-        var childNodes = new HashMap<String, List<YoutubeComment>>();
+        var allNodes = new HashMap<String, CommentView>();
+        var childNodes = new HashMap<String, List<CommentView>>();
 
         // Initialize Hash Table
-        for (YoutubeComment comment : comments)
+        for (CommentView comment : comments)
         {
             allNodes.put(comment.GetId(), comment);
             childNodes.put(comment.GetId(), new  ArrayList<>());
 
             // -> Children (if parent is present)
-            if (comment.getParent() != null &&
-                allNodes.containsKey(comment.getParent().GetId()))
+            if (comment.getParentId() != null &&
+                allNodes.containsKey(comment.getParentId()))
             {
-                var children = childNodes.get(comment.getParent().GetId());
+                var children = childNodes.get(comment.getParentId());
 
                 // -> Add (child node)
                 children.add(comment);
@@ -64,15 +64,15 @@ public class CommentsModel<T extends YoutubeArchiverEntityBase> extends DisplayD
         //                     we'll go through it one more time; and then validate
         //                     the tree afterwards. (it may be permitted to have
         //                     an incomplete tree depending on how the model is used)
-        for (YoutubeComment comment : comments)
+        for (CommentView comment : comments)
         {
             // -> Children (if parent is present)
-            if (comment.getParent() != null)
+            if (comment.getParentId() != null)
             {
-                if (!childNodes.containsKey(comment.getParent().GetId()))
+                if (!childNodes.containsKey(comment.getParentId()))
                     throw new IllegalStateException("Comment collection has a missing parent node");
 
-                var children = childNodes.get(comment.getParent().GetId());
+                var children = childNodes.get(comment.getParentId());
 
                 // -> Add (child node)
                 if (!children.contains(comment))
@@ -88,12 +88,12 @@ public class CommentsModel<T extends YoutubeArchiverEntityBase> extends DisplayD
         for (String commentId : allNodes.keySet())
         {
             var comment = allNodes.get(commentId);
-            var parent = comment.getParent() != null ? new Comment(comment.getParent()) : null;
+            var parent = comment.getParentId() != null ? new CommentModel(comment) : null;
 
             // Parent:  Set just the parent because the child nodes will
             //          linked via the parent
             //
-            var result = new Comment(comment);
+            var result = new CommentModel(comment);
 
             // -> Parent
             result.setParent(parent);

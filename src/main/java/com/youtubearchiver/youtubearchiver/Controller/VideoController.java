@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.Controller;
 
 import YoutubeArchiverDatabase.Configuration;
-import YoutubeArchiverDatabase.Model.Video;
+import YoutubeArchiverDatabase.Model.VideoView;
 import YoutubeArchiverDatabase.Model.YoutubeChat;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.Model.VideoModel;
@@ -116,7 +116,7 @@ public class VideoController implements IYoutubeArchiverController
 
         this.primaryModel = (VideoModel)dataModel;
 
-        var video = (Video)this.primaryModel.entity;
+        var video = (VideoView)this.primaryModel.entity;
 
         // Video Media
         if (video.getIsDownloaded())

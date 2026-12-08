@@ -1,7 +1,6 @@
 package com.youtubearchiver.youtubearchiver.DataModel;
 
-import YoutubeArchiverDatabase.Model.LocalComment;
-import YoutubeArchiverDatabase.Model.YoutubeComment;
+import YoutubeArchiverDatabase.Model.*;
 import javafx.beans.property.*;
 
 import java.time.Instant;
@@ -9,10 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /// Represents the data for an (recursive) comment (thread)
-public class Comment
+public class CommentModel
 {
-    private Comment parent;
-    private List<Comment> children;
+    private CommentModel parent;
+    private List<CommentModel> children;
 
     // Data (modifiable)
     public final ReadOnlyStringProperty id;
@@ -28,7 +27,7 @@ public class Comment
     // Field(s) have been modified
     public final SimpleBooleanProperty isDirty;
 
-    public Comment(LocalComment data)
+    public CommentModel(LocalComment data, TrackedEntity trackedEntity)
     {
         this.parent = null;
         this.children = new ArrayList<>();
@@ -36,8 +35,8 @@ public class Comment
         this.id = new ReadOnlyStringWrapper(data.GetId());
         this.text = new SimpleStringProperty(data.getText());
 
-        this.dateCreated = new ReadOnlyObjectWrapper<Instant>(data.getDateCreated());
-        this.dateModified = new SimpleObjectProperty<Instant>(data.getDateModified());
+        this.dateCreated = new ReadOnlyObjectWrapper<Instant>(trackedEntity.getDateCreated());
+        this.dateModified = new SimpleObjectProperty<Instant>(trackedEntity.getDateModified());
         //this.dateDeletedOnline = new ReadOnlyObjectWrapper<Instant>(null);
         //this.isSuspicious = new  SimpleBooleanProperty(data.getTrackedentity().getsus);
         //this.isMalicious = new  SimpleBooleanProperty(data.getMalicious());
@@ -47,7 +46,7 @@ public class Comment
         this.isDirty = new  SimpleBooleanProperty(false);
     }
 
-    public Comment(YoutubeComment data)
+    public CommentModel(CommentView data)
     {
         this.parent = null;
         this.children = new ArrayList<>();
@@ -66,19 +65,19 @@ public class Comment
         this.isDirty = new  SimpleBooleanProperty(false);
     }
 
-    public Comment getParent()
+    public CommentModel getParent()
     {
         return this.parent;
     }
-    public List<Comment> getChildren()
+    public List<CommentModel> getChildren()
     {
         return this.children;
     }
-    public void setParent(Comment parent)
+    public void setParent(CommentModel parent)
     {
         this.parent = parent;
     }
-    public void setChildren(List<Comment> children)
+    public void setChildren(List<CommentModel> children)
     {
         this.children = children;
     }

@@ -18,7 +18,7 @@ import com.youtubearchiver.youtubearchiver.Event.YoutubeVideoLiveChatCompleteEve
 import com.youtubearchiver.youtubearchiver.Event.YoutubeVideoMetadataCompleteEvent;
 import com.youtubearchiver.youtubearchiver.MainViewService;
 import com.youtubearchiver.youtubearchiver.Model.ChannelModel;
-import com.youtubearchiver.youtubearchiver.Model.CommentsModel;
+import com.youtubearchiver.youtubearchiver.Model.CommentThreadModel;
 import com.youtubearchiver.youtubearchiver.Model.UserModel;
 import com.youtubearchiver.youtubearchiver.Model.VideoModel;
 import javafx.application.Platform;
@@ -38,8 +38,8 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
     private final YoutubeDownloaderService youtubeDownloaderService;
 
     private final HashMap<String, ChannelModel> loadedChannels;
-    private final HashMap<String, CommentsModel<YoutubeVideo>> loadedVideoComments;      // By Video Id
-    private final HashMap<String, CommentsModel<YoutubeUser>> loadedUserComments;        // By User Id
+    private final HashMap<String, CommentThreadModel<YoutubeVideo>> loadedVideoComments;      // By Video Id
+    private final HashMap<String, CommentThreadModel<YoutubeUser>> loadedUserComments;        // By User Id
     private final HashMap<String, UserModel> loadedUsers;
     private final HashMap<String, VideoModel> loadedVideos;
 
@@ -151,7 +151,7 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
         return this.loadedUsers.get(id);
     }
 
-    public CommentsModel<YoutubeVideo> GetCommentsForVideoModel(String id)
+    public CommentThreadModel<YoutubeVideo> GetCommentsForVideoModel(String id)
     {
         if (!this.loadedVideoComments.containsKey(id))
             LoadCommentsForVideo(id);
@@ -162,7 +162,7 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
         return this.loadedVideoComments.get(id);
     }
 
-    public CommentsModel<YoutubeUser> GetCommentsForUserModel(String id)
+    public CommentThreadModel<YoutubeUser> GetCommentsForUserModel(String id)
     {
         if (!this.loadedUserComments.containsKey(id))
             LoadCommentsForUser(id);
@@ -214,7 +214,7 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
     {
         try
         {
-            var entity = this.youtubeEntityService.GetEntity(Video.class, id);
+            var entity = this.youtubeEntityService.GetEntity(VideoView.class, id);
             var label = String.format("Video (%1s)", entity.GetName());
             var comments = this.youtubeEntityService.GetVideoComments(id);
             var liveChat = this.youtubeEntityService.GetVideoLiveChat(id);

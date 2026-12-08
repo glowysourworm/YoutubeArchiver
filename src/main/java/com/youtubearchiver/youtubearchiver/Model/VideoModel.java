@@ -1,30 +1,30 @@
 package com.youtubearchiver.youtubearchiver.Model;
 
-import YoutubeArchiverDatabase.Model.Video;
+import YoutubeArchiverDatabase.Model.CommentView;
+import YoutubeArchiverDatabase.Model.VideoView;
 import YoutubeArchiverDatabase.Model.YoutubeChat;
-import YoutubeArchiverDatabase.Model.YoutubeComment;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class VideoModel extends DisplayDataModelBase
 {
-    public final CommentsModel<Video> comments;
+    public final CommentThreadModel<VideoView> comments;
     public final List<YoutubeChat> liveChat;
 
     public VideoModel()
     {
         super(null, null);
 
-        this.comments = new CommentsModel<>();
+        this.comments = new CommentThreadModel<>();
         this.liveChat = new ArrayList<>();
     }
 
-    public VideoModel(Video entity, String header, List<YoutubeComment> comments, List<YoutubeChat> liveChat)
+    public VideoModel(VideoView entity, String header, List<CommentView> comments, List<YoutubeChat> liveChat)
     {
         super(entity, header);
 
-        this.comments = new CommentsModel<Video>(entity, header, comments);
+        this.comments = new CommentThreadModel<VideoView>(entity, header, comments);
         this.liveChat = liveChat;
     }
 }

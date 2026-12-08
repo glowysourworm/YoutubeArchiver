@@ -1,6 +1,7 @@
 package com.youtubearchiver.youtubearchiver.UI;
 
-import YoutubeArchiverDatabase.Model.Video;
+
+import YoutubeArchiverDatabase.Model.VideoView;
 import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import com.youtubearchiver.youtubearchiver.Utility.ApplicationResources;
 import com.youtubearchiver.youtubearchiver.Utility.FXImageFactory;
@@ -23,7 +24,7 @@ import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.time.ZoneOffset;
 
-public class VideoListCell extends ListCell<Video>
+public class VideoListCell extends ListCell<VideoView>
 {
     private final GridPane grid = new GridPane();
     private final ImageView videoImageView = new ImageView();
@@ -156,7 +157,7 @@ public class VideoListCell extends ListCell<Video>
     }
 
     @Override
-    protected void updateItem(Video item, boolean empty)
+    protected void updateItem(VideoView item, boolean empty)
     {
         super.updateItem(item, empty);
 

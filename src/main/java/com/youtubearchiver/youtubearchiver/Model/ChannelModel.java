@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.Model;
 
-import YoutubeArchiverDatabase.Model.Video;
+import YoutubeArchiverDatabase.Model.VideoView;
 import YoutubeArchiverDatabase.Model.YoutubeChannel;
 
 import java.util.ArrayList;
@@ -8,7 +8,7 @@ import java.util.List;
 
 public class ChannelModel extends DisplayDataModelBase
 {
-    public final List<Video> videos;
+    public final List<VideoView> videos;
 
     public ChannelModel()
     {
@@ -18,7 +18,7 @@ public class ChannelModel extends DisplayDataModelBase
     }
 
 
-    public ChannelModel(YoutubeChannel entity, String header, List<Video> videos)
+    public ChannelModel(YoutubeChannel entity, String header, List<VideoView> videos)
     {
         super(entity, header);
 
