@@ -16,14 +16,19 @@
             fx:controller="com.youtubearchiver.youtubearchiver.Controller.VideoController"
             prefHeight="400.0" prefWidth="600.0">
 
-    <SplitPane fx:id="splitPane"
+    <GridPane fx:id="layoutContainer"
                AnchorPane.bottomAnchor="0"
                AnchorPane.topAnchor="0"
                AnchorPane.leftAnchor="0"
                AnchorPane.rightAnchor="0">
 
+        <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS" />
+            <ColumnConstraints minWidth="560" maxWidth="560" />
+        </columnConstraints>
+
         <!-- Left Pane -->
-        <StackPane fx:id="mediaContainer" SplitPane.resizableWithParent="true" minHeight="0">
+        <StackPane fx:id="mediaContainer" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" minWidth="0" minHeight="0">
 
             <!-- Media Player -->
             <MediaView fx:id="mediaView" StackPane.alignment="TOP_LEFT">
@@ -44,12 +49,10 @@
         </StackPane>
 
         <!-- Right Pane -->
-        <GridPane fx:id="liveChatContainer" minWidth="400">
-            <ListView fx:id="liveChatListView"
-                      GridPane.hgrow="ALWAYS"
-                      GridPane.vgrow="ALWAYS" />
-        </GridPane>
+        <ListView fx:id="liveChatListView"
+                  minWidth="560" maxWidth="560"
+                  GridPane.columnIndex="1" />
 
-    </SplitPane>
+    </GridPane>
 
 </AnchorPane>

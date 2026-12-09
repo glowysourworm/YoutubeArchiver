@@ -152,7 +152,7 @@ public class VideoListCell extends ListCell<VideoView>
         this.likeCountLabel.setText("Likes");
 
         // CSS Classes
-        getStyleClass().add("video-list-cell");
+        getStyleClass().add("list-cell");
         this.titleText.setId("title-text");
     }
 
@@ -172,7 +172,7 @@ public class VideoListCell extends ListCell<VideoView>
             setGraphic(grid);
 
             this.titleText.setText(item.getTitle());
-            this.dateUploadedText.setText(DateTimeHelpers.FormatDate(item.getDateCreated(), "yyyy-MM-dd HH:mm:ss", ZoneOffset.UTC));
+            this.dateUploadedText.setText(DateTimeHelpers.FormatDate(item.getDateCreated(), DateTimeHelpers.EuropeanStandardFormat, ZoneOffset.UTC));
             this.commentCountText.setText(item.getCommentCount() != null ? item.getCommentCount().toString() : "0");
             this.likeCountText.setText(item.getLikeCount() != null ? item.getLikeCount().toString() : "0");
 
