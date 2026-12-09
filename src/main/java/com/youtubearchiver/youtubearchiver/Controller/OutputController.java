@@ -6,12 +6,12 @@ import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.control.TextArea;
+import jfx.incubator.scene.control.richtext.CodeArea;
 import org.controlsfx.control.StatusBar;
 
 public class OutputController implements IYoutubeArchiverController
 {
-    @FXML private TextArea outputTextArea;
+    @FXML private CodeArea output;
     @FXML private StatusBar statusBar;
 
     protected int textLineCounter;
@@ -67,16 +67,32 @@ public class OutputController implements IYoutubeArchiverController
     private void appendLogMessage(String message)
     {
         // Remove oldest line of text
-        if (this.textLineCounter++ > 1000)
-        {
-            var firstLineIndex = this.outputTextArea.getText().indexOf('\n');
+        //if (this.textLineCounter++ > 100)
+        //{
+//            this.output.moveDocumentStart();
+//            this.output.selectToLineEnd();
+//            this.output.deleteParagraph();
 
-            // Remove (top-most) line of text
-            this.outputTextArea.deleteText(0, firstLineIndex);
-        }
+            this.output.clear();
+            ApplicationHelpers
+                    .GetLogs()
+                    .forEach(x ->
+                     {
+                         var log = ApplicationHelpers.GetLogger().FormatMessage(x);
+
+                         this.output.appendText(log + "\r\n");
+                     });
+//        }
+//        else
+//        {
+//            this.output.appendText(message + "\r\n");
+//        }
+
 
         // -> Autoscroll (to bottom)
-        this.outputTextArea.appendText(message + "\n");
+        //this.output.appendText(message + "\n");
         this.statusBar.setText(message);
+
+        this.output.moveDocumentEnd();
     }
 }

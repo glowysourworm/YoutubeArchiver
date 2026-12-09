@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.layout.*?>
+<?import jfx.incubator.scene.control.richtext.CodeArea?>
 <?import org.controlsfx.control.StatusBar?>
 
 <AnchorPane xmlns="http://javafx.com/javafx"
@@ -24,7 +24,7 @@
         </rowConstraints>
 
         <!-- Log Output -->
-        <TextArea fx:id="outputTextArea" editable="false" />
+        <CodeArea fx:id="output" editable="false" />
 
         <!-- Status Bar -->
         <StatusBar fx:id="statusBar" minHeight="24" maxHeight="24" GridPane.rowIndex="1" />

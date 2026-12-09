@@ -47,4 +47,6 @@ module com.youtubearchiver.youtubearchiver
 
     opens com.youtubearchiver.youtubearchiver.Dialog.Controller to javafx.fxml;
     opens com.youtubearchiver.youtubearchiver.Controller.Interface to javafx.fxml;
+
+    requires jfx.incubator.richtext;
 }

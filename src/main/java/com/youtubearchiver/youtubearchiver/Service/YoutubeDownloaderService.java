@@ -244,6 +244,8 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                     runner.AddListener(this::OnYoutubeVideoMetadataComplete);
                     runner.Initialize(request.videoId);
                     runner.Execute();
+                    runner.RemoveListener(this::OnYoutubeVideoMetadataComplete);
+                    runner = null;
                 }
                 break;
                 case VideoComments:
@@ -252,6 +254,8 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                     runner.AddListener(this::OnYoutubeVideoCommentsComplete);
                     runner.Initialize(request.videoId);
                     runner.Execute();
+                    runner.RemoveListener(this::OnYoutubeVideoCommentsComplete);
+                    runner = null;
                 }
                 break;
                 case VideoLiveChat:
@@ -260,6 +264,8 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                     runner.AddListener(this::OnYoutubeVideoLiveChatComplete);
                     runner.Initialize(request.videoId);
                     runner.Execute();
+                    runner.RemoveListener(this::OnYoutubeVideoLiveChatComplete);
+                    runner = null;
                 }
                 break;
                 case VideoDescription:
@@ -268,6 +274,8 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                     runner.AddListener(this::OnYoutubeVideoDescriptionComplete);
                     runner.Initialize(request.videoId);
                     runner.Execute();
+                    runner.RemoveListener(this::OnYoutubeVideoDescriptionComplete);
+                    runner = null;
                 }
                 break;
                 case VideoSubtitleList:
@@ -276,6 +284,8 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                     runner.AddListener(this::OnYoutubeVideoSubtitlesComplete);
                     runner.Initialize(request.videoId);
                     runner.Execute();
+                    runner.RemoveListener(this::OnYoutubeVideoSubtitlesComplete);
+                    runner = null;
                 }
                 break;
                 case VideoDownload:
@@ -284,6 +294,8 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                     runner.AddListener(this::OnYoutubeVideoDownloadComplete);
                     runner.Initialize(request.videoId);
                     runner.Execute();
+                    runner.RemoveListener(this::OnYoutubeVideoDownloadComplete);
+                    runner = null;
                 }
                 break;
                 case VideoAudioDownload:
@@ -292,6 +304,8 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                     runner.AddListener(this::OnYoutubeAudioDownloadComplete);
                     runner.Initialize(request.videoId);
                     runner.Execute();
+                    runner.RemoveListener(this::OnYoutubeAudioDownloadComplete);
+                    runner = null;
                 }
                 break;
                 case ChannelVideoList:
@@ -300,6 +314,8 @@ public class YoutubeDownloaderService implements IYoutubeArchiverInitializer
                     runner.AddListener(this::OnYoutubeChannelVideoListComplete);
                     runner.Initialize(request.channelUrl);
                     runner.Execute();
+                    runner.RemoveListener(this::OnYoutubeChannelVideoListComplete);
+                    runner = null;
                 }
                 break;
                 default:
