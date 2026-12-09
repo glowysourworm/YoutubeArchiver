@@ -45,7 +45,7 @@ public class VideoListCell extends ListCell<VideoView>
     {
         // This will be resized when the image is returned
         var imageWidth = 80;
-        var imageHeight = ((imageWidth * 3.0) / 4.0);
+        var imageHeight = ((imageWidth * 9.0) / 16.0);
 
         // Layout Grid
         var column0 = new ColumnConstraints();

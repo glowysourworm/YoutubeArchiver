@@ -281,14 +281,14 @@ public class EntityController implements IYoutubeArchiverController
 
     private void CreateEntityTab(YoutubeArchiverEntityBase entity)
     {
-        if (entity.getClass() == YoutubeChannel.class)
+        if (entity.getClass() == ChannelView.class)
         {
             var payload = this.youtubeArchiverService.GetChannelModel(entity.GetId());
 
             // -> Publish
             EventAggregator.GetEvent(LoadChannelTabEvent.class).Publish(payload);
         }
-        if (entity.getClass() == YoutubeVideo.class)
+        if (entity.getClass() == VideoView.class)
         {
             var payload = this.youtubeArchiverService.GetVideoModel(entity.GetId());
 

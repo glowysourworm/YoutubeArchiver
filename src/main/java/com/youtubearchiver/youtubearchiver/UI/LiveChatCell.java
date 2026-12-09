@@ -4,6 +4,7 @@ import YoutubeArchiverDatabase.Model.YoutubeChat;
 import com.youtubearchiver.youtubearchiver.Utility.FXImageFactory;
 import javafx.geometry.Insets;
 import javafx.scene.control.ListCell;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
@@ -18,9 +19,14 @@ public class LiveChatCell extends ListCell<YoutubeChat>
     private final HBox userIcon = new HBox();
     private final TextFlow message = new TextFlow();
     private final Circle imageClip = new Circle();
-    private final int imageSize = 40;
+    private final Circle iconClip = new Circle();
+    private final ImageView imageView = new ImageView();
+    private final FontIcon icon = new FontIcon(FontAwesome.USER_CIRCLE);
+    private final int imageSize = 32;       // Youtube's Live Chat image is 64x64
     private final int iconSize = 24;
     private final Color iconColor = Color.GRAY;
+
+    private Image downloadedImage =null;
 
     public LiveChatCell()
     {
@@ -34,6 +40,16 @@ public class LiveChatCell extends ListCell<YoutubeChat>
         this.imageClip.setCenterX(imageSize / 2.0);
         this.imageClip.setCenterY(imageSize / 2.0);
         this.imageClip.setRadius(imageSize / 2.0);
+
+        this.iconClip.setCenterX(imageSize / 2.0);
+        this.iconClip.setCenterY(imageSize / 2.0);
+        this.iconClip.setRadius(imageSize / 2.0);
+
+        this.icon.setIconSize(iconSize);
+        this.icon.setClip(iconClip);
+        this.icon.setFill(iconColor);
+
+        this.imageView.setClip(imageClip);
     }
 
     @Override
@@ -53,21 +69,18 @@ public class LiveChatCell extends ListCell<YoutubeChat>
             if (item.getUserImageUrl() != null &&
                !item.getUserImageUrl().isBlank())
             {
-                var image = FXImageFactory.GetImage(item.getUserImageUrl(),false,true,imageSize,imageSize);
-                var imageView = new ImageView(image);
-                imageView.setFitWidth(imageSize);
-                imageView.setFitHeight(imageSize);
-                imageView.setClip(imageClip);
+                if (downloadedImage == null)
+                    downloadedImage = FXImageFactory.GetImage(item.getUserImageUrl(),false,true,imageSize,imageSize);
+
+                this.imageView.setImage(downloadedImage);
+                this.imageView.setSmooth(true);
+                this.imageView.setFitWidth(imageSize);
+                this.imageView.setFitHeight(imageSize);
 
                 this.userIcon.getChildren().add(imageView);
             }
             else
             {
-                var icon = new FontIcon(FontAwesome.USER_CIRCLE);
-                icon.setIconSize(iconSize);
-                icon.setClip(imageClip);
-                icon.setFill(iconColor);
-
                 this.userIcon.getChildren().add(icon);
             }
 
