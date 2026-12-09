@@ -1,17 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.media.MediaView?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
-
-<?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Slider?>
 <?import javafx.scene.image.ImageView?>
-
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.media.MediaView?>
+<?import javafx.scene.text.Text?>
+<?import org.kordamp.ikonli.javafx.*?>
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
+            fx:id="layoutRoot"
             stylesheets="@style.css"
             fx:controller="com.youtubearchiver.youtubearchiver.Controller.VideoController"
             prefHeight="400.0" prefWidth="600.0">
@@ -27,8 +26,13 @@
             <ColumnConstraints minWidth="560" maxWidth="560" />
         </columnConstraints>
 
+        <rowConstraints>
+            <RowConstraints />
+            <RowConstraints fx:id="controlPanelRow" minHeight="60" maxHeight="Infinity" />
+        </rowConstraints>
+
         <!-- Left Pane -->
-        <StackPane fx:id="mediaContainer" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" minWidth="0" minHeight="0">
+        <StackPane fx:id="mediaContainer" minWidth="0" minHeight="0">
 
             <!-- Media Player -->
             <MediaView fx:id="mediaView" StackPane.alignment="TOP_LEFT">
@@ -36,21 +40,68 @@
             </MediaView>
 
             <!-- Thumbnail / Placeholder Image -->
-            <ImageView fx:id="imageView" StackPane.alignment="TOP_LEFT" SplitPane.resizableWithParent="true">
+            <ImageView fx:id="imageView" StackPane.alignment="TOP_LEFT">
 
             </ImageView>
 
+        </StackPane>
 
-            <!-- Control Panel -->
-            <HBox StackPane.alignment="BOTTOM_RIGHT">
+        <!-- Control Panel -->
+        <GridPane fx:id="controlPanel" styleClass="control-panel" GridPane.rowIndex="1">
+            <rowConstraints>
+                <RowConstraints vgrow="ALWAYS" valignment="CENTER" />
+            </rowConstraints>
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" />
+                <ColumnConstraints maxWidth="160" minWidth="160" />
+                <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
+                <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
+                <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
+                <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
+            </columnConstraints>
 
+            <Slider fx:id="playbackSlider" GridPane.hgrow="ALWAYS">
+                <GridPane.margin>
+                    <Insets left="5" right="10" />
+                </GridPane.margin>
+            </Slider>
+
+            <HBox fx:id="volumeControls" styleClass="control-panel" GridPane.columnIndex="1" spacing="5" alignment="CENTER">
+                <GridPane.margin>
+                    <Insets left="5" right="10" top="10" bottom="5" />
+                </GridPane.margin>
+                <FontIcon fx:id="volumeButton" styleClass="icon-button" GridPane.columnIndex="2" />
+                <Slider fx:id="volumeSlider" HBox.hgrow="ALWAYS" />
+                <Text fx:id="playbackTimeText" styleClass="text" text="00:00" />
             </HBox>
 
-        </StackPane>
+            <FontIcon fx:id="playButton" styleClass="icon-button" GridPane.columnIndex="2">
+                <GridPane.margin>
+                    <Insets left="5" right="10" top="10" bottom="5" />
+                </GridPane.margin>
+            </FontIcon>
+            <FontIcon fx:id="stopButton" styleClass="icon-button" GridPane.columnIndex="3">
+                <GridPane.margin>
+                    <Insets left="5" right="10" top="10" bottom="5" />
+                </GridPane.margin>
+            </FontIcon>
+            <FontIcon fx:id="pauseButton" styleClass="icon-button" GridPane.columnIndex="4">
+                <GridPane.margin>
+                    <Insets left="5" right="10" top="10" bottom="5" />
+                </GridPane.margin>
+            </FontIcon>
+            <FontIcon fx:id="downloadButton" styleClass="icon-button" GridPane.columnIndex="5">
+                <GridPane.margin>
+                    <Insets left="5" right="10" top="10" bottom="5" />
+                </GridPane.margin>
+            </FontIcon>
+        </GridPane>
 
         <!-- Right Pane -->
         <ListView fx:id="liveChatListView"
+                  GridPane.vgrow="ALWAYS"
                   minWidth="560" maxWidth="560"
+                  GridPane.rowSpan="2"
                   GridPane.columnIndex="1" />
 
     </GridPane>

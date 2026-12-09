@@ -7,18 +7,24 @@ import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiver
 import com.youtubearchiver.youtubearchiver.Model.VideoModel;
 import com.youtubearchiver.youtubearchiver.UI.LiveChatCell;
 import com.youtubearchiver.youtubearchiver.Utility.ApplicationResources;
+import com.youtubearchiver.youtubearchiver.Utility.FXApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Utility.FXImageFactory;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.ListView;
+import javafx.scene.control.Slider;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.*;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Text;
+import org.kordamp.ikonli.fontawesome.FontAwesome;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.nio.file.Path;
 
@@ -26,11 +32,23 @@ public class VideoController implements IYoutubeArchiverController
 {
     private final Configuration configuration;
 
+    @FXML AnchorPane layoutRoot;
     @FXML GridPane layoutContainer;
     @FXML ListView<YoutubeChat> liveChatListView;
+    @FXML GridPane controlPanel;
+    @FXML RowConstraints controlPanelRow;
     @FXML StackPane mediaContainer;
     @FXML MediaView mediaView;
     @FXML ImageView imageView;
+    @FXML FontIcon downloadButton;
+    @FXML FontIcon playButton;
+    @FXML FontIcon stopButton;
+    @FXML FontIcon pauseButton;
+    @FXML FontIcon volumeButton;
+    @FXML Slider playbackSlider;
+    @FXML Slider volumeSlider;
+    @FXML Text playbackTimeText;
+    @FXML HBox volumeControls;
 
     // Data Source(s)
     private ObservableList<YoutubeChat> liveChatListSource;
@@ -39,8 +57,6 @@ public class VideoController implements IYoutubeArchiverController
     // Media (video player)
     private MediaPlayer mediaPlayer;
     private Image mediaThumbnail;
-
-    private final double debounceFactor = 100.0;
 
     @IocConstructor
     public VideoController(Configuration configuration)
@@ -52,6 +68,27 @@ public class VideoController implements IYoutubeArchiverController
     @FXML
     private void initialize()
     {
+        // Media UI
+        this.downloadButton.setIconCode(FontAwesome.DOWNLOAD);
+        this.playButton.setIconCode(FontAwesome.PLAY);
+        this.stopButton.setIconCode(FontAwesome.STOP);
+        this.pauseButton.setIconCode(FontAwesome.PAUSE);
+        this.volumeButton.setIconCode(FontAwesome.VOLUME_UP);
+
+        this.volumeControls.setPadding(new Insets(5));
+
+        this.controlPanel.setBackground(Background.fill(Color.rgb(0,0,255)));
+
+//        this.downloadContainer.setMinHeight(Region.USE_COMPUTED_SIZE);
+//        this.downloadContainer.setMaxHeight(Region.USE_COMPUTED_SIZE);
+//        this.downloadContainer.setMinWidth(Region.USE_COMPUTED_SIZE);
+//        this.downloadContainer.setMaxWidth(Region.USE_COMPUTED_SIZE);
+//
+//        this.controlPanel.setMinHeight(Region.USE_COMPUTED_SIZE);
+//        this.controlPanel.setMaxHeight(Region.USE_COMPUTED_SIZE);
+//        this.controlPanel.setMinWidth(Region.USE_COMPUTED_SIZE);
+//        this.controlPanel.setMaxWidth(Region.USE_COMPUTED_SIZE);
+
         // Live Chat
         this.liveChatListView.setItems(this.liveChatListSource);
         this.liveChatListView.setCellFactory(data -> new LiveChatCell());
@@ -62,36 +99,39 @@ public class VideoController implements IYoutubeArchiverController
         this.imageView.setImage(this.mediaThumbnail);
         this.imageView.setPreserveRatio(true);
 
-//        // Split Pane:  Media Container must share size between live chat and the player
-//        this.splitPane
-//            .getDividers()
-//            .getFirst()
-//            .positionProperty()
-//            .addListener((observable, oldValue, newValue) ->
-//        {
-//
-//            // Noise Issue:  The divider math is noisy, so this is trying to "debounce" the action
-//            //               of moving the slider
-//            var roundedValue = Math.round(newValue.doubleValue() * this.debounceFactor) / this.debounceFactor;
-//
-//            Resize(this.splitPane.getWidth() * roundedValue,
-//                   this.splitPane.getWidth() * (1 - roundedValue));
-//        });
-//
-        this.mediaContainer
-            .widthProperty()
+        this.layoutContainer
+            .layoutBoundsProperty()
             .addListener((observable, oldValue, newValue) ->
             {
-                this.mediaView.setFitWidth(newValue.doubleValue());
-                this.imageView.setFitWidth(newValue.doubleValue());
-            });
+                var width = newValue.getWidth() - this.liveChatListView.getWidth();
+                var aspectRatio = this.imageView.getImage().getWidth() / this.imageView.getImage().getHeight();
+                var height = width / aspectRatio;
 
-        this.mediaContainer
-            .heightProperty()
-            .addListener((observable, oldValue, newValue) ->
-            {
-                this.mediaView.setFitHeight(newValue.doubleValue());
-                this.imageView.setFitHeight(newValue.doubleValue());
+                var resizeWidth = width;
+                var resizeHeight = 0.0;
+
+                // Grow
+                if (height <= newValue.getHeight() - this.controlPanelRow.getMinHeight())
+                {
+                    resizeHeight = height;
+                }
+
+                // Shrink
+                else
+                {
+                    resizeHeight = newValue.getHeight() - this.controlPanelRow.getMinHeight();
+                    resizeWidth = aspectRatio * resizeHeight;
+                }
+
+                this.mediaContainer.resize(resizeWidth, resizeHeight);
+
+                this.mediaView.setFitWidth(resizeWidth);
+                this.imageView.setFitWidth(resizeWidth);
+
+                this.mediaView.setFitHeight(resizeHeight);
+                this.imageView.setFitHeight(resizeHeight);
+
+                this.controlPanelRow.setPrefHeight(FXApplicationHelpers.DebounceUI(newValue.getHeight() - resizeHeight));
             });
     }
 

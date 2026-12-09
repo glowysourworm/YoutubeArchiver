@@ -1507,7 +1507,7 @@
       <AutoIntrospectionLevel>3</AutoIntrospectionLevel>
       <Current>1</Current>
       <LastIntrospectionLevel>3</LastIntrospectionLevel>
-      <LastIntrospectionLocalTimestamp>2026-12-08.18:41:39</LastIntrospectionLocalTimestamp>
+      <LastIntrospectionLocalTimestamp>2026-12-09.17:58:26</LastIntrospectionLocalTimestamp>
       <CollationName>utf8mb4_uca1400_ai_ci</CollationName>
     </schema>
     <user id="559" parent="1" name="mariadb.sys">
@@ -1931,6 +1931,7 @@
       <StoredType>varchar(100)|0s</StoredType>
     </column>
     <column id="644" parent="571" name="name">
+      <NotNull>1</NotNull>
       <Position>2</Position>
       <StoredType>varchar(500)|0s</StoredType>
     </column>
@@ -2386,6 +2387,7 @@
       <StoredType>varchar(1000)|0s</StoredType>
     </column>
     <column id="742" parent="579" name="name">
+      <NotNull>1</NotNull>
       <Position>12</Position>
       <StoredType>varchar(500)|0s</StoredType>
     </column>
