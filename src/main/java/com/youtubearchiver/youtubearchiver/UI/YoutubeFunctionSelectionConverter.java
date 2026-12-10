@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.UI;
 
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import javafx.util.StringConverter;
 
 public class YoutubeFunctionSelectionConverter extends StringConverter<YoutubeDownloaderRunType>

@@ -29,7 +29,7 @@
         </AnchorPane>
 
         <!-- Description -->
-        <Text fx:id="descriptionText" GridPane.rowIndex="1" GridPane.halignment="RIGHT">
+        <Text fx:id="descriptionText" GridPane.rowIndex="1" GridPane.halignment="RIGHT" wrappingWidth="360">
             <GridPane.margin>
                 <Insets left="5" right="5" top="5" bottom="5" />
             </GridPane.margin>

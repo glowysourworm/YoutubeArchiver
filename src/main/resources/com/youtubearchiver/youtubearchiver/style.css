@@ -109,6 +109,16 @@
     -fx-padding:0;
 }
 
+.video-view .video-placeholder {
+    -fx-background-color: rgba(0, 0, 0, 0.5);
+    -fx-opacity: 0.25;
+    -fx-cursor: hand;
+}
+.video-view .video-placeholder:hover {
+    -fx-background-color: rgba(0, 0, 0, 0.5);
+    -fx-opacity: 0.8;
+}
+
 /* FontIcon: ikonli (also) */
 .icon-button {
     -fx-icon-size: 32px;

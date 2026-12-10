@@ -7,9 +7,9 @@ import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import com.youtubearchiver.youtubearchiver.Controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderRequest;
 import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderResponse;
@@ -171,6 +171,11 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
             throw new IllegalArgumentException("User with id " + id + " not found");
 
         return this.loadedUserComments.get(id);
+    }
+
+    public <T extends YoutubeArchiverEntityBase> boolean UpdateEntity(T entity)
+    {
+        return this.youtubeEntityService.UpdateEntity(entity);
     }
 
     /// Initializes the component with the application configuration

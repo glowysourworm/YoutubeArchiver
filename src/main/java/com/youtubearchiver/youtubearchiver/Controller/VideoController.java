@@ -1,14 +1,29 @@
 package com.youtubearchiver.youtubearchiver.Controller;
 
 import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Event.EventAggregator;
+import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.VideoView;
 import YoutubeArchiverDatabase.Model.YoutubeChat;
+import YoutubeArchiverDatabase.Model.YoutubeVideo;
+import YoutubeArchiverDatabase.Model.YoutubeVideoExtension;
+import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
+import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderRequest;
+import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderResponse;
+import com.youtubearchiver.youtubearchiver.Dialog.Model.ConfirmationDialogModel;
+import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
+import com.youtubearchiver.youtubearchiver.Event.YoutubeVideoDownloadCompleteEvent;
 import com.youtubearchiver.youtubearchiver.Model.VideoModel;
+import com.youtubearchiver.youtubearchiver.Service.YoutubeArchiverService;
+import com.youtubearchiver.youtubearchiver.Service.YoutubeDownloaderService;
 import com.youtubearchiver.youtubearchiver.UI.LiveChatCell;
 import com.youtubearchiver.youtubearchiver.Utility.ApplicationResources;
 import com.youtubearchiver.youtubearchiver.Utility.FXApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Utility.FXImageFactory;
+import javafx.application.Platform;
+import javafx.beans.Observable;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -17,6 +32,8 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.Slider;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
@@ -31,6 +48,9 @@ import java.nio.file.Path;
 public class VideoController implements IYoutubeArchiverController
 {
     private final Configuration configuration;
+    private final DialogService dialogService;
+    private final YoutubeDownloaderService youtubeDownloaderService;
+    private final YoutubeArchiverService youtubeArchiverService;
 
     @FXML AnchorPane layoutRoot;
     @FXML GridPane layoutContainer;
@@ -59,10 +79,22 @@ public class VideoController implements IYoutubeArchiverController
     private Image mediaThumbnail;
 
     @IocConstructor
-    public VideoController(Configuration configuration)
+    public VideoController(Configuration configuration,
+                           YoutubeDownloaderService youtubeDownloaderService,
+                           YoutubeArchiverService youtubeArchiverService,
+                           DialogService dialogService)
     {
         this.liveChatListSource = FXCollections.observableArrayList();
-        this.configuration =  configuration;
+        this.youtubeArchiverService = youtubeArchiverService;
+        this.youtubeDownloaderService = youtubeDownloaderService;
+        this.configuration = configuration;
+        this.dialogService = dialogService;
+
+        EventAggregator.GetEvent(YoutubeVideoDownloadCompleteEvent.class)
+                       .Subscribe(result ->
+                                  {
+                                      Platform.runLater(() -> this.OnYoutubeVideoDownloadComplete(result));
+                                  });
     }
 
     @FXML
@@ -78,16 +110,6 @@ public class VideoController implements IYoutubeArchiverController
         this.volumeControls.setPadding(new Insets(5));
 
         this.controlPanel.setBackground(Background.fill(Color.rgb(0,0,255)));
-
-//        this.downloadContainer.setMinHeight(Region.USE_COMPUTED_SIZE);
-//        this.downloadContainer.setMaxHeight(Region.USE_COMPUTED_SIZE);
-//        this.downloadContainer.setMinWidth(Region.USE_COMPUTED_SIZE);
-//        this.downloadContainer.setMaxWidth(Region.USE_COMPUTED_SIZE);
-//
-//        this.controlPanel.setMinHeight(Region.USE_COMPUTED_SIZE);
-//        this.controlPanel.setMaxHeight(Region.USE_COMPUTED_SIZE);
-//        this.controlPanel.setMinWidth(Region.USE_COMPUTED_SIZE);
-//        this.controlPanel.setMaxWidth(Region.USE_COMPUTED_SIZE);
 
         // Live Chat
         this.liveChatListView.setItems(this.liveChatListSource);
@@ -165,5 +187,102 @@ public class VideoController implements IYoutubeArchiverController
         //this.liveChatContainer.resize(rightPaneWidth, this.liveChatContainer.getHeight());
         this.imageView.setFitWidth(leftPaneWidth);
         this.imageView.setFitHeight(this.mediaContainer.getHeight());
+    }
+    public void OnPlaceholderMouseClicked(MouseEvent mouseEvent)
+    {
+        // Play Video
+        if (mouseEvent.getButton() == MouseButton.PRIMARY &&
+            mouseEvent.getClickCount() == 1)
+        {
+            var video = (VideoView)this.primaryModel.entity;
+
+            // Play
+            if (video.getIsDownloaded())
+            {
+
+            }
+
+            // Download Dialog
+            else
+            {
+                try
+                {
+                    this.dialogService.ShowModalDialog(new ConfirmationDialogModel("confirmation-dialog-view.fxml",
+                                                                                   "Video Download Requested:  " + video.getTitle(),
+                                                                                   "Youtube Video Download (yt-dlp)",
+                                                                                   "Downloading this video will execute the yt-dlp service to fetch the video from its online url. Would you like to download this video and add it to your local data library?"));
+
+
+                    var request = new YoutubeDownloaderRequest();
+                    request.videoId =  video.getId();
+                    request.runType = YoutubeDownloaderRunType.VideoDownload;
+
+                    // -> OnYoutubeVideoDownloadComplete
+                    this.youtubeDownloaderService.ExecuteRequestAsync(request);
+                }
+                catch (Exception e)
+                {
+                    ApplicationHelpers.Log(LogMessage.Error("Error showing dialog", e));
+                }
+            }
+        }
+    }
+
+    private void OnYoutubeVideoDownloadComplete(YoutubeDownloaderResponse<Path> result)
+    {
+        // TODO: Encapsulate the service runners as part of the command chain; and have them
+        //       complete the task of updating the database before returning.
+        try
+        {
+            var video = (VideoView)this.primaryModel.entity;
+
+            var youtubeVideo = this.youtubeArchiverService.GetEntity(YoutubeVideo.class, video.getId());
+            var youtubeVideoExtension = this.youtubeArchiverService.GetEntity(YoutubeVideoExtension.class, video.getId());
+
+            if (youtubeVideo != null && youtubeVideoExtension != null)
+            {
+                youtubeVideoExtension.setFileName(result.payload.toString());
+                this.youtubeArchiverService.UpdateEntity(youtubeVideoExtension);
+            }
+
+            // Play Media
+            PlayMedia(result.payload);
+        }
+        catch (Exception e)
+        {
+            ApplicationHelpers.Log(LogMessage.Error("Error completing video download / update", e));
+        }
+    }
+
+    private void PlayMedia(Path mediaPath)
+    {
+        if (this.mediaPlayer != null)
+        {
+            this.mediaPlayer.currentTimeProperty()
+                            .removeListener(this::OnMediaPlayerTimeChanged);
+            this.mediaPlayer.stop();
+            this.mediaPlayer.dispose();
+            this.mediaPlayer = null;
+        }
+
+        var media = new Media(mediaPath.toFile().toURI().toString());
+        this.playbackTimeText.setText(media.getDuration().toString());
+        this.mediaPlayer = new MediaPlayer(media);
+        this.mediaView.setMediaPlayer(mediaPlayer);
+        this.imageView.setVisible(false);
+        this.imageView.setOpacity(0);
+
+        this.mediaPlayer
+            .currentTimeProperty()
+            .addListener(this::OnMediaPlayerTimeChanged);
+    }
+    private void OnMediaPlayerTimeChanged(Observable observable)
+    {
+        var media = this.mediaPlayer.getMedia();
+        var currentTime = this.mediaPlayer.getCurrentTime();
+        var totalTime = media.getDuration();
+
+        this.playbackTimeText.setText(currentTime + " / " + totalTime);
+        this.playbackSlider.setValue(currentTime.toSeconds() / totalTime.toSeconds());
     }
 }

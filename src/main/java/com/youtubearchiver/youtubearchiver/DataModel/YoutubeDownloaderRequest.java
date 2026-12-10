@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.DataModel;
 
-import YoutubeArchiverDatabase.Utility.UtilityModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 
 /// Data to call the YoutubeDownloaderRunner
 public class YoutubeDownloaderRequest
