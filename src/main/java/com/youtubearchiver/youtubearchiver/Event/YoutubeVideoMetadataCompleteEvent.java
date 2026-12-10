@@ -1,9 +1,0 @@
-package com.youtubearchiver.youtubearchiver.Event;
-
-import YoutubeArchiverDatabase.Event.RegisterableEvent;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
-import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderResponse;
-
-public class YoutubeVideoMetadataCompleteEvent extends RegisterableEvent<YoutubeDownloaderResponse<YoutubeVideoMetadata>>
-{
-}

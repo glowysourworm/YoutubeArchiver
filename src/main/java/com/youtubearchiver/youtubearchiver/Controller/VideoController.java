@@ -1,28 +1,25 @@
 package com.youtubearchiver.youtubearchiver.Controller;
 
 import YoutubeArchiverDatabase.Configuration;
-import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.VideoView;
 import YoutubeArchiverDatabase.Model.YoutubeChat;
 import YoutubeArchiverDatabase.Model.YoutubeVideo;
 import YoutubeArchiverDatabase.Model.YoutubeVideoExtension;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
+import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderResponse;
+import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
-import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderRequest;
-import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderResponse;
 import com.youtubearchiver.youtubearchiver.Dialog.Model.ConfirmationDialogModel;
 import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
-import com.youtubearchiver.youtubearchiver.Event.YoutubeVideoDownloadCompleteEvent;
 import com.youtubearchiver.youtubearchiver.Model.VideoModel;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeArchiverService;
-import com.youtubearchiver.youtubearchiver.Service.YoutubeDownloaderService;
 import com.youtubearchiver.youtubearchiver.UI.LiveChatCell;
 import com.youtubearchiver.youtubearchiver.Utility.ApplicationResources;
 import com.youtubearchiver.youtubearchiver.Utility.FXApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Utility.FXImageFactory;
-import javafx.application.Platform;
 import javafx.beans.Observable;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -90,11 +87,11 @@ public class VideoController implements IYoutubeArchiverController
         this.configuration = configuration;
         this.dialogService = dialogService;
 
-        EventAggregator.GetEvent(YoutubeVideoDownloadCompleteEvent.class)
-                       .Subscribe(result ->
-                                  {
-                                      Platform.runLater(() -> this.OnYoutubeVideoDownloadComplete(result));
-                                  });
+//        EventAggregator.GetEvent(YoutubeVideoDownloadCompleteEvent.class)
+//                       .Subscribe(result ->
+//                                  {
+//                                      Platform.runLater(() -> this.OnYoutubeVideoDownloadComplete(result));
+//                                  });
     }
 
     @FXML

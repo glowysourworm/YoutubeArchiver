@@ -6,12 +6,13 @@ import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Logging.LogLevel;
 import YoutubeArchiverDatabase.Logging.LogMessage;
+import YoutubeArchiverDatabase.Service.EventModel.*;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
 import com.youtubearchiver.youtubearchiver.Event.*;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeArchiverService;
-import com.youtubearchiver.youtubearchiver.Service.YoutubeDownloaderService;
+import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -61,14 +62,6 @@ public class MainApplication extends Application
         EventAggregator.RegisterEvent(new LogMessageEvent());
         EventAggregator.RegisterEvent(new DatabaseChangedEvent());
         EventAggregator.RegisterEvent(new YoutubeEntityResultEvent());
-        EventAggregator.RegisterEvent(new YoutubeAudioDownloadCompleteEvent());
-        EventAggregator.RegisterEvent(new YoutubeChannelVideoListCompleteEvent());
-        EventAggregator.RegisterEvent(new YoutubeVideoCommentsCompleteEvent());
-        EventAggregator.RegisterEvent(new YoutubeVideoLiveChatCompleteEvent());
-        EventAggregator.RegisterEvent(new YoutubeVideoDescriptionCompleteEvent());
-        EventAggregator.RegisterEvent(new YoutubeVideoDownloadCompleteEvent());
-        EventAggregator.RegisterEvent(new YoutubeVideoMetadataCompleteEvent());
-        EventAggregator.RegisterEvent(new YoutubeVideoSubtitlesCompleteEvent());
 
         // *** Log4j Initialization Complete ***
 

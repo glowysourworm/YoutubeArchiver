@@ -1,27 +1,23 @@
 package com.youtubearchiver.youtubearchiver.Service;
 
 import YoutubeArchiverDatabase.Configuration;
-import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Model.*;
+import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
+import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderResponse;
+import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Controller.IocConstructor;
-import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderRequest;
-import com.youtubearchiver.youtubearchiver.DataModel.YoutubeDownloaderResponse;
-import com.youtubearchiver.youtubearchiver.Event.YoutubeChannelVideoListCompleteEvent;
-import com.youtubearchiver.youtubearchiver.Event.YoutubeVideoLiveChatCompleteEvent;
-import com.youtubearchiver.youtubearchiver.Event.YoutubeVideoMetadataCompleteEvent;
 import com.youtubearchiver.youtubearchiver.MainViewService;
 import com.youtubearchiver.youtubearchiver.Model.ChannelModel;
 import com.youtubearchiver.youtubearchiver.Model.CommentThreadModel;
 import com.youtubearchiver.youtubearchiver.Model.UserModel;
 import com.youtubearchiver.youtubearchiver.Model.VideoModel;
-import javafx.application.Platform;
 
 import java.util.HashMap;
 import java.util.List;
@@ -65,26 +61,26 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
         // Event Subscriptions:  YoutubeChannelVideoListCompleteEvent, YoutubeVideoMetadataCompleteEvent, YoutubeVideoLiveChatCompleteEvent
         //
 
-        EventAggregator.GetEvent(YoutubeChannelVideoListCompleteEvent.class)
-                       .Subscribe((response) ->
-                       {
-                            // Main Thread
-                            Platform.runLater(() -> OnYoutubeChannelListDownloadComplete(response));
-                       });
-
-        EventAggregator.GetEvent(YoutubeVideoMetadataCompleteEvent.class)
-                       .Subscribe(response ->
-                       {
-                            // Main Thread
-                            Platform.runLater(() -> OnYoutubeVideoMetadataComplete(response));
-                       });
-
-        EventAggregator.GetEvent(YoutubeVideoLiveChatCompleteEvent.class)
-                       .Subscribe(response ->
-                        {
-                            // Main Thread
-                            Platform.runLater(() -> OnYoutubeVideoLiveChatComplete(response));
-                        });
+//        EventAggregator.GetEvent(YoutubeChannelVideoListCompleteEvent.class)
+//                       .Subscribe((response) ->
+//                       {
+//                            // Main Thread
+//                            Platform.runLater(() -> OnYoutubeChannelListDownloadComplete(response));
+//                       });
+//
+//        EventAggregator.GetEvent(YoutubeVideoMetadataCompleteEvent.class)
+//                       .Subscribe(response ->
+//                       {
+//                            // Main Thread
+//                            Platform.runLater(() -> OnYoutubeVideoMetadataComplete(response));
+//                       });
+//
+//        EventAggregator.GetEvent(YoutubeVideoLiveChatCompleteEvent.class)
+//                       .Subscribe(response ->
+//                        {
+//                            // Main Thread
+//                            Platform.runLater(() -> OnYoutubeVideoLiveChatComplete(response));
+//                        });
     }
 
     /// Provides entities from the YoutubeEntityService (directly) as a Map.
