@@ -4,6 +4,8 @@ module com.youtubearchiver.youtubearchiver
     requires javafx.controls;
     requires javafx.fxml;
 
+    requires jfx.incubator.richtext;
+
     requires com.google.common;
     requires com.google.api.client.auth;
     requires com.google.api.services.youtube;
@@ -29,9 +31,6 @@ module com.youtubearchiver.youtubearchiver
 
     requires YoutubeArchiverDatabase;
 
-    opens com.youtubearchiver.youtubearchiver to javafx.fxml;
-    opens com.youtubearchiver.youtubearchiver.Controller to javafx.fxml;
-
     exports com.youtubearchiver.youtubearchiver;
     exports com.youtubearchiver.youtubearchiver.Model;
     exports com.youtubearchiver.youtubearchiver.Controller;
@@ -45,8 +44,9 @@ module com.youtubearchiver.youtubearchiver
     exports com.youtubearchiver.youtubearchiver.Dialog.Model;
     exports com.youtubearchiver.youtubearchiver.Dialog.Controller;
 
+    opens com.youtubearchiver.youtubearchiver to javafx.fxml;
+    opens com.youtubearchiver.youtubearchiver.Controller to javafx.fxml;
     opens com.youtubearchiver.youtubearchiver.Dialog.Controller to javafx.fxml;
     opens com.youtubearchiver.youtubearchiver.Controller.Interface to javafx.fxml;
-
-    requires jfx.incubator.richtext;
+    opens com.youtubearchiver.youtubearchiver.UI to javafx.fxml;
 }

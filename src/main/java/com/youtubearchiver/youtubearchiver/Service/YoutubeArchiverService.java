@@ -277,8 +277,8 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
         //       each download feature (which we're not done with)
 
         // -> Youtube Video Live Chat
-        if (response.payload.wasLive ||
-            response.payload.isLive)
+        if (response.payload.was_live ||
+            response.payload.is_live)
         {
             var request = new YoutubeDownloaderRequest();
             request.videoId = response.payload.id;

@@ -20,7 +20,13 @@ import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
+import javafx.scene.paint.Color;
+import javafx.stage.Popup;
+import org.kordamp.ikonli.fontawesome.FontAwesome;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -35,6 +41,20 @@ public class EntityController implements IYoutubeArchiverController<Object>
     // UI Elements
     @FXML TreeView<EntityTreeCellData> entityTreeView;
     @FXML TableView<YoutubeArchiverViewBase> entityTableView;
+    @FXML TextField searchInputField;
+    @FXML TextField searchGhostField;
+    @FXML Button searchButton;
+    @FXML Button searchOptionsButton;
+    @FXML Popup searchAutocomplete;
+    @FXML ListView<YoutubeArchiverViewBase> searchAutocompleteList;
+
+    // Data Source(s)
+    ObservableList<String> searchSuggestions;
+    ObservableList<YoutubeArchiverViewBase> searchAutocompleteListSource;
+
+    // Search Field
+    boolean searchKeywordFound;
+    String searchKeyword;
 
     // Entity Tree
     TreeItem<EntityTreeCellData> rootItem = new TreeItem<>(new EntityTreeCellData("Youtube Archiver"));
@@ -62,6 +82,14 @@ public class EntityController implements IYoutubeArchiverController<Object>
         this.youtubeArchiverService = youtubeArchiverService;
         this.youtubeDownloaderService = youtubeDownloaderService;
         this.currentEntityType = null;
+
+        this.searchSuggestions = FXCollections.observableArrayList();
+        this.searchAutocompleteListSource = FXCollections.observableArrayList();
+
+        this.searchSuggestions.addAll("channel","video","user","filter");
+
+        this.searchKeyword = "";
+        this.searchKeywordFound = false;
     }
 
     // UI Initialization
@@ -141,6 +169,11 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
         this.entityTreeView.setRoot(this.rootItem);
 
+        // Search Panel
+        InitializeSearchControls();
+        InitializeAutocomplete();
+        InitializeSearchField();
+
         // -> Load Entities (initialize)
         InitializeEntityData();
     }
@@ -148,6 +181,132 @@ public class EntityController implements IYoutubeArchiverController<Object>
     public void Initialize(Object dataModel)
     {
 
+    }
+
+    public void InitializeSearchControls()
+    {
+        var icon = new FontIcon();
+        icon.setIconCode(FontAwesome.SEARCH);
+        icon.setIconSize(18);
+        icon.setFill(Color.GRAY);
+
+        var iconOptions = new FontIcon();
+        iconOptions.setIconCode(FontAwesome.SEARCH_PLUS);
+        iconOptions.setIconSize(18);
+        iconOptions.setFill(Color.GRAY);
+
+        this.searchButton.setText("Search");
+        this.searchButton.setGraphic(icon);
+
+        this.searchOptionsButton.setText("Options");
+        this.searchOptionsButton.setGraphic(iconOptions);
+    }
+
+    public void InitializeAutocomplete()
+    {
+        this.searchAutocompleteList = new ListView<>();
+        this.searchAutocomplete = new Popup();
+        this.searchAutocomplete
+            .getContent()
+            .add(this.searchAutocompleteList);
+
+        this.searchAutocomplete.setAutoHide(true);
+
+        this.searchAutocompleteList.setItems(this.searchAutocompleteListSource);
+        this.searchAutocompleteList.setCellFactory(callback -> new YoutubeAutocompleteListCell());
+    }
+
+    public void InitializeSearchField()
+    {
+        // Background field for the ghost hint
+        this.searchGhostField.setEditable(false);
+        this.searchGhostField.setFocusTraversable(false);
+        this.searchGhostField.setStyle("-fx-text-fill: lightgray;");
+
+        // Foreground field where the user actually types
+        this.searchInputField.setStyle("-fx-background-color: transparent;");
+
+        // Update ghost hint dynamically as user types
+        this.searchInputField.addEventFilter(KeyEvent.KEY_PRESSED, event ->
+        {
+            // Key Characters:  Apply ghost text for (tab, ...)
+            if (this.searchKeywordFound && event.getCode() == KeyCode.TAB)
+            {
+                this.searchInputField.setText(this.searchKeyword);
+                this.searchInputField.positionCaret(this.searchInputField.getText().length());
+                event.consume();
+            }
+        });
+        this.searchInputField
+            .setOnKeyTyped(event ->
+            {
+                // Procedure:
+                //
+                // 0) Check for autocomplete (if showing, return)
+                // 1) Check for current ghost hint word:  filter, user, ...
+                // 2) Check for key character(s) for autocomplete
+                //
+                // Create autocomplete popup or just show ghost characters depending
+                // on what the user is doing.
+                //
+                var newValue = this.searchInputField.getText() + event.getText();
+
+                if (newValue.isEmpty())
+                {
+                    this.searchGhostField.setText("");
+                    return;
+                }
+
+                // Autocomplete (showing)
+                if (this.searchAutocomplete.isShowing())
+                    return;
+
+                // Key Characters:  Apply ghost text for (tab, ...)
+//                if (event.getCharacter().equals(":"))
+//                {
+//                    var bounds = this.searchInputField.localToScreen(this.searchInputField.getBoundsInLocal());
+//
+//                    this.searchAutocomplete.setAnchorLocation(PopupWindow.AnchorLocation.CONTENT_BOTTOM_RIGHT);
+//                    this.searchAutocomplete.setAnchorX(bounds.getMinX());
+//                    this.searchAutocomplete.setAnchorY(bounds.getMaxY());
+//                    this.searchAutocomplete.show(Window.getWindows().getFirst());
+//                    return;
+//                }
+
+                String match = this.searchSuggestions
+                                   .stream()
+                                   .filter(s -> s.startsWith(newValue.toLowerCase()))
+                                   .findFirst()
+                                   .orElse("");
+
+                // Preserve user's casing for the typed portion
+                if (!match.isEmpty())
+                {
+                    this.searchGhostField.setText(newValue + match.substring(newValue.length()));
+                    this.searchKeyword = match;
+                    this.searchKeywordFound = true;
+                }
+                else
+                {
+                    this.searchGhostField.setText("");
+                    this.searchKeywordFound = false;
+                    this.searchKeyword = "";
+                }
+            });
+
+        // Accept hint when pressing TAB or RIGHT arrow
+        this.searchInputField
+            .setOnKeyPressed(event ->
+            {
+                if ((event.getCode() == KeyCode.TAB ||
+                     event.getCode() == KeyCode.RIGHT) &&
+                    !this.searchGhostField.getText().isEmpty())
+                {
+                    this.searchInputField.setText(this.searchGhostField.getText());
+                    this.searchInputField.positionCaret(this.searchInputField.getText().length());
+                    event.consume();
+                }
+            });
     }
 
     public void getMyChannelsClicked(ActionEvent actionEvent)
@@ -264,6 +423,9 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
             this.tableViewListSource.clear();
             this.tableViewListSource.addAll(entities.values());
+
+            this.searchAutocompleteListSource.clear();
+            this.searchAutocompleteListSource.addAll(entities.values());
 
             // Auto-Resize
             // FXTableViewHelpers.AutoResizeColumns(this.entityTableView);

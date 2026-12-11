@@ -6,6 +6,9 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
+<?import com.youtubearchiver.youtubearchiver.UI.*?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             stylesheets="@style.css"
@@ -42,12 +45,41 @@
         <!-- Top Right Layout -->
         <AnchorPane>
 
-            <!-- Entity List -->
-            <TableView fx:id="entityTableView"
-                      AnchorPane.bottomAnchor="0"
+            <GridPane AnchorPane.bottomAnchor="0"
                       AnchorPane.topAnchor="0"
                       AnchorPane.leftAnchor="0"
-                      AnchorPane.rightAnchor="0" />
+                      AnchorPane.rightAnchor="0">
+
+                <rowConstraints>
+                    <RowConstraints />
+                    <RowConstraints vgrow="ALWAYS" />
+                </rowConstraints>
+
+                <!-- Search Panel -->
+                <GridPane styleClass="search-panel" GridPane.hgrow="ALWAYS">
+                    <columnConstraints>
+                        <ColumnConstraints />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                        <ColumnConstraints />
+                        <ColumnConstraints />
+                    </columnConstraints>
+
+                    <Label text="Search" />
+                    <StackPane GridPane.columnIndex="1">
+                        <TextField fx:id="searchGhostField" styleClass="text-field" minHeight="32" maxHeight="32" />
+                        <TextField fx:id="searchInputField" styleClass="text-field" minHeight="32" maxHeight="32" />
+                    </StackPane>
+                    <Button fx:id="searchButton" GridPane.columnIndex="2"  minHeight="32" maxHeight="32" />
+                    <Button fx:id="searchOptionsButton" GridPane.columnIndex="3" minHeight="32" maxHeight="32" />
+
+
+                </GridPane>
+
+                <!-- Entity List -->
+                <TableView fx:id="entityTableView" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" />
+
+            </GridPane>
+
 
         </AnchorPane>
 

@@ -79,6 +79,20 @@
     -fx-opacity: 0.50;
 }
 
+.search-panel {
+    -fx-background-radius: 2;
+}
+.search-panel > * {
+    -fx-padding:5 5 5 5;
+}
+.search-panel .label {
+    -fx-font-size:14;
+    -fx-text-fill: black;
+}
+.search-panel .text-field {
+    -fx-font-size:14;
+}
+
 .control-panel {
     -fx-background-color: rgba(0, 0, 0, 0.5);
     -fx-background-radius: 10;
