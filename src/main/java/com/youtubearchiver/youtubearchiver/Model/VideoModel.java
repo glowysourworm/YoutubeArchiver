@@ -7,7 +7,7 @@ import YoutubeArchiverDatabase.Model.YoutubeChat;
 import java.util.ArrayList;
 import java.util.List;
 
-public class VideoModel extends DisplayDataModelBase
+public class VideoModel extends DisplayDataModelBase<VideoView>
 {
     public final CommentThreadModel<VideoView> comments;
     public final List<YoutubeChat> liveChat;

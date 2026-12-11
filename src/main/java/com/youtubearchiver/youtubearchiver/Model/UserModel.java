@@ -1,13 +1,13 @@
 package com.youtubearchiver.youtubearchiver.Model;
 
-import YoutubeArchiverDatabase.Model.YoutubeUser;
+import YoutubeArchiverDatabase.Model.UserView;
 import com.youtubearchiver.youtubearchiver.DataModel.CommentModel;
 import javafx.scene.Parent;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class UserModel extends DisplayDataModelBase
+public class UserModel extends DisplayDataModelBase<UserView>
 {
     public final List<CommentModel> comments;
 
@@ -18,7 +18,7 @@ public class UserModel extends DisplayDataModelBase
         this.comments = new ArrayList<>();
     }
 
-    public UserModel(Parent view, YoutubeUser entity, String header)
+    public UserModel(Parent view, UserView entity, String header)
     {
         super(entity, header);
 

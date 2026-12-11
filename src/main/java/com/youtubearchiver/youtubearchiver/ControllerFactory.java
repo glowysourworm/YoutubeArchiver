@@ -3,7 +3,6 @@ package com.youtubearchiver.youtubearchiver;
 import YoutubeArchiverDatabase.Configuration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.Controller.IocConstructor;
 import org.hibernate.AnnotationException;
 
@@ -22,9 +21,8 @@ public class ControllerFactory
     /// Method to create controller(s) with default constructors.  TODO: Lookup dependency injection framework
     /// @param type Class type for the controller
     /// @return Initialized controller of type IYoutubeArchiverController
-    /// @param <T> Type of controller
     /// @throws Exception Unable to construct type, or the configuration was not yet set (see SetConfiguration)
-    public <T extends IYoutubeArchiverController> IYoutubeArchiverController CreateController(Class<?> type) throws Exception
+    public Object CreateController(Class<?> type) throws Exception
     {
         if (applicationConfiguration == null)
             throw new Exception("Application configuration not yet set");
@@ -65,11 +63,11 @@ public class ControllerFactory
                 }
 
                 // Create Object!
-                return (T)injectableCtor.newInstance(parameters.toArray());
+                return injectableCtor.newInstance(parameters.toArray());
             }
             else if (parameterlessCtor != null)
             {
-                return (T)parameterlessCtor.newInstance(new Object[]{});
+                return parameterlessCtor.newInstance(new Object[]{});
             }
             else
                 throw new AnnotationException("Must have one parameterless constructor or one annotated @IocConstructor constructor to use ControllerFactory");

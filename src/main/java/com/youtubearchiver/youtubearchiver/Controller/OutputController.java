@@ -9,7 +9,7 @@ import javafx.fxml.FXML;
 import jfx.incubator.scene.control.richtext.CodeArea;
 import org.controlsfx.control.StatusBar;
 
-public class OutputController implements IYoutubeArchiverController
+public class OutputController implements IYoutubeArchiverController<Object>
 {
     @FXML private CodeArea output;
     @FXML private StatusBar statusBar;
@@ -94,5 +94,10 @@ public class OutputController implements IYoutubeArchiverController
         this.statusBar.setText(message);
 
         this.output.moveDocumentEnd();
+    }
+
+    public void Dispose()
+    {
+
     }
 }

@@ -8,6 +8,7 @@ import YoutubeArchiverDatabase.Logging.LogLevel;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.EventModel.*;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
+import YoutubeArchiverDatabase.Service.YoutubeServiceRunner;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
 import com.youtubearchiver.youtubearchiver.Event.*;
@@ -42,6 +43,7 @@ public class MainApplication extends Application
     private MainViewService mainViewService;
     private DialogService dialogService;
     private YoutubeEntityService youtubeEntityService;
+    private YoutubeServiceRunner youtubeServiceRunner;
     private YoutubeDownloaderService youtubeDownloaderService;
     private YoutubeArchiverService youtubeArchiverService;
 
@@ -133,8 +135,10 @@ public class MainApplication extends Application
         this.controllerFactory = new ControllerFactory(this.configuration);
         this.mainViewService = new MainViewService(this.controllerFactory);
         this.dialogService = new DialogService(this.controllerFactory, mainStage);
+
         this.youtubeDownloaderService = new YoutubeDownloaderService();
         this.youtubeEntityService = new YoutubeEntityService();
+        this.youtubeServiceRunner = new YoutubeServiceRunner(this.youtubeDownloaderService, this.youtubeEntityService);
         this.youtubeArchiverService = new YoutubeArchiverService(this.mainViewService,this.youtubeEntityService, this.youtubeDownloaderService);
 
         IocContainer.Set(Configuration.class, this.configuration);
@@ -142,6 +146,7 @@ public class MainApplication extends Application
         IocContainer.Set(MainViewService.class, this.mainViewService);
         IocContainer.Set(DialogService.class, this.dialogService);
         IocContainer.Set(YoutubeDownloaderService.class, this.youtubeDownloaderService);
+        IocContainer.Set(YoutubeServiceRunner.class, this.youtubeServiceRunner);
         IocContainer.Set(YoutubeEntityService.class, this.youtubeEntityService);
         IocContainer.Set(YoutubeArchiverService.class, this.youtubeArchiverService);
 
@@ -157,8 +162,8 @@ public class MainApplication extends Application
         this.mainScene = new Scene(parent, 800, 600);
         mainStage.setTitle("Youtube Archiver");
         mainStage.setScene(this.mainScene);
-        mainStage.setMinWidth(600);
-        mainStage.setMinHeight(400);
+        mainStage.setMinWidth(800);
+        mainStage.setMinHeight(600);
 
         // -> Show() (main window)
         mainStage.show();

@@ -9,6 +9,7 @@ import YoutubeArchiverDatabase.Model.YoutubeVideoExtension;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderResponse;
 import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
+import YoutubeArchiverDatabase.Service.YoutubeServiceRunner;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
@@ -42,10 +43,11 @@ import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.nio.file.Path;
 
-public class VideoController implements IYoutubeArchiverController
+public class VideoController implements IYoutubeArchiverController<VideoModel>
 {
     private final Configuration configuration;
     private final DialogService dialogService;
+    private final YoutubeServiceRunner youtubeServiceRunner;
     private final YoutubeDownloaderService youtubeDownloaderService;
     private final YoutubeArchiverService youtubeArchiverService;
 
@@ -77,6 +79,7 @@ public class VideoController implements IYoutubeArchiverController
 
     @IocConstructor
     public VideoController(Configuration configuration,
+                           YoutubeServiceRunner youtubeServiceRunner,
                            YoutubeDownloaderService youtubeDownloaderService,
                            YoutubeArchiverService youtubeArchiverService,
                            DialogService dialogService)
@@ -84,14 +87,12 @@ public class VideoController implements IYoutubeArchiverController
         this.liveChatListSource = FXCollections.observableArrayList();
         this.youtubeArchiverService = youtubeArchiverService;
         this.youtubeDownloaderService = youtubeDownloaderService;
+        this.youtubeServiceRunner = youtubeServiceRunner;
         this.configuration = configuration;
         this.dialogService = dialogService;
 
-//        EventAggregator.GetEvent(YoutubeVideoDownloadCompleteEvent.class)
-//                       .Subscribe(result ->
-//                                  {
-//                                      Platform.runLater(() -> this.OnYoutubeVideoDownloadComplete(result));
-//                                  });
+        this.youtubeDownloaderService.AddListener_VideoDownloadComplete(this::OnYoutubeVideoDownloadComplete);
+        //this.youtubeServiceRunner.AddListener_VideoMetadata(this::OnYoutubeVideoDownloadComplete);
     }
 
     @FXML
@@ -154,14 +155,14 @@ public class VideoController implements IYoutubeArchiverController
             });
     }
 
-    public void Initialize(Object dataModel)
+    public void Initialize(VideoModel model)
     {
         if (this.mediaPlayer != null)
             throw new IllegalStateException("Media player is already initialized!");
 
-        this.primaryModel = (VideoModel)dataModel;
+        this.primaryModel = model;
 
-        var video = (VideoView)this.primaryModel.entity;
+        var video = this.primaryModel.model;
 
         // Video Media
         if (video.getIsDownloaded())
@@ -191,7 +192,7 @@ public class VideoController implements IYoutubeArchiverController
         if (mouseEvent.getButton() == MouseButton.PRIMARY &&
             mouseEvent.getClickCount() == 1)
         {
-            var video = (VideoView)this.primaryModel.entity;
+            var video = (VideoView)this.primaryModel.model;
 
             // Play
             if (video.getIsDownloaded())
@@ -227,11 +228,9 @@ public class VideoController implements IYoutubeArchiverController
 
     private void OnYoutubeVideoDownloadComplete(YoutubeDownloaderResponse<Path> result)
     {
-        // TODO: Encapsulate the service runners as part of the command chain; and have them
-        //       complete the task of updating the database before returning.
         try
         {
-            var video = (VideoView)this.primaryModel.entity;
+            var video = (VideoView)this.primaryModel.model;
 
             var youtubeVideo = this.youtubeArchiverService.GetEntity(YoutubeVideo.class, video.getId());
             var youtubeVideoExtension = this.youtubeArchiverService.GetEntity(YoutubeVideoExtension.class, video.getId());
@@ -239,7 +238,7 @@ public class VideoController implements IYoutubeArchiverController
             if (youtubeVideo != null && youtubeVideoExtension != null)
             {
                 youtubeVideoExtension.setFileName(result.payload.toString());
-                this.youtubeArchiverService.UpdateEntity(youtubeVideoExtension);
+                this.youtubeArchiverService.AddUpdateEntity(youtubeVideoExtension);
             }
 
             // Play Media
@@ -253,14 +252,7 @@ public class VideoController implements IYoutubeArchiverController
 
     private void PlayMedia(Path mediaPath)
     {
-        if (this.mediaPlayer != null)
-        {
-            this.mediaPlayer.currentTimeProperty()
-                            .removeListener(this::OnMediaPlayerTimeChanged);
-            this.mediaPlayer.stop();
-            this.mediaPlayer.dispose();
-            this.mediaPlayer = null;
-        }
+        DisposeMediaPlayer();
 
         var media = new Media(mediaPath.toFile().toURI().toString());
         this.playbackTimeText.setText(media.getDuration().toString());
@@ -281,5 +273,25 @@ public class VideoController implements IYoutubeArchiverController
 
         this.playbackTimeText.setText(currentTime + " / " + totalTime);
         this.playbackSlider.setValue(currentTime.toSeconds() / totalTime.toSeconds());
+    }
+
+    private void DisposeMediaPlayer()
+    {
+        if (this.mediaPlayer != null)
+        {
+            this.mediaPlayer.currentTimeProperty()
+                            .removeListener(this::OnMediaPlayerTimeChanged);
+            this.mediaPlayer.stop();
+            this.mediaPlayer.dispose();
+            this.mediaPlayer = null;
+        }
+    }
+
+    public void Dispose()
+    {
+        DisposeMediaPlayer();
+
+        // Unhook Listeners
+        this.youtubeDownloaderService.AddListener_VideoDownloadComplete(this::OnYoutubeVideoDownloadComplete);
     }
 }

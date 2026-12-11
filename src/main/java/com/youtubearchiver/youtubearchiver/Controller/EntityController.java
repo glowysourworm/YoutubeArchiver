@@ -1,20 +1,18 @@
 package com.youtubearchiver.youtubearchiver.Controller;
 
-import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Model.*;
+import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
+import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import YoutubeArchiverDatabase.Utility.YoutubeUrlParser;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
-import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import com.youtubearchiver.youtubearchiver.Dialog.Model.TextFieldDialogModel;
 import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
 import com.youtubearchiver.youtubearchiver.Event.LoadChannelTabEvent;
 import com.youtubearchiver.youtubearchiver.Event.LoadVideoTabEvent;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeArchiverService;
-import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
 import com.youtubearchiver.youtubearchiver.UI.*;
-import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -27,7 +25,7 @@ import javafx.scene.input.MouseButton;
 import java.time.Instant;
 import java.util.ArrayList;
 
-public class EntityController implements IYoutubeArchiverController
+public class EntityController implements IYoutubeArchiverController<Object>
 {
     // Components: Configuration, UI Services
     private final YoutubeArchiverService youtubeArchiverService;
@@ -35,8 +33,8 @@ public class EntityController implements IYoutubeArchiverController
     private final DialogService dialogService;
 
     // UI Elements
-    @FXML protected TreeView<EntityTreeCellData> entityTreeView;
-    @FXML protected TableView<YoutubeArchiverViewBase> entityTableView;
+    @FXML TreeView<EntityTreeCellData> entityTreeView;
+    @FXML TableView<YoutubeArchiverViewBase> entityTableView;
 
     // Entity Tree
     TreeItem<EntityTreeCellData> rootItem = new TreeItem<>(new EntityTreeCellData("Youtube Archiver"));
@@ -142,13 +140,6 @@ public class EntityController implements IYoutubeArchiverController
         });
 
         this.entityTreeView.setRoot(this.rootItem);
-
-        // Event Aggregator
-        EventAggregator.GetEvent(DatabaseChangedEvent.class).Subscribe(payload ->
-        {
-            // Reset Entity Counts
-            Platform.runLater(this::InitializeEntityData);
-        });
 
         // -> Load Entities (initialize)
         InitializeEntityData();
@@ -331,5 +322,10 @@ public class EntityController implements IYoutubeArchiverController
         // JavaFX Refresh:  TODO: Unsure what their model is for "refreshing" since there were not many
         //                  TODO: methods on Scene, or Stage for refreshing...
         this.entityTreeView.refresh();
+    }
+
+    public void Dispose()
+    {
+
     }
 }

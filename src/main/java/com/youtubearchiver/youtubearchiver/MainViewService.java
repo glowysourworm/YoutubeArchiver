@@ -1,66 +1,133 @@
 package com.youtubearchiver.youtubearchiver;
 
-import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
+import com.youtubearchiver.youtubearchiver.Controller.ChannelController;
+import com.youtubearchiver.youtubearchiver.Controller.MainController;
+import com.youtubearchiver.youtubearchiver.Controller.VideoController;
+import com.youtubearchiver.youtubearchiver.Model.ChannelModel;
+import com.youtubearchiver.youtubearchiver.Model.VideoModel;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 
 import java.io.IOException;
+import java.util.HashMap;
 
 public class MainViewService
 {
     private final ControllerFactory controllerFactory;
 
+    private final String MAIN_VIEW = "main-view.fxml";
+    private final String CHANNEL_VIEW = "channel-view.fxml";
+    private final String VIDEO_VIEW = "video-view.fxml";
+
+    private final HashMap<ChannelController, Parent> channelViews;
+    private final HashMap<VideoController, Parent> videoViews;
+
+    private Parent mainView;
+    private MainController mainController;
+
     public MainViewService(ControllerFactory controllerFactory)
     {
         this.controllerFactory = controllerFactory;
+        this.channelViews = new HashMap<>();
+        this.videoViews = new HashMap<>();
     }
 
     public Parent LoadMainView(Object dataModel) throws IOException, IllegalStateException
     {
-        return LoadImpl("main-view.fxml", dataModel);
-    }
-
-    public Parent LoadChannelView(Object dataModel) throws IOException, IllegalStateException
-    {
-        return LoadImpl("channel-view.fxml", dataModel);
-    }
-
-    public Parent LoadVideoView(Object dataModel) throws IOException, IllegalStateException
-    {
-        return LoadImpl("video-view.fxml", dataModel);
-    }
-
-    private Parent LoadImpl(String viewName, Object dataModel) throws IOException
-    {
-        // FXML Loader
-        FXMLLoader fxmlLoader = new FXMLLoader(MainApplication.class.getResource(viewName));
-
-        // -> Set Controller Factory
-        fxmlLoader.setControllerFactory(type ->
-        {
-            var controller = CreateControllerImpl((Class<? extends IYoutubeArchiverController>)type);
-
-            // -> Initialize
-            controller.Initialize(dataModel);
-
-            return controller;
-        });
-
-
-        // Load Control Tree (instantiates controllers)
-        return (Parent)fxmlLoader.load();
-    }
-
-    public <T extends IYoutubeArchiverController> T CreateControllerImpl(Class<T> type) throws IllegalStateException
-    {
         try
         {
-            return (T)this.controllerFactory.CreateController(type);
+            // FXML Loader (main-view.fxml)
+            var fxmlLoader = new FXMLLoader(MainApplication.class.getResource(MAIN_VIEW));
+
+            // Controller Factory
+            this.mainController = (MainController)this.controllerFactory.CreateController(MainController.class);
+            this.mainController.Initialize(dataModel);
+
+            // -> Set Controller Factory
+            fxmlLoader.setControllerFactory(type -> this.CreateControllerImpl(this.mainController, type));
+
+            // Load Control Tree (instantiates controllers)
+            this.mainView = (Parent)fxmlLoader.load();
+
+            return this.mainView;
         }
         catch (Exception e)
         {
             // This will contain the error detail. We need to throw
             throw new IllegalStateException(e);
+        }
+    }
+
+    public Parent LoadChannelView(ChannelModel model) throws IOException, IllegalStateException
+    {
+        try
+        {
+            // FXML Loader (main-view.fxml)
+            var fxmlLoader = new FXMLLoader(MainApplication.class.getResource(CHANNEL_VIEW));
+
+            // Controller Factory
+            var controller = (ChannelController)this.controllerFactory.CreateController(ChannelController.class);
+            controller.Initialize(model);
+
+            // -> Set Controller Factory
+            fxmlLoader.setControllerFactory(type -> this.CreateControllerImpl(controller, type));
+
+            // Load Control Tree (instantiates controllers)
+            var view = (Parent)fxmlLoader.load();
+
+            this.channelViews.put(controller, view);
+
+            return view;
+        }
+        catch (Exception e)
+        {
+            // This will contain the error detail. We need to throw
+            throw new IllegalStateException(e);
+        }
+    }
+
+    public Parent LoadVideoView(VideoModel model) throws IOException, IllegalStateException
+    {
+        try
+        {
+            // FXML Loader (main-view.fxml)
+            var fxmlLoader = new FXMLLoader(MainApplication.class.getResource(VIDEO_VIEW));
+
+            // Controller Factory
+            var controller = (VideoController)this.controllerFactory.CreateController(VideoController.class);
+            controller.Initialize(model);
+
+            // -> Set Controller Factory
+            fxmlLoader.setControllerFactory(type -> this.CreateControllerImpl(controller, type));
+
+            // Load Control Tree (instantiates controllers)
+            var view = (Parent)fxmlLoader.load();
+
+            this.videoViews.put(controller, view);
+
+            return view;
+        }
+        catch (Exception e)
+        {
+            // This will contain the error detail. We need to throw
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /// Method will return the primary view's controller unless the above code requests
+    /// another (nested) view's controller - in which case the controller factory will create
+    /// an instance. NOTE*** NESTED VIEWS WILL NOT BE CACHED!
+    private Object CreateControllerImpl(Object defaultController, Class<?> type)
+    {
+        if (type.equals(defaultController.getClass()))
+            return defaultController;
+        try
+        {
+            return this.controllerFactory.CreateController(type);
+        }
+        catch (Exception e)
+        {
+            throw new RuntimeException(e);
         }
     }
 }

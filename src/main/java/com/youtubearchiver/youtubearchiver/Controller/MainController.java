@@ -17,7 +17,7 @@ import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.util.Arrays;
 
-public class MainController implements IYoutubeArchiverController
+public class MainController implements IYoutubeArchiverController<Object>
 {
     // Configuration, UI Services
     protected Configuration configuration;
@@ -130,6 +130,16 @@ public class MainController implements IYoutubeArchiverController
         tab.setClosable(true);
         tab.setContent(data.GetView());
 
+        tab.setOnClosed(event ->
+        {
+
+        });
+
         this.mainTabPane.getTabs().add(tab);
+    }
+
+    public void Dispose()
+    {
+
     }
 }

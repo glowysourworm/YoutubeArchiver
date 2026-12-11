@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-public class CommentThreadModel<T extends YoutubeArchiverEntityBase> extends DisplayDataModelBase
+public class CommentThreadModel<T extends YoutubeArchiverEntityBase> extends DisplayDataModelBase<T>
 {
     public final HashMap<String, CommentModel> rootComments;
     public final HashMap<String, CommentModel> allComments;

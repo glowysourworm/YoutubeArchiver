@@ -169,9 +169,9 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
         return this.loadedUserComments.get(id);
     }
 
-    public <T extends YoutubeArchiverEntityBase> boolean UpdateEntity(T entity)
+    public <T extends YoutubeArchiverEntityBase> boolean AddUpdateEntity(T entity)
     {
-        return this.youtubeEntityService.UpdateEntity(entity);
+        return this.youtubeEntityService.AddUpdateEntity(entity);
     }
 
     /// Initializes the component with the application configuration
@@ -196,7 +196,7 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
     {
         try
         {
-            var entity = this.youtubeEntityService.GetEntity(YoutubeChannel.class, id);
+            var entity = this.youtubeEntityService.GetEntity(ChannelView.class, id);
             var label = String.format("Channel (%1s)", entity.GetName());
             var videos = this.youtubeEntityService.GetChannelVideos(id);
             var model = new ChannelModel(entity, label, videos);

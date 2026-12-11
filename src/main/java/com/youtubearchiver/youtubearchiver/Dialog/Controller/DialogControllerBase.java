@@ -52,4 +52,9 @@ public class DialogControllerBase<T extends DialogModelBase> implements IYoutube
     {
         this.descriptionText.setText(this.dialogModel.getDescription());
     }
+
+    public void Dispose()
+    {
+
+    }
 }

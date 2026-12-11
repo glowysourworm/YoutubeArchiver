@@ -1,7 +1,6 @@
 package com.youtubearchiver.youtubearchiver.Controller;
 
 import YoutubeArchiverDatabase.Model.VideoView;
-import YoutubeArchiverDatabase.Model.YoutubeChannel;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.Model.ChannelModel;
 import com.youtubearchiver.youtubearchiver.UI.VideoListCell;
@@ -15,7 +14,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
 
-public class ChannelController implements IYoutubeArchiverController
+public class ChannelController implements IYoutubeArchiverController<ChannelModel>
 {
     @FXML private ImageView channelImageView;
     @FXML private Label channelTitleLabel;
@@ -46,7 +45,7 @@ public class ChannelController implements IYoutubeArchiverController
 
     ObservableList<VideoView> videoListSource;
 
-    private ChannelModel model;
+    private ChannelModel channelModel;
     private VideoView selectedVideo;
 
     public ChannelController()
@@ -59,7 +58,7 @@ public class ChannelController implements IYoutubeArchiverController
     @FXML
     private void initialize()
     {
-        var channel = (YoutubeChannel)this.model.entity;
+        var channel = this.channelModel.model;
 
         // Channel Banner
         if (channel.getImageURL() != null)
@@ -93,12 +92,12 @@ public class ChannelController implements IYoutubeArchiverController
         this.videoPropertyScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
     }
 
-    public void Initialize(Object dataModel)
+    public void Initialize(ChannelModel dataModel)
     {
-        this.model = (ChannelModel)dataModel;
+        this.channelModel = dataModel;
 
         this.videoListSource.clear();
-        this.videoListSource.addAll(this.model.videos);
+        this.videoListSource.addAll(this.channelModel.videos);
     }
 
     private void SetSelectedVideo(VideoView video)
@@ -134,5 +133,10 @@ public class ChannelController implements IYoutubeArchiverController
                                                    this.videoPropertyGrid.getColumnConstraints()
                                                                          .getFirst()
                                                                          .getMaxWidth() - 20);  // Extra padding
+    }
+
+    public void Dispose()
+    {
+
     }
 }
