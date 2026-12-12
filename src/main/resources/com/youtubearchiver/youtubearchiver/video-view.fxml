@@ -14,7 +14,7 @@
             fx:id="layoutRoot"
             stylesheets="@style.css"
             styleClass="video-view"
-            fx:controller="com.youtubearchiver.youtubearchiver.Controller.VideoController"
+            fx:controller="com.youtubearchiver.youtubearchiver.controller.VideoController"
             prefHeight="400.0" prefWidth="600.0">
 
     <GridPane fx:id="layoutContainer"

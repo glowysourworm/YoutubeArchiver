@@ -12,7 +12,7 @@
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             stylesheets="@style.css"
-            fx:controller="com.youtubearchiver.youtubearchiver.Controller.ChannelController"
+            fx:controller="com.youtubearchiver.youtubearchiver.controller.ChannelController"
             prefHeight="400.0" prefWidth="600.0">
     <fx:define>
         <Double fx:id="DefaultRowHeight" fx:value="28" />

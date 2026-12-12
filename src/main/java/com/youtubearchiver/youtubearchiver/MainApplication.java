@@ -1,18 +1,17 @@
 package com.youtubearchiver.youtubearchiver;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Logging.LogLevel;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Service.EventModel.*;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Service.YoutubeServiceRunner;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
-import com.youtubearchiver.youtubearchiver.Event.*;
-import com.youtubearchiver.youtubearchiver.Service.YoutubeArchiverService;
+import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
+import com.youtubearchiver.youtubearchiver.event.*;
+import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
 import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -30,7 +29,7 @@ public class MainApplication extends Application
     private final static String CONFIGURATION_YOUTUBE_DATA_DIR_DEFAULT = "youtube-data";
 
     /// Primary (user-end) configuration for the application
-    private Configuration configuration;
+    private YoutubeArchiverConfiguration configuration;
 
     // Main Scene (passed in at the "start" method)
     private Scene mainScene;
@@ -81,7 +80,7 @@ public class MainApplication extends Application
 
             // Read Configuration (local)
             this.configuration = mapper.reader()
-                                       .forType(Configuration.class)
+                                       .forType(YoutubeArchiverConfiguration.class)
                                        .readValue(fileContents);
 
             // Verify data
@@ -106,7 +105,7 @@ public class MainApplication extends Application
             ApplicationHelpers.Log(LogMessage.Info("Default configuration loaded..."));
 
             // Default Configuration
-            this.configuration = new Configuration();
+            this.configuration = new YoutubeArchiverConfiguration();
         }
     }
 
@@ -141,7 +140,7 @@ public class MainApplication extends Application
         this.youtubeServiceRunner = new YoutubeServiceRunner(this.youtubeDownloaderService, this.youtubeEntityService);
         this.youtubeArchiverService = new YoutubeArchiverService(this.mainViewService,this.youtubeEntityService);
 
-        IocContainer.Set(Configuration.class, this.configuration);
+        IocContainer.Set(YoutubeArchiverConfiguration.class, this.configuration);
         IocContainer.Set(ControllerFactory.class, this.controllerFactory);
         IocContainer.Set(MainViewService.class, this.mainViewService);
         IocContainer.Set(DialogService.class, this.dialogService);

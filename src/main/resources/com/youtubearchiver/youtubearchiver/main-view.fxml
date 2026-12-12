@@ -1,54 +1,84 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import org.controlsfx.control.StatusBar?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<SplitPane xmlns="http://javafx.com/javafx/8"
-           xmlns:fx="http://javafx.com/fxml/1"
-           stylesheets="@style.css"
-           fx:id="mainSplitPane"
-           fx:controller="com.youtubearchiver.youtubearchiver.Controller.MainController"
-           orientation="VERTICAL">
+<VBox xmlns="http://javafx.com/javafx/8"
+      xmlns:fx="http://javafx.com/fxml/1"
+      stylesheets="@style.css"
+      fx:controller="com.youtubearchiver.youtubearchiver.controller.MainController">
 
-    <!-- Top Layout -->
-    <AnchorPane>
-        <TabPane fx:id="mainTabPane" tabClosingPolicy="ALL_TABS"
-                 AnchorPane.bottomAnchor="0"
-                 AnchorPane.topAnchor="0"
-                 AnchorPane.leftAnchor="0"
-                 AnchorPane.rightAnchor="0">
+    <MenuBar>
+        <Menu text="_File">
+            <MenuItem text="_Configuration" onAction="#OnConfigurationClicked">
+                <graphic>
+                    <FontIcon iconLiteral="fa-gear:14:lightgray" />
+                </graphic>
+            </MenuItem>
+            <SeparatorMenuItem />
+            <MenuItem text="_Exit" onAction="#OnConfigurationClicked">
+            </MenuItem>
+        </Menu>
+        <Menu text="_Help">
+            <MenuItem text="_About" onAction="#OnAboutClicked">
+                <graphic>
+                    <FontIcon iconLiteral="fa-info-circle:14:lightgray" />
+                </graphic>
+            </MenuItem>
+            <MenuItem text="_Documentation" onAction="#OnDocumentationClicked">
+                <graphic>
+                    <FontIcon iconLiteral="fa-book:14:lightgray" />
+                </graphic>
+            </MenuItem>
+        </Menu>
+    </MenuBar>
 
-            <!-- Entity Tab -->
-            <Tab closable="false" text="Local Database">
-                <fx:include source="entity-view.fxml" maxWidth="Infinity" maxHeight="Infinity" />
-            </Tab>
+    <SplitPane fx:id="mainSplitPane" orientation="VERTICAL">
 
-        </TabPane>
-    </AnchorPane>
+        <!-- Top Layout -->
+        <AnchorPane>
+            <TabPane fx:id="mainTabPane" tabClosingPolicy="ALL_TABS"
+                     AnchorPane.bottomAnchor="0"
+                     AnchorPane.topAnchor="0"
+                     AnchorPane.leftAnchor="0"
+                     AnchorPane.rightAnchor="0">
 
-    <!-- Bottom Layout -->
-    <VBox fx:id="bottomPane" maxHeight="500" minHeight="32">
+                <!-- Entity Tab -->
+                <Tab closable="false" text="Local Database">
+                    <fx:include source="entity-view.fxml" maxWidth="Infinity" maxHeight="Infinity" />
+                </Tab>
 
-        <!-- Terminal Tool Bar -->
-        <ToolBar fx:id="bottomToolbar" minHeight="32" maxHeight="32">
+            </TabPane>
+        </AnchorPane>
 
-            <!-- Force Align Right -->
-            <Pane HBox.hgrow="ALWAYS" />
+        <!-- Bottom Layout -->
+        <VBox fx:id="bottomPane" maxHeight="500" minHeight="32">
 
-            <Button fx:id="toggleConsoleButton"
-                    onMouseClicked="#onToggleConsoleClicked"
-                    minHeight="24"
-                    maxHeight="24">
-                <!-- Initialize in code -->
-            </Button>
-        </ToolBar>
+            <!-- Terminal Tool Bar -->
+            <ToolBar fx:id="bottomToolbar" minHeight="32" maxHeight="32">
 
-        <!-- Terminal Output -->
-        <fx:include fx:id="outputView" source="output-view.fxml" VBox.vgrow="ALWAYS" />
+                <!-- Force Align Right -->
+                <Pane HBox.hgrow="ALWAYS" />
 
-    </VBox>
+                <Button fx:id="toggleConsoleButton"
+                        onMouseClicked="#onToggleConsoleClicked"
+                        minHeight="24"
+                        maxHeight="24">
+                    <!-- Initialize in code -->
+                </Button>
+            </ToolBar>
 
-</SplitPane>
+            <!-- Terminal Output -->
+            <fx:include fx:id="outputView" source="output-view.fxml" VBox.vgrow="ALWAYS" />
+
+        </VBox>
+
+    </SplitPane>
+
+    <StatusBar fx:id="statusBar" maxHeight="24" minHeight="24" />
+
+</VBox>
 
 

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.youtubearchiver.youtubearchiver.ui.DurationPicker?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.ConfigurationDialogController"
+            prefHeight="400.0" prefWidth="600.0">
+
+    <TabPane AnchorPane.bottomAnchor="0"
+             AnchorPane.topAnchor="0"
+             AnchorPane.rightAnchor="0"
+             AnchorPane.leftAnchor="0">
+        <Tab text="Database">
+            <GridPane>
+                <columnConstraints>
+                    <ColumnConstraints />
+                    <ColumnConstraints hgrow="ALWAYS" />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                </rowConstraints>
+
+                <Label text="Host" />
+                <Label text="Port" GridPane.rowIndex="1" />
+                <Label text="User Name" GridPane.rowIndex="2" />
+                <Label text="Password" GridPane.rowIndex="3" />
+
+                <TextField fx:id="databaseHost" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                <TextField fx:id="databasePort"  GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                <TextField fx:id="databaseUserName"  GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                <PasswordField fx:id="databasePassword"  GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+            </GridPane>
+        </Tab>
+
+        <Tab text="Local Data">
+            <GridPane>
+                <columnConstraints>
+                    <ColumnConstraints />
+                    <ColumnConstraints hgrow="ALWAYS" />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                </rowConstraints>
+
+                <Label text="Youtube Data Directory" />
+                <Label text="Google API Key" GridPane.rowIndex="1" />
+
+                <TextField fx:id="dataDirectory" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                <TextField fx:id="googleApiKey"  GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+            </GridPane>
+        </Tab>
+
+        <Tab text="Service Runner (defaults)">
+            <GridPane>
+
+                <columnConstraints>
+                    <ColumnConstraints />
+                    <ColumnConstraints hgrow="ALWAYS" />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                </rowConstraints>
+
+                <Label text="Attempt Frequency" />
+                <Label text="Attempt Retry Limit" GridPane.rowIndex="1" />
+                <Label text="Include Comments" GridPane.rowIndex="2" />
+                <Label text="Include Live Chats" GridPane.rowIndex="3" />
+                <Label text="Include Format (information)" GridPane.rowIndex="4" />
+                <Label text="Include Subtitle (information)" GridPane.rowIndex="5" />
+                <Label text="Download Media (Video / Audio)" GridPane.rowIndex="6" />
+                <Label text="Download Media As Audio Only" GridPane.rowIndex="7" />
+                <Label text="Embed Subtitles" GridPane.rowIndex="8" />
+                <Label text="Subtitle Language" GridPane.rowIndex="9" />
+                <Label text="Subtitle Format" GridPane.rowIndex="10" />
+
+
+                <DurationPicker fx:id="attemptFrequency" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                <TextField fx:id="attemptRetryLimit"  GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                <CheckBox fx:id="includeComments"  GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                <CheckBox fx:id="includeLiveChat"  GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                <CheckBox fx:id="includeFormatInfo"  GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                <CheckBox fx:id="includeSubtitleInfo"  GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                <CheckBox fx:id="downloadMedia"  GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                <CheckBox fx:id="downloadAsAudio"  GridPane.columnIndex="1" GridPane.rowIndex="7" />
+                <CheckBox fx:id="embedSubtitles"  GridPane.columnIndex="1" GridPane.rowIndex="8" />
+                <TextField fx:id="subtitleLanguage"  GridPane.columnIndex="1" GridPane.rowIndex="9" />
+                <TextField fx:id="subtitleFormat"  GridPane.columnIndex="1" GridPane.rowIndex="10" />
+
+            </GridPane>
+        </Tab>
+    </TabPane>
+
+</AnchorPane>

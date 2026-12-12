@@ -10,7 +10,7 @@
 <!-- Dialog Pattern:  Child view for dialog-view-base.fxml -->
 <GridPane xmlns="http://javafx.com/javafx"
           xmlns:fx="http://javafx.com/fxml"
-          fx:controller="com.youtubearchiver.youtubearchiver.Dialog.Controller.TextFieldDialogController"
+          fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.TextFieldDialogController"
           AnchorPane.bottomAnchor="0"
           AnchorPane.topAnchor="0"
           AnchorPane.rightAnchor="0"

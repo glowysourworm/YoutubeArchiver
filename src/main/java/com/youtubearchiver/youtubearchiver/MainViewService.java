@@ -1,11 +1,11 @@
 package com.youtubearchiver.youtubearchiver;
 
-import com.youtubearchiver.youtubearchiver.Controller.ChannelController;
-import com.youtubearchiver.youtubearchiver.Controller.MainController;
-import com.youtubearchiver.youtubearchiver.Controller.VideoController;
-import com.youtubearchiver.youtubearchiver.Model.ChannelModel;
-import com.youtubearchiver.youtubearchiver.Model.DisplayDataModelBase;
-import com.youtubearchiver.youtubearchiver.Model.VideoModel;
+import com.youtubearchiver.youtubearchiver.controller.ChannelController;
+import com.youtubearchiver.youtubearchiver.controller.MainController;
+import com.youtubearchiver.youtubearchiver.controller.VideoController;
+import com.youtubearchiver.youtubearchiver.model.ChannelModel;
+import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import com.youtubearchiver.youtubearchiver.model.VideoModel;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 

@@ -6,13 +6,13 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<?import com.youtubearchiver.youtubearchiver.UI.*?>
+<?import com.youtubearchiver.youtubearchiver.ui.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             stylesheets="@style.css"
-            fx:controller="com.youtubearchiver.youtubearchiver.Controller.EntityController">
+            fx:controller="com.youtubearchiver.youtubearchiver.controller.EntityController">
 
 
     <SplitPane AnchorPane.bottomAnchor="0"
@@ -78,7 +78,7 @@
                     </StackPane>
                     <Button fx:id="searchButton" GridPane.columnIndex="2"  minHeight="32" maxHeight="32" />
 
-                    <TitledPane fx:id="searchOptionsPane" text="Search Options" GridPane.rowIndex="1" GridPane.columnSpan="4">
+                    <TitledPane fx:id="searchOptionsPane" expanded="false" text="Search Options" GridPane.rowIndex="1" GridPane.columnSpan="4">
                         <GridPane>
                             <columnConstraints>
                                 <ColumnConstraints />

@@ -1,9 +1,9 @@
 package com.youtubearchiver.youtubearchiver;
 
-import YoutubeArchiverDatabase.Configuration;
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import com.youtubearchiver.youtubearchiver.Controller.IocConstructor;
+import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import org.hibernate.AnnotationException;
 
 import java.lang.reflect.Constructor;
@@ -11,9 +11,9 @@ import java.util.ArrayList;
 
 public class ControllerFactory
 {
-    private final Configuration applicationConfiguration;
+    private final YoutubeArchiverConfiguration applicationConfiguration;
 
-    public ControllerFactory(Configuration configuration)
+    public ControllerFactory(YoutubeArchiverConfiguration configuration)
     {
         this.applicationConfiguration = configuration;
     }
