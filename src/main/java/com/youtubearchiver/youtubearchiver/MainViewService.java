@@ -4,6 +4,7 @@ import com.youtubearchiver.youtubearchiver.Controller.ChannelController;
 import com.youtubearchiver.youtubearchiver.Controller.MainController;
 import com.youtubearchiver.youtubearchiver.Controller.VideoController;
 import com.youtubearchiver.youtubearchiver.Model.ChannelModel;
+import com.youtubearchiver.youtubearchiver.Model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.Model.VideoModel;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -32,7 +33,7 @@ public class MainViewService
         this.videoViews = new HashMap<>();
     }
 
-    public Parent LoadMainView(Object dataModel) throws IOException, IllegalStateException
+    public Parent LoadMainView(DisplayDataModelBase<Object> dataModel) throws IOException, IllegalStateException
     {
         try
         {
@@ -48,6 +49,8 @@ public class MainViewService
 
             // Load Control Tree (instantiates controllers)
             this.mainView = (Parent)fxmlLoader.load();
+
+            this.mainView.getScene();
 
             return this.mainView;
         }
@@ -67,7 +70,12 @@ public class MainViewService
 
             // Controller Factory
             var controller = (ChannelController)this.controllerFactory.CreateController(ChannelController.class);
+
+            // Initialize Controller
             controller.Initialize(model);
+
+            // (Model) Set Controller
+            model.SetController(controller);
 
             // -> Set Controller Factory
             fxmlLoader.setControllerFactory(type -> this.CreateControllerImpl(controller, type));
@@ -75,6 +83,7 @@ public class MainViewService
             // Load Control Tree (instantiates controllers)
             var view = (Parent)fxmlLoader.load();
 
+            // Cache View / Model
             this.channelViews.put(controller, view);
 
             return view;
@@ -95,7 +104,12 @@ public class MainViewService
 
             // Controller Factory
             var controller = (VideoController)this.controllerFactory.CreateController(VideoController.class);
+
+            // Initialize Controller
             controller.Initialize(model);
+
+            // (Model) Set Controller
+            model.SetController(controller);
 
             // -> Set Controller Factory
             fxmlLoader.setControllerFactory(type -> this.CreateControllerImpl(controller, type));
@@ -103,6 +117,7 @@ public class MainViewService
             // Load Control Tree (instantiates controllers)
             var view = (Parent)fxmlLoader.load();
 
+            // Cache View / Controller
             this.videoViews.put(controller, view);
 
             return view;

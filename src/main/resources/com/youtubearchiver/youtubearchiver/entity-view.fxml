@@ -57,6 +57,7 @@
 
                 <!-- Search Panel -->
                 <GridPane styleClass="search-panel" GridPane.hgrow="ALWAYS">
+
                     <columnConstraints>
                         <ColumnConstraints />
                         <ColumnConstraints hgrow="ALWAYS" />
@@ -64,13 +65,37 @@
                         <ColumnConstraints />
                     </columnConstraints>
 
+                    <rowConstraints>
+                        <RowConstraints />
+                        <RowConstraints vgrow="ALWAYS" />
+                    </rowConstraints>
+
                     <Label text="Search" />
+
                     <StackPane GridPane.columnIndex="1">
                         <TextField fx:id="searchGhostField" styleClass="text-field" minHeight="32" maxHeight="32" />
                         <TextField fx:id="searchInputField" styleClass="text-field" minHeight="32" maxHeight="32" />
                     </StackPane>
                     <Button fx:id="searchButton" GridPane.columnIndex="2"  minHeight="32" maxHeight="32" />
-                    <Button fx:id="searchOptionsButton" GridPane.columnIndex="3" minHeight="32" maxHeight="32" />
+
+                    <TitledPane fx:id="searchOptionsPane" text="Search Options" GridPane.rowIndex="1" GridPane.columnSpan="4">
+                        <GridPane>
+                            <columnConstraints>
+                                <ColumnConstraints />
+                                <ColumnConstraints hgrow="ALWAYS" />
+                            </columnConstraints>
+                            <rowConstraints>
+                                <RowConstraints minHeight="32" maxHeight="32" />
+                                <RowConstraints minHeight="32" maxHeight="32" />
+                                <RowConstraints minHeight="32" maxHeight="32" />
+                                <RowConstraints minHeight="32" maxHeight="32" />
+                                <RowConstraints minHeight="32" maxHeight="32" />
+                                <RowConstraints minHeight="32" maxHeight="32" />
+                            </rowConstraints>
+
+
+                        </GridPane>
+                    </TitledPane>
 
 
                 </GridPane>

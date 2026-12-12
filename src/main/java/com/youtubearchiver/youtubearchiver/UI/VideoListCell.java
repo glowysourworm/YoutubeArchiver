@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.UI;
 
 
-import YoutubeArchiverDatabase.Model.VideoView;
+import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import com.youtubearchiver.youtubearchiver.Utility.ApplicationResources;
 import com.youtubearchiver.youtubearchiver.Utility.FXImageFactory;

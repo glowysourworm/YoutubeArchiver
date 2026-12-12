@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.UI;
 
-import YoutubeArchiverDatabase.Model.UserView;
+import YoutubeArchiverDatabase.DatabaseModel.UserView;
 import com.youtubearchiver.youtubearchiver.Utility.FXImageFactory;
 import javafx.scene.control.ListCell;
 import javafx.scene.image.ImageView;

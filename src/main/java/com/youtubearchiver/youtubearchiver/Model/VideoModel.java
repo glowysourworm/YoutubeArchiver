@@ -1,8 +1,8 @@
 package com.youtubearchiver.youtubearchiver.Model;
 
-import YoutubeArchiverDatabase.Model.CommentView;
-import YoutubeArchiverDatabase.Model.VideoView;
-import YoutubeArchiverDatabase.Model.YoutubeChat;
+import YoutubeArchiverDatabase.DatabaseModel.CommentView;
+import YoutubeArchiverDatabase.DatabaseModel.VideoView;
+import YoutubeArchiverDatabase.DatabaseModel.YoutubeChat;
 
 import java.util.ArrayList;
 import java.util.List;

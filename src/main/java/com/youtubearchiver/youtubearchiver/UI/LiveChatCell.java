@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.UI;
 
-import YoutubeArchiverDatabase.Model.YoutubeChat;
+import YoutubeArchiverDatabase.DatabaseModel.YoutubeChat;
 import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import com.youtubearchiver.youtubearchiver.Utility.FXImageFactory;
 import javafx.geometry.HPos;

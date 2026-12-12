@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.UI;
 
-import YoutubeArchiverDatabase.Model.YoutubeArchiverViewBase;
+import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
 import javafx.scene.control.ListCell;
 
 public class YoutubeAutocompleteListCell extends ListCell<YoutubeArchiverViewBase>

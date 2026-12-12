@@ -1,8 +1,10 @@
 package com.youtubearchiver.youtubearchiver.Controller;
 
-import YoutubeArchiverDatabase.Model.VideoView;
+import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
+import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.Model.ChannelModel;
+import com.youtubearchiver.youtubearchiver.Model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.UI.VideoListCell;
 import com.youtubearchiver.youtubearchiver.Utility.FXImageFactory;
 import javafx.application.Platform;
@@ -14,7 +16,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
 
-public class ChannelController implements IYoutubeArchiverController<ChannelModel>
+public class ChannelController implements IYoutubeArchiverController<ChannelView>
 {
     @FXML private ImageView channelImageView;
     @FXML private Label channelTitleLabel;
@@ -92,9 +94,9 @@ public class ChannelController implements IYoutubeArchiverController<ChannelMode
         this.videoPropertyScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
     }
 
-    public void Initialize(ChannelModel dataModel)
+    public void Initialize(DisplayDataModelBase<ChannelView> dataModel)
     {
-        this.channelModel = dataModel;
+        this.channelModel = (ChannelModel)dataModel;
 
         this.videoListSource.clear();
         this.videoListSource.addAll(this.channelModel.videos);
@@ -113,10 +115,10 @@ public class ChannelController implements IYoutubeArchiverController<ChannelMode
         //this.videoDateDeletedOnlineText.setText(video.getDateDeletedOnline() != null ? video.getDateDeletedOnline().toString() : "");
         //this.videoDeletedCB.setSelected(video.getDeleted());
         //this.videoDeletedOnlineCB.setSelected(video.getDeletedOnline());
-        this.videoDescriptionText.setText(video.getDescription());
+        //this.videoDescriptionText.setText(video.getDescription());
         this.videoDownloadedAsAudioCB.setSelected(video.getIsAudioOnlyDownload());
         this.videoDurationText.setText(video.getDuration() != null ? video.getDuration().toString() : "");
-        this.videoFileNameText.setText(video.getFileName());
+        //this.videoFileNameText.setText(video.getFileName());
         this.videoIdText.setText(video.getId());
         this.videoImageUrlText.setText(video.getImageURL());
         this.videoIsLiveCB.setSelected(video.getIsLive());

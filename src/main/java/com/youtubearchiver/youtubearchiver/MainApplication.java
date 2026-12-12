@@ -139,7 +139,7 @@ public class MainApplication extends Application
         this.youtubeDownloaderService = new YoutubeDownloaderService();
         this.youtubeEntityService = new YoutubeEntityService();
         this.youtubeServiceRunner = new YoutubeServiceRunner(this.youtubeDownloaderService, this.youtubeEntityService);
-        this.youtubeArchiverService = new YoutubeArchiverService(this.mainViewService,this.youtubeEntityService, this.youtubeDownloaderService);
+        this.youtubeArchiverService = new YoutubeArchiverService(this.mainViewService,this.youtubeEntityService);
 
         IocContainer.Set(Configuration.class, this.configuration);
         IocContainer.Set(ControllerFactory.class, this.controllerFactory);

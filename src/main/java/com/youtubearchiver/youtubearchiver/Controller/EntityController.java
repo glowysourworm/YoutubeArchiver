@@ -1,16 +1,13 @@
 package com.youtubearchiver.youtubearchiver.Controller;
 
+import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Model.*;
-import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
-import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
-import YoutubeArchiverDatabase.Utility.YoutubeUrlParser;
+import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
-import com.youtubearchiver.youtubearchiver.Dialog.Model.TextFieldDialogModel;
 import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
 import com.youtubearchiver.youtubearchiver.Event.LoadChannelTabEvent;
 import com.youtubearchiver.youtubearchiver.Event.LoadVideoTabEvent;
+import com.youtubearchiver.youtubearchiver.Model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.UI.*;
 import javafx.beans.property.SimpleObjectProperty;
@@ -35,7 +32,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
 {
     // Components: Configuration, UI Services
     private final YoutubeArchiverService youtubeArchiverService;
-    private final YoutubeDownloaderService youtubeDownloaderService;
+    private final YoutubeEntityService youtubeEntityService;
     private final DialogService dialogService;
 
     // UI Elements
@@ -44,7 +41,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
     @FXML TextField searchInputField;
     @FXML TextField searchGhostField;
     @FXML Button searchButton;
-    @FXML Button searchOptionsButton;
+    @FXML TitledPane searchOptionsPane;
     @FXML Popup searchAutocomplete;
     @FXML ListView<YoutubeArchiverViewBase> searchAutocompleteList;
 
@@ -76,11 +73,11 @@ public class EntityController implements IYoutubeArchiverController<Object>
     @IocConstructor
     public EntityController(DialogService dialogService,
                             YoutubeArchiverService youtubeArchiverService,
-                            YoutubeDownloaderService youtubeDownloaderService)
+                            YoutubeEntityService youtubeEntityService)
     {
         this.dialogService = dialogService;
         this.youtubeArchiverService = youtubeArchiverService;
-        this.youtubeDownloaderService = youtubeDownloaderService;
+        this.youtubeEntityService = youtubeEntityService;
         this.currentEntityType = null;
 
         this.searchSuggestions = FXCollections.observableArrayList();
@@ -178,7 +175,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
         InitializeEntityData();
     }
 
-    public void Initialize(Object dataModel)
+    public void Initialize(DisplayDataModelBase<Object> dataModel)
     {
 
     }
@@ -197,9 +194,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
         this.searchButton.setText("Search");
         this.searchButton.setGraphic(icon);
-
-        this.searchOptionsButton.setText("Options");
-        this.searchOptionsButton.setGraphic(iconOptions);
     }
 
     public void InitializeAutocomplete()
@@ -316,69 +310,69 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
     public void getChannelClicked(ActionEvent actionEvent) throws IllegalStateException
     {
-        try
-        {
-            // Model
-            var model = new TextFieldDialogModel("text-field-dialog-view.fxml",
-                                                 "",
-                                                 "Channel URL",
-                                                 "Add Youtube Channel",
-                                                 "Copy the channel URL from the Youtube channel you wish to import here");
-
-            // Show Modal
-            this.dialogService.ShowModalDialog(model);
-
-            // -> Result
-            if (model.getConfirm())
-            {
-                // -> yt-dlp (get channel video list)
-                var request = new YoutubeDownloaderRequest();
-                request.runType = YoutubeDownloaderRunType.ChannelVideoList;
-                request.channelUrl = model.GetText();
-
-                // -> Async Request -> YoutubeArchiverService (see EventAggregator)
-                this.youtubeDownloaderService.ExecuteRequestAsync(request);
-            }
-        }
-        catch (Exception e)
-        {
-            throw new IllegalStateException("Unable to show modal dialog", e);
-        }
+//        try
+//        {
+//            // Model
+//            var model = new TextFieldDialogModel("text-field-dialog-view.fxml",
+//                                                 "",
+//                                                 "Channel URL",
+//                                                 "Add Youtube Channel",
+//                                                 "Copy the channel URL from the Youtube channel you wish to import here");
+//
+//            // Show Modal
+//            this.dialogService.ShowModalDialog(model);
+//
+//            // -> Result
+//            if (model.getConfirm())
+//            {
+//                // -> yt-dlp (get channel video list)
+//                var request = new YoutubeDownloaderRequest();
+//                request.runType = YoutubeDownloaderRunType.ChannelVideoList;
+//                request.channelUrl = model.GetText();
+//
+//                // -> Async Request -> YoutubeArchiverService (see EventAggregator)
+//                this.youtubeDownloaderService.ExecuteRequestAsync(request);
+//            }
+//        }
+//        catch (Exception e)
+//        {
+//            throw new IllegalStateException("Unable to show modal dialog", e);
+//        }
     }
 
     public void getVideoClicked(ActionEvent actionEvent)
     {
-        try
-        {
-            // Model
-            var model = new TextFieldDialogModel("text-field-dialog-view.fxml",
-                                                 "",
-                                                 "Video URL",
-                                                 "Add Youtube Video",
-                                                 "Copy the video URL from the Youtube video you wish to import here");
-
-            // Show Modal
-            this.dialogService.ShowModalDialog(model);
-
-            // Youtube Url Parser
-            var parser = new YoutubeUrlParser();
-
-            // -> Result
-            if (model.getConfirm() && parser.ParseVideoId(model.GetText()))
-            {
-                // -> yt-dlp (get channel video list)
-                var request = new YoutubeDownloaderRequest();
-                request.runType = YoutubeDownloaderRunType.VideoMetadata;
-                request.videoId = parser.GetResult();
-
-                // -> Async Request -> YoutubeArchiverService (see EventAggregator)
-                this.youtubeDownloaderService.ExecuteRequestAsync(request);
-            }
-        }
-        catch (Exception e)
-        {
-            throw new IllegalStateException("Unable to show modal dialog", e);
-        }
+//        try
+//        {
+//            // Model
+//            var model = new TextFieldDialogModel("text-field-dialog-view.fxml",
+//                                                 "",
+//                                                 "Video URL",
+//                                                 "Add Youtube Video",
+//                                                 "Copy the video URL from the Youtube video you wish to import here");
+//
+//            // Show Modal
+//            this.dialogService.ShowModalDialog(model);
+//
+//            // Youtube Url Parser
+//            var parser = new YoutubeUrlParser();
+//
+//            // -> Result
+//            if (model.getConfirm() && parser.ParseVideoId(model.GetText()))
+//            {
+//                // -> yt-dlp (get channel video list)
+//                var request = new YoutubeDownloaderRequest();
+//                request.runType = YoutubeDownloaderRunType.VideoMetadata;
+//                request.videoId = parser.GetResult();
+//
+//                // -> Async Request -> YoutubeArchiverService (see EventAggregator)
+//                this.youtubeDownloaderService.ExecuteRequestAsync(request);
+//            }
+//        }
+//        catch (Exception e)
+//        {
+//            throw new IllegalStateException("Unable to show modal dialog", e);
+//        }
     }
 
     private void OnTreeViewSingleClick(TreeItem<EntityTreeCellData> treeItem)
@@ -419,13 +413,13 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
         if (this.currentEntityType != null)
         {
-            var entities = this.youtubeArchiverService.GetEntities(this.currentEntityType);
+            var entities = this.youtubeEntityService.GetEntities(this.currentEntityType);
 
             this.tableViewListSource.clear();
-            this.tableViewListSource.addAll(entities.values());
+            this.tableViewListSource.addAll(entities);
 
             this.searchAutocompleteListSource.clear();
-            this.searchAutocompleteListSource.addAll(entities.values());
+            this.searchAutocompleteListSource.addAll(entities);
 
             // Auto-Resize
             // FXTableViewHelpers.AutoResizeColumns(this.entityTableView);
@@ -453,14 +447,14 @@ public class EntityController implements IYoutubeArchiverController<Object>
     // Runs query for initial data for the entity tree
     private void InitializeEntityData()
     {
-        var channelCount = this.youtubeArchiverService.GetEntityCount(YoutubeChannel.class);
-        var videoCount = this.youtubeArchiverService.GetEntityCount(YoutubeVideo.class);
-        var userCount = this.youtubeArchiverService.GetEntityCount(YoutubeUser.class);
-        var userGroupCount = this.youtubeArchiverService.GetEntityCount(UserGroup.class);
-        var liveChatCount = this.youtubeArchiverService.GetEntityCount(YoutubeChat.class);
-        var commentCount = this.youtubeArchiverService.GetEntityCount(YoutubeComment.class);
-        var commentHistoricalCount = this.youtubeArchiverService.GetEntityCount(YoutubeCommentHistorical.class);
-        var commentLocalCount = this.youtubeArchiverService.GetEntityCount(LocalComment.class);
+        var channelCount = this.youtubeEntityService.GetEntityCount(YoutubeChannel.class);
+        var videoCount = this.youtubeEntityService.GetEntityCount(YoutubeVideo.class);
+        var userCount = this.youtubeEntityService.GetEntityCount(YoutubeUser.class);
+        var userGroupCount = this.youtubeEntityService.GetEntityCount(UserGroup.class);
+        var liveChatCount = this.youtubeEntityService.GetEntityCount(YoutubeChat.class);
+        var commentCount = this.youtubeEntityService.GetEntityCount(YoutubeComment.class);
+        var commentHistoricalCount = this.youtubeEntityService.GetEntityCount(YoutubeCommentHistorical.class);
+        var commentLocalCount = this.youtubeEntityService.GetEntityCount(LocalComment.class);
 
         this.channelsItem.getValue().countTotal = channelCount;
         this.videosItem.getValue().countTotal = videoCount;

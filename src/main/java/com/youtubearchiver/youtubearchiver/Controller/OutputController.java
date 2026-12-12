@@ -4,6 +4,7 @@ import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
+import com.youtubearchiver.youtubearchiver.Model.DisplayDataModelBase;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import jfx.incubator.scene.control.richtext.CodeArea;
@@ -59,7 +60,7 @@ public class OutputController implements IYoutubeArchiverController<Object>
         });
     }
 
-    public void Initialize(Object dataModel)
+    public void Initialize(DisplayDataModelBase<Object> dataModel)
     {
 
     }

@@ -1,13 +1,12 @@
 package com.youtubearchiver.youtubearchiver.Dialog.Controller;
 
-import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.Dialog.Model.DialogModelBase;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.text.Text;
 
-public class DialogControllerBase<T extends DialogModelBase> implements IYoutubeArchiverController
+public class DialogControllerBase<T extends DialogModelBase>
 {
     // Dialog Data Model (for all controllers derived from DialogControllerBase)
     private T dialogModel;

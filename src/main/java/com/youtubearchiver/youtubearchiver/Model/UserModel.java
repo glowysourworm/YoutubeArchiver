@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.Model;
 
-import YoutubeArchiverDatabase.Model.UserView;
+import YoutubeArchiverDatabase.DatabaseModel.UserView;
 import com.youtubearchiver.youtubearchiver.DataModel.CommentModel;
 import javafx.scene.Parent;
 

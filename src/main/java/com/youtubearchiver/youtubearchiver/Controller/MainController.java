@@ -81,7 +81,7 @@ public class MainController implements IYoutubeArchiverController<Object>
         EventAggregator.GetEvent(LoadVideoTabEvent.class).Subscribe(this::OnTabLoaded);
     }
 
-    public void Initialize(Object dataModel)
+    public void Initialize(DisplayDataModelBase<Object> dataModel)
     {
 
     }
@@ -124,15 +124,18 @@ public class MainController implements IYoutubeArchiverController<Object>
         this.mainSplitPane.setDividerPositions(nextDividerPosition);
     }
 
-    private void OnTabLoaded(DisplayDataModelBase data)
+    private <T> void OnTabLoaded(DisplayDataModelBase<T> data)
     {
         var tab = new Tab(data.header);
         tab.setClosable(true);
         tab.setContent(data.GetView());
 
+        // IYoutubeArchiverController -> Dispose()
         tab.setOnClosed(event ->
         {
-
+            // Dispose any listener hooks or shared references
+            //
+            data.GetController().Dispose();
         });
 
         this.mainTabPane.getTabs().add(tab);

@@ -1,20 +1,14 @@
 package com.youtubearchiver.youtubearchiver.Controller;
 
 import YoutubeArchiverDatabase.Configuration;
-import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Model.VideoView;
-import YoutubeArchiverDatabase.Model.YoutubeChat;
-import YoutubeArchiverDatabase.Model.YoutubeVideo;
-import YoutubeArchiverDatabase.Model.YoutubeVideoExtension;
-import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
+import YoutubeArchiverDatabase.DatabaseModel.VideoView;
+import YoutubeArchiverDatabase.DatabaseModel.YoutubeChat;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderResponse;
-import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
+import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Service.YoutubeServiceRunner;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Controller.Interface.IYoutubeArchiverController;
-import com.youtubearchiver.youtubearchiver.Dialog.Model.ConfirmationDialogModel;
 import com.youtubearchiver.youtubearchiver.Dialog.Service.DialogService;
+import com.youtubearchiver.youtubearchiver.Model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.Model.VideoModel;
 import com.youtubearchiver.youtubearchiver.Service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.UI.LiveChatCell;
@@ -30,7 +24,6 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.Slider;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.*;
 import javafx.scene.media.Media;
@@ -43,12 +36,12 @@ import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.nio.file.Path;
 
-public class VideoController implements IYoutubeArchiverController<VideoModel>
+public class VideoController implements IYoutubeArchiverController<VideoView>
 {
     private final Configuration configuration;
     private final DialogService dialogService;
     private final YoutubeServiceRunner youtubeServiceRunner;
-    private final YoutubeDownloaderService youtubeDownloaderService;
+    private final YoutubeEntityService youtubeEntityService;
     private final YoutubeArchiverService youtubeArchiverService;
 
     @FXML AnchorPane layoutRoot;
@@ -80,19 +73,16 @@ public class VideoController implements IYoutubeArchiverController<VideoModel>
     @IocConstructor
     public VideoController(Configuration configuration,
                            YoutubeServiceRunner youtubeServiceRunner,
-                           YoutubeDownloaderService youtubeDownloaderService,
+                           YoutubeEntityService youtubeEntityService,
                            YoutubeArchiverService youtubeArchiverService,
                            DialogService dialogService)
     {
         this.liveChatListSource = FXCollections.observableArrayList();
         this.youtubeArchiverService = youtubeArchiverService;
-        this.youtubeDownloaderService = youtubeDownloaderService;
+        this.youtubeEntityService = youtubeEntityService;
         this.youtubeServiceRunner = youtubeServiceRunner;
         this.configuration = configuration;
         this.dialogService = dialogService;
-
-        this.youtubeDownloaderService.AddListener_VideoDownloadComplete(this::OnYoutubeVideoDownloadComplete);
-        //this.youtubeServiceRunner.AddListener_VideoMetadata(this::OnYoutubeVideoDownloadComplete);
     }
 
     @FXML
@@ -155,19 +145,19 @@ public class VideoController implements IYoutubeArchiverController<VideoModel>
             });
     }
 
-    public void Initialize(VideoModel model)
+    public void Initialize(DisplayDataModelBase<VideoView> model)
     {
         if (this.mediaPlayer != null)
             throw new IllegalStateException("Media player is already initialized!");
 
-        this.primaryModel = model;
+        this.primaryModel = (VideoModel)model;
 
         var video = this.primaryModel.model;
 
         // Video Media
         if (video.getIsDownloaded())
         {
-            var path = Path.of(this.configuration.youtubeDataDirectory, video.getFileName());
+            var path = Path.of(this.configuration.youtubeDataDirectory, video.getMediaFileName());
 
             var mediaUrl = path.toFile().toURI().toString();
 
@@ -188,66 +178,66 @@ public class VideoController implements IYoutubeArchiverController<VideoModel>
     }
     public void OnPlaceholderMouseClicked(MouseEvent mouseEvent)
     {
-        // Play Video
-        if (mouseEvent.getButton() == MouseButton.PRIMARY &&
-            mouseEvent.getClickCount() == 1)
-        {
-            var video = (VideoView)this.primaryModel.model;
-
-            // Play
-            if (video.getIsDownloaded())
-            {
-
-            }
-
-            // Download Dialog
-            else
-            {
-                try
-                {
-                    this.dialogService.ShowModalDialog(new ConfirmationDialogModel("confirmation-dialog-view.fxml",
-                                                                                   "Video Download Requested:  " + video.getTitle(),
-                                                                                   "Youtube Video Download (yt-dlp)",
-                                                                                   "Downloading this video will execute the yt-dlp service to fetch the video from its online url. Would you like to download this video and add it to your local data library?"));
-
-
-                    var request = new YoutubeDownloaderRequest();
-                    request.videoId =  video.getId();
-                    request.runType = YoutubeDownloaderRunType.VideoDownload;
-
-                    // -> OnYoutubeVideoDownloadComplete
-                    this.youtubeDownloaderService.ExecuteRequestAsync(request);
-                }
-                catch (Exception e)
-                {
-                    ApplicationHelpers.Log(LogMessage.Error("Error showing dialog", e));
-                }
-            }
-        }
+//        // Play Video
+//        if (mouseEvent.getButton() == MouseButton.PRIMARY &&
+//            mouseEvent.getClickCount() == 1)
+//        {
+//            var video = (VideoView)this.primaryModel.model;
+//
+//            // Play
+//            if (video.getIsDownloaded())
+//            {
+//
+//            }
+//
+//            // Download Dialog
+//            else
+//            {
+//                try
+//                {
+//                    this.dialogService.ShowModalDialog(new ConfirmationDialogModel("confirmation-dialog-view.fxml",
+//                                                                                   "Video Download Requested:  " + video.getTitle(),
+//                                                                                   "Youtube Video Download (yt-dlp)",
+//                                                                                   "Downloading this video will execute the yt-dlp service to fetch the video from its online url. Would you like to download this video and add it to your local data library?"));
+//
+//
+//                    var request = new YoutubeDownloaderRequest();
+//                    request.videoId =  video.getId();
+//                    request.runType = YoutubeDownloaderRunType.VideoDownload;
+//
+//                    // -> OnYoutubeVideoDownloadComplete
+//                    this.youtubeDownloaderService.ExecuteRequestAsync(request);
+//                }
+//                catch (Exception e)
+//                {
+//                    ApplicationHelpers.Log(LogMessage.Error("Error showing dialog", e));
+//                }
+//            }
+//        }
     }
 
     private void OnYoutubeVideoDownloadComplete(YoutubeDownloaderResponse<Path> result)
     {
-        try
-        {
-            var video = (VideoView)this.primaryModel.model;
-
-            var youtubeVideo = this.youtubeArchiverService.GetEntity(YoutubeVideo.class, video.getId());
-            var youtubeVideoExtension = this.youtubeArchiverService.GetEntity(YoutubeVideoExtension.class, video.getId());
-
-            if (youtubeVideo != null && youtubeVideoExtension != null)
-            {
-                youtubeVideoExtension.setFileName(result.payload.toString());
-                this.youtubeArchiverService.AddUpdateEntity(youtubeVideoExtension);
-            }
-
-            // Play Media
-            PlayMedia(result.payload);
-        }
-        catch (Exception e)
-        {
-            ApplicationHelpers.Log(LogMessage.Error("Error completing video download / update", e));
-        }
+//        try
+//        {
+//            var video = (VideoView)this.primaryModel.model;
+//
+//            var youtubeVideo = this.youtubeArchiverService.GetEntity(YoutubeVideo.class, video.getId());
+//            var youtubeVideoExtension = this.youtubeArchiverService.GetEntity(YoutubeVideoExtension.class, video.getId());
+//
+//            if (youtubeVideo != null && youtubeVideoExtension != null)
+//            {
+//                youtubeVideoExtension.setMediaFileName(result.payload.toString());
+//                this.youtubeArchiverService.AddUpdateEntity(youtubeVideoExtension);
+//            }
+//
+//            // Play Media
+//            PlayMedia(result.payload);
+//        }
+//        catch (Exception e)
+//        {
+//            ApplicationHelpers.Log(LogMessage.Error("Error completing video download / update", e));
+//        }
     }
 
     private void PlayMedia(Path mediaPath)
@@ -292,6 +282,6 @@ public class VideoController implements IYoutubeArchiverController<VideoModel>
         DisposeMediaPlayer();
 
         // Unhook Listeners
-        this.youtubeDownloaderService.AddListener_VideoDownloadComplete(this::OnYoutubeVideoDownloadComplete);
+        //this.youtubeDownloaderService.AddListener_VideoDownloadComplete(this::OnYoutubeVideoDownloadComplete);
     }
 }

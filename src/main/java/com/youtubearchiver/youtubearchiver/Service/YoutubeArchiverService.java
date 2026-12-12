@@ -1,16 +1,12 @@
 package com.youtubearchiver.youtubearchiver.Service;
 
 import YoutubeArchiverDatabase.Configuration;
-import YoutubeArchiverDatabase.IYoutubeArchiverInitializer;
+import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
+import YoutubeArchiverDatabase.DatabaseModel.VideoView;
+import YoutubeArchiverDatabase.DatabaseModel.YoutubeUser;
+import YoutubeArchiverDatabase.DatabaseModel.YoutubeVideo;
 import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Model.*;
-import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
-import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderResponse;
-import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.LiveChat.YoutubeLiveChat;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.VideoMetadata.YoutubeVideoMetadata;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.Controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.MainViewService;
@@ -20,18 +16,14 @@ import com.youtubearchiver.youtubearchiver.Model.UserModel;
 import com.youtubearchiver.youtubearchiver.Model.VideoModel;
 
 import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 /// Primary data (model) service for the application:  stateful cache of database data; prepares
 /// data "model" pieces (see DisplayDataModelBase); handles database triggers; handles eviction of
 /// cache and data persistence needed to supply data model.
-public class YoutubeArchiverService implements IYoutubeArchiverInitializer
+public class YoutubeArchiverService
 {
     private final MainViewService mainViewService;
     private final YoutubeEntityService youtubeEntityService;
-    private final YoutubeDownloaderService youtubeDownloaderService;
 
     private final HashMap<String, ChannelModel> loadedChannels;
     private final HashMap<String, CommentThreadModel<YoutubeVideo>> loadedVideoComments;      // By Video Id
@@ -42,11 +34,10 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
     private boolean initialized;
 
     @IocConstructor
-    public YoutubeArchiverService(MainViewService mainViewService, YoutubeEntityService youtubeEntityService, YoutubeDownloaderService youtubeDownloaderService)
+    public YoutubeArchiverService(MainViewService mainViewService, YoutubeEntityService youtubeEntityService)
     {
         this.mainViewService = mainViewService;
         this.youtubeEntityService = youtubeEntityService;
-        this.youtubeDownloaderService = youtubeDownloaderService;
 
         this.loadedChannels = new HashMap<>();
         this.loadedVideoComments = new HashMap<>();
@@ -55,63 +46,6 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
         this.loadedVideos = new HashMap<>();
 
         this.initialized = false;
-
-        // Services:  We're going to perform some basic yt-dlp requests
-        //
-        // Event Subscriptions:  YoutubeChannelVideoListCompleteEvent, YoutubeVideoMetadataCompleteEvent, YoutubeVideoLiveChatCompleteEvent
-        //
-
-//        EventAggregator.GetEvent(YoutubeChannelVideoListCompleteEvent.class)
-//                       .Subscribe((response) ->
-//                       {
-//                            // Main Thread
-//                            Platform.runLater(() -> OnYoutubeChannelListDownloadComplete(response));
-//                       });
-//
-//        EventAggregator.GetEvent(YoutubeVideoMetadataCompleteEvent.class)
-//                       .Subscribe(response ->
-//                       {
-//                            // Main Thread
-//                            Platform.runLater(() -> OnYoutubeVideoMetadataComplete(response));
-//                       });
-//
-//        EventAggregator.GetEvent(YoutubeVideoLiveChatCompleteEvent.class)
-//                       .Subscribe(response ->
-//                        {
-//                            // Main Thread
-//                            Platform.runLater(() -> OnYoutubeVideoLiveChatComplete(response));
-//                        });
-    }
-
-    /// Provides entities from the YoutubeEntityService (directly) as a Map.
-    /// @param type Type of entity to retrieve
-    /// @return Map of entities by Id
-    /// @param <T> Type of database entity
-    public <T extends YoutubeArchiverEntityBase> Map<String, T> GetEntities(Class<T> type)
-    {
-        return this.youtubeEntityService
-                   .GetEntities(type)
-                   .stream()
-                   .collect(Collectors.toMap(YoutubeArchiverEntityBase::GetId, item -> (T)item));
-    }
-
-    /// Provides entity from the YoutubeEntityService (directory)
-    /// @param type Type of entity
-    /// @param id Id of the entity
-    /// @return The entity (from the local database)
-    /// @param <T> Type of entity
-    public <T extends YoutubeArchiverEntityBase> T GetEntity(Class<T> type, String id)
-    {
-        return this.youtubeEntityService.GetEntity(type, id);
-    }
-
-    /// Returns count for specified entity
-    /// @param type Type of database entity
-    /// @return Count of the number of rows in the entity table
-    /// @param <T> Type of entity
-    public <T extends YoutubeArchiverEntityBase> int GetEntityCount(Class<T> type)
-    {
-        return this.youtubeEntityService.GetEntityCount(type);
     }
 
     public ChannelModel GetChannelModel(String id)
@@ -167,11 +101,6 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
             throw new IllegalArgumentException("User with id " + id + " not found");
 
         return this.loadedUserComments.get(id);
-    }
-
-    public <T extends YoutubeArchiverEntityBase> boolean AddUpdateEntity(T entity)
-    {
-        return this.youtubeEntityService.AddUpdateEntity(entity);
     }
 
     /// Initializes the component with the application configuration
@@ -244,58 +173,58 @@ public class YoutubeArchiverService implements IYoutubeArchiverInitializer
 
     }
 
-    // Youtube Channel Video List -> (Add/Update YoutubeChannel, get video metadata)
-    private void OnYoutubeChannelListDownloadComplete(YoutubeDownloaderResponse<List<String>> response)
-    {
-        // Request Failed
-        if (!response.result)
-            return;
-
-        // Send requests for individual video metadata
-        for (var videoId : response.payload)
-        {
-            var request = new YoutubeDownloaderRequest();
-            request.videoId = videoId;
-            request.runType = YoutubeDownloaderRunType.VideoMetadata;
-
-            // -> Async Request (Video Metadata)
-            this.youtubeDownloaderService.ExecuteRequestAsync(request);
-        }
-    }
-
-    // Youtube Video Metadata -> (Add/Update YoutubeChannel) (Add/Update YoutubeVideo)
-    //                        -> Youtube Video Live Chat (Runner)
-    private void OnYoutubeVideoMetadataComplete(YoutubeDownloaderResponse<YoutubeVideoMetadata> response)
-    {
-        // Request Failed
-        if (!response.result)
-            return;
-
-        this.youtubeEntityService.ApplyMetadataResult(response.payload);
-
-        // TODO: Find better way to manage event chains.. Maybe there should be a centralized workflow for
-        //       each download feature (which we're not done with)
-
-        // -> Youtube Video Live Chat
-        if (response.payload.was_live ||
-            response.payload.is_live)
-        {
-            var request = new YoutubeDownloaderRequest();
-            request.videoId = response.payload.id;
-            request.runType = YoutubeDownloaderRunType.VideoLiveChat;
-
-            // -> Async Request (Video Metadata)
-            this.youtubeDownloaderService.ExecuteRequestAsync(request);
-        }
-    }
-
-    // Youtube Live Chat -> (Add/Update YoutubeChat(s))
-    private void OnYoutubeVideoLiveChatComplete(YoutubeDownloaderResponse<YoutubeLiveChat> response)
-    {
-        // Request Failed
-        if (!response.result)
-            return;
-
-        this.youtubeEntityService.ApplyLiveChatResult(response.payload);
-    }
+//    // Youtube Channel Video List -> (Add/Update YoutubeChannel, get video metadata)
+//    private void OnYoutubeChannelListDownloadComplete(YoutubeDownloaderResponse<List<String>> response)
+//    {
+//        // Request Failed
+//        if (!response.result)
+//            return;
+//
+//        // Send requests for individual video metadata
+//        for (var videoId : response.payload)
+//        {
+//            var request = new YoutubeDownloaderRequest();
+//            request.videoId = videoId;
+//            request.runType = YoutubeDownloaderRunType.VideoMetadata;
+//
+//            // -> Async Request (Video Metadata)
+//            this.youtubeDownloaderService.ExecuteRequestAsync(request);
+//        }
+//    }
+//
+//    // Youtube Video Metadata -> (Add/Update YoutubeChannel) (Add/Update YoutubeVideo)
+//    //                        -> Youtube Video Live Chat (Runner)
+//    private void OnYoutubeVideoMetadataComplete(YoutubeDownloaderResponse<YoutubeVideoMetadata> response)
+//    {
+//        // Request Failed
+//        if (!response.result)
+//            return;
+//
+//        this.youtubeEntityService.ApplyMetadataResult(response.payload);
+//
+//        // TODO: Find better way to manage event chains.. Maybe there should be a centralized workflow for
+//        //       each download feature (which we're not done with)
+//
+//        // -> Youtube Video Live Chat
+//        if (response.payload.was_live ||
+//            response.payload.is_live)
+//        {
+//            var request = new YoutubeDownloaderRequest();
+//            request.videoId = response.payload.id;
+//            request.runType = YoutubeDownloaderRunType.VideoLiveChat;
+//
+//            // -> Async Request (Video Metadata)
+//            this.youtubeDownloaderService.ExecuteRequestAsync(request);
+//        }
+//    }
+//
+//    // Youtube Live Chat -> (Add/Update YoutubeChat(s))
+//    private void OnYoutubeVideoLiveChatComplete(YoutubeDownloaderResponse<YoutubeLiveChat> response)
+//    {
+//        // Request Failed
+//        if (!response.result)
+//            return;
+//
+//        this.youtubeEntityService.ApplyLiveChatResult(response.payload);
+//    }
 }
