@@ -7,8 +7,9 @@
     -fx-spacing: 5.0;
 }
 
-.dialog-view-base #descriptionText
+.dialog-view-base .label
 {
+    -fx-padding: 10 5 5 10;
 }
 
 .tree-cell

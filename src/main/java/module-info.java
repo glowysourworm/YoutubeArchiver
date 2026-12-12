@@ -30,6 +30,7 @@ module com.youtubearchiver.youtubearchiver
     requires tools.jackson.databind;
 
     requires YoutubeArchiverDatabase;
+    requires org.apache.commons.codec;
 
     exports com.youtubearchiver.youtubearchiver;
     exports com.youtubearchiver.youtubearchiver.model;
