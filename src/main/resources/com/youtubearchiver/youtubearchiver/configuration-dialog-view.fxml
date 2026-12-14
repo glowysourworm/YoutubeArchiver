@@ -9,8 +9,7 @@
 
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.ConfigurationDialogController"
-            prefHeight="400.0" prefWidth="600.0">
+            fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.ConfigurationDialogController">
 
     <TabPane AnchorPane.bottomAnchor="0"
              AnchorPane.topAnchor="0"

@@ -57,6 +57,7 @@ public class DialogService
             throw new IllegalStateException("Not currently showing dialog. Another dialog must not have been closed properly.");
 
         this.dialogStage.close();
+        this.dialogStage = null;
         this.showingDialogAsync = false;
     }
 

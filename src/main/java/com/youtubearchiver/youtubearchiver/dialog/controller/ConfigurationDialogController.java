@@ -6,10 +6,12 @@ import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel
 import com.youtubearchiver.youtubearchiver.ui.FolderPickerField;
 import com.youtubearchiver.youtubearchiver.ui.RevealablePasswordField;
 import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerControl;
+import com.youtubearchiver.youtubearchiver.ui.filter.IntegerFilter;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.control.ToggleButton;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
@@ -58,6 +60,44 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
 
         // Our model is now ready
         this.model = this.GetModel();
+
+        var portFormatter = new TextFormatter<>(new IntegerFilter(false));
+
+        // Database
+        this.databaseUserName.setText(this.model.configuration.databaseUser);
+        this.databasePassword.setText(this.model.configuration.databasePassword);
+        this.databaseHost.setText(this.model.configuration.databaseHost);
+        this.databasePort.setText(String.valueOf(this.model.configuration.databasePort));
+        this.databasePort.setTextFormatter(portFormatter);
+
+        this.dataDirectory.setValue(this.model.configuration.youtubeDataDirectory);
+        this.googleApiKey.setText(this.model.configuration.youtubeApiKey);
+
+        this.databaseUserName.textProperty().addListener((observable, oldValue, newValue) ->
+                                                         {
+                                                             this.model.configuration.databaseUser = newValue;
+                                                         });
+        this.databasePassword.textProperty().addListener((observable, oldValue, newValue) ->
+                                                         {
+                                                             this.model.configuration.databasePassword = newValue;
+                                                         });
+        this.databaseHost.textProperty().addListener((observable, oldValue, newValue) ->
+                                                         {
+                                                             this.model.configuration.databaseHost = newValue;
+                                                         });
+        this.databasePort.textProperty().addListener((observable, oldValue, newValue) ->
+                                                         {
+                                                             this.model.configuration.databasePort = ((IntegerFilter)portFormatter.getFilter()).getValue();
+                                                         });
+
+        this.dataDirectory.getValueProperty().addListener((observable, oldValue, newValue) ->
+                                                         {
+                                                             this.model.configuration.youtubeDataDirectory = newValue;
+                                                         });
+        this.googleApiKey.textProperty().addListener((observable, oldValue, newValue) ->
+                                                         {
+                                                             this.model.configuration.youtubeApiKey = newValue;
+                                                         });
 
         // Service Runner Control:  Model initialization
         this.serviceRunner.Initialize(model.configuration.defaultVideoRunner);
