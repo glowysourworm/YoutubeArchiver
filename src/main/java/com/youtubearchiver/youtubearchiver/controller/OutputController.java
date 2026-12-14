@@ -2,7 +2,7 @@ package com.youtubearchiver.youtubearchiver.controller;
 
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -47,14 +47,14 @@ public class OutputController implements IYoutubeArchiverController<Object>
                 //
                 // GNU Standards! Meetings are daily at 9am sharp! All in attendance are the team!  ^_^
                 //
-                appendLogMessage(message);
+                appendLogMessage(message.FormatForTerminalOutput());
             });
         });
 
         // Initialize Log:  There are already log messages on the output
-        ApplicationHelpers.GetLogs().forEach(message ->
+        ApplicationLog.System().Get().forEach(message ->
         {
-            appendLogMessage(ApplicationHelpers.GetLogger().FormatMessage(message));
+            appendLogMessage(message.FormatForTerminalOutput());
         });
     }
 
@@ -73,13 +73,11 @@ public class OutputController implements IYoutubeArchiverController<Object>
 //            this.output.deleteParagraph();
 
             this.output.clear();
-            ApplicationHelpers
-                    .GetLogs()
+            ApplicationLog
+                    .System().Get()
                     .forEach(x ->
                      {
-                         var log = ApplicationHelpers.GetLogger().FormatMessage(x);
-
-                         this.output.appendText(log + "\r\n");
+                         this.output.appendText(x.FormatForTerminalOutput() + "\r\n");
                      });
 //        }
 //        else

@@ -16,7 +16,7 @@ public class LoadingDialogController extends DialogControllerBase<DialogLoadingM
         EventAggregator.GetEvent(LogMessageEvent.class)
                        .Subscribe(payload ->
         {
-            Platform.runLater(() -> UpdateStatusMessage(payload));
+            Platform.runLater(() -> UpdateStatusMessage(payload.FormatForTerminalOutput()));
         });
     }
 

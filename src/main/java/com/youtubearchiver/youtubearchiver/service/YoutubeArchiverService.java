@@ -6,12 +6,11 @@ import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeUser;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeVideo;
 import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
 import YoutubeArchiverDatabase.Service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Service.YoutubeServiceRunner;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.MainViewService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.event.ServiceRunnerChannelCompleteEvent;
@@ -175,7 +174,7 @@ public class YoutubeArchiverService
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error loading channel (or involved view)", e));
+            ApplicationLog.System().Error("Error loading channel (or involved view)", e).Publish();
         }
     }
     private void LoadVideo(String id)
@@ -195,7 +194,7 @@ public class YoutubeArchiverService
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error loading channel (or involved view)", e));
+            ApplicationLog.System().Error("Error loading channel (or involved view)", e).Publish();
         }
     }
     private void LoadCommentsForVideo(String videoId)

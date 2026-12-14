@@ -5,13 +5,12 @@ import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerType;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
-import YoutubeArchiverDatabase.Logging.LogLevel;
-import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Service.YoutubeServiceRunner;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.*;
@@ -69,14 +68,19 @@ public class MainApplication extends Application
         EventAggregator.RegisterEvent(new ServiceRunnerVideoCompleteEvent());
         EventAggregator.RegisterEvent(new ServiceRunnerChannelCompleteEvent());
 
-        // *** Log4j Initialization Complete ***
+        // Log Initialization:  PRIMARY CONSOLE OUTPUT!
+        EventAggregator.GetEvent(LogMessageEvent.class)
+                       .Subscribe(message ->
+        {
+            System.out.println(message.FormatForTerminalOutput());
+        });
 
         this.initializationError = false;
 
         // Read Configuration
         try (var fileBuffer = new FileReader(CONFIGURATION_FILE))
         {
-            ApplicationHelpers.Log(LogMessage.Info("Reading Configuration File:  " + CONFIGURATION_FILE));
+            ApplicationLog.System().Info("Reading Configuration File:  " + CONFIGURATION_FILE).Publish();
 
             // Create Mapper
             var mapper = ApplicationHelpers.CreateMapper(false);
@@ -91,7 +95,10 @@ public class MainApplication extends Application
             if (this.configuration.youtubeDataDirectory.isBlank())
             {
                 this.configuration.youtubeDataDirectory = CONFIGURATION_YOUTUBE_DATA_DIR_DEFAULT;
-                ApplicationHelpers.Log(new LogMessage(String.format("Youtube Data Directory (not found):  defaulting to %1s", this.configuration.youtubeDataDirectory), LogLevel.Error, null));
+                ApplicationLog.System()
+                              .Error("Youtube Data Directory (not found):  defaulting to %1s")
+                              .FormatWith(this.configuration.youtubeDataDirectory)
+                              .Publish();
             }
 
             // Service Runner Defaults:  The configuration service runner types have to be loaded after
@@ -105,8 +112,8 @@ public class MainApplication extends Application
         }
         catch (IOException e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error reading youtube-archiver.json (please check run directory)", e));
-            ApplicationHelpers.Log(LogMessage.Info("Default configuration loaded..."));
+            ApplicationLog.System().Error("Error reading youtube-archiver.json (please check run directory)", e).Publish();
+            ApplicationLog.System().Info("Default configuration loaded...").Publish();
 
             // Default Configuration
             this.configuration = new YoutubeArchiverConfiguration();

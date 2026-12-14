@@ -1,8 +1,7 @@
 package com.youtubearchiver.youtubearchiver;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import org.hibernate.AnnotationException;
 
@@ -74,7 +73,7 @@ public class ControllerFactory
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error constructing (controller) type:  " + type.getName(), e));
+            ApplicationLog.System().Error("Error constructing (controller) type:  " + type.getName(), e).Publish();
             throw e;
         }
     }

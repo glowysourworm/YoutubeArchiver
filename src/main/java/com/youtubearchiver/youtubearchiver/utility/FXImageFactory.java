@@ -1,7 +1,6 @@
 package com.youtubearchiver.youtubearchiver.utility;
 
-import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.MainApplication;
 import javafx.scene.image.Image;
 import javafx.scene.image.WritableImage;
@@ -62,7 +61,7 @@ public class FXImageFactory
         }
         catch (Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Cannot find image resource:  " + resourceUrl, e));
+            ApplicationLog.System().Error("Cannot find image resource:  " + resourceUrl, e).Publish();
             return null;
         }
     }
@@ -75,7 +74,7 @@ public class FXImageFactory
         }
         catch ( Exception e)
         {
-            ApplicationHelpers.Log(LogMessage.Error("Error loading web image:  " + url, e));
+            ApplicationLog.System().Error("Error loading web image:  " + url, e).Publish();
             return null;
         }
     }
