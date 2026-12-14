@@ -5,11 +5,17 @@ import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
 import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeUser;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeVideo;
+import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Logging.LogMessage;
+import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
+import YoutubeArchiverDatabase.Service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
+import YoutubeArchiverDatabase.Service.YoutubeServiceRunner;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.MainViewService;
+import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
+import com.youtubearchiver.youtubearchiver.event.ServiceRunnerChannelCompleteEvent;
+import com.youtubearchiver.youtubearchiver.event.ServiceRunnerVideoCompleteEvent;
 import com.youtubearchiver.youtubearchiver.model.ChannelModel;
 import com.youtubearchiver.youtubearchiver.model.CommentThreadModel;
 import com.youtubearchiver.youtubearchiver.model.UserModel;
@@ -22,7 +28,9 @@ import java.util.HashMap;
 /// cache and data persistence needed to supply data model.
 public class YoutubeArchiverService
 {
+    private final YoutubeArchiverConfiguration configuration;
     private final MainViewService mainViewService;
+    private final YoutubeServiceRunner youtubeServiceRunner;
     private final YoutubeEntityService youtubeEntityService;
 
     private final HashMap<String, ChannelModel> loadedChannels;
@@ -34,10 +42,12 @@ public class YoutubeArchiverService
     private boolean initialized;
 
     @IocConstructor
-    public YoutubeArchiverService(MainViewService mainViewService, YoutubeEntityService youtubeEntityService)
+    public YoutubeArchiverService(YoutubeArchiverConfiguration configuration, MainViewService mainViewService, YoutubeEntityService youtubeEntityService, YoutubeServiceRunner youtubeServiceRunner)
     {
+        this.configuration = configuration;
         this.mainViewService = mainViewService;
         this.youtubeEntityService = youtubeEntityService;
+        this.youtubeServiceRunner = youtubeServiceRunner;
 
         this.loadedChannels = new HashMap<>();
         this.loadedVideoComments = new HashMap<>();
@@ -46,6 +56,34 @@ public class YoutubeArchiverService
         this.loadedVideos = new HashMap<>();
 
         this.initialized = false;
+
+        this.youtubeServiceRunner.AddListener_Video(this::OnYoutubeVideoComplete);
+        this.youtubeServiceRunner.AddListener_Channel(this::OnYoutubeChannelComplete);
+    }
+
+    public void ExecuteVideoServiceRunner(String videoId, boolean canUseDefault)
+    {
+        var serviceRunner = this.youtubeEntityService.GetServiceRunner(videoId);
+
+        // Default Runner:  Clone and set targetId
+        if (serviceRunner == null)
+        {
+            serviceRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultVideoRunner, videoId);
+        }
+
+        this.youtubeServiceRunner.RunAsync_Video(serviceRunner, videoId);
+    }
+    public void ExecuteVideoServiceRunner(VideoView video, boolean canUseDefault)
+    {
+        ExecuteVideoServiceRunner(video.getId(), canUseDefault);
+    }
+    public void ExecuteChannelServiceRunner(String channelId, boolean canUseDefault)
+    {
+
+    }
+    public void ExecuteChannelServiceRunner(ChannelView channelView, boolean canUseDefault)
+    {
+
     }
 
     public ChannelModel GetChannelModel(String id)
@@ -173,58 +211,17 @@ public class YoutubeArchiverService
 
     }
 
-//    // Youtube Channel Video List -> (Add/Update YoutubeChannel, get video metadata)
-//    private void OnYoutubeChannelListDownloadComplete(YoutubeDownloaderResponse<List<String>> response)
-//    {
-//        // Request Failed
-//        if (!response.result)
-//            return;
-//
-//        // Send requests for individual video metadata
-//        for (var videoId : response.payload)
-//        {
-//            var request = new YoutubeDownloaderRequest();
-//            request.videoId = videoId;
-//            request.runType = YoutubeDownloaderRunType.VideoMetadata;
-//
-//            // -> Async Request (Video Metadata)
-//            this.youtubeDownloaderService.ExecuteRequestAsync(request);
-//        }
-//    }
-//
-//    // Youtube Video Metadata -> (Add/Update YoutubeChannel) (Add/Update YoutubeVideo)
-//    //                        -> Youtube Video Live Chat (Runner)
-//    private void OnYoutubeVideoMetadataComplete(YoutubeDownloaderResponse<YoutubeVideoMetadata> response)
-//    {
-//        // Request Failed
-//        if (!response.result)
-//            return;
-//
-//        this.youtubeEntityService.ApplyMetadataResult(response.payload);
-//
-//        // TODO: Find better way to manage event chains.. Maybe there should be a centralized workflow for
-//        //       each download feature (which we're not done with)
-//
-//        // -> Youtube Video Live Chat
-//        if (response.payload.was_live ||
-//            response.payload.is_live)
-//        {
-//            var request = new YoutubeDownloaderRequest();
-//            request.videoId = response.payload.id;
-//            request.runType = YoutubeDownloaderRunType.VideoLiveChat;
-//
-//            // -> Async Request (Video Metadata)
-//            this.youtubeDownloaderService.ExecuteRequestAsync(request);
-//        }
-//    }
-//
-//    // Youtube Live Chat -> (Add/Update YoutubeChat(s))
-//    private void OnYoutubeVideoLiveChatComplete(YoutubeDownloaderResponse<YoutubeLiveChat> response)
-//    {
-//        // Request Failed
-//        if (!response.result)
-//            return;
-//
-//        this.youtubeEntityService.ApplyLiveChatResult(response.payload);
-//    }
+    private void OnYoutubeVideoComplete(ServiceRunnerResult<VideoView> result)
+    {
+        // -> Publish UI-side Event
+        EventAggregator.GetEvent(ServiceRunnerVideoCompleteEvent.class)
+                       .Publish(result);
+    }
+
+    private void OnYoutubeChannelComplete(ServiceRunnerResult<ChannelView> result)
+    {
+        // -> Publish UI-side Event
+        EventAggregator.GetEvent(ServiceRunnerChannelCompleteEvent.class)
+                       .Publish(result);
+    }
 }

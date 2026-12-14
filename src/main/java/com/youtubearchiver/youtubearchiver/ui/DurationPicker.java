@@ -1,54 +1,56 @@
 package com.youtubearchiver.youtubearchiver.ui;
 
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.geometry.Pos;
+import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
+import javafx.beans.property.ObjectProperty;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.HBox;
 
 import java.time.Duration;
 
 public class DurationPicker extends HBox
 {
-    private final Spinner<Integer> hoursSpinner = new Spinner<>(0, 99, 0);
-    private final Spinner<Integer> minutesSpinner = new Spinner<>(0, 59, 0);
-    private final Spinner<Integer> secondsSpinner = new Spinner<>(0, 59, 0);
-
-    public final SimpleObjectProperty<Duration> durationProperty;
+    private final Spinner<Duration> spinner;
+    private final DurationValueFactory valueFactory;
 
     public DurationPicker()
     {
-        super(5);
+        super(0);
 
-        this.durationProperty = new SimpleObjectProperty<>(Duration.ZERO);
+        var converter = new DurationStringConverter(Duration.ofMinutes(5), Duration.ofDays(7), Duration.ofDays(1), Duration.ofSeconds(1));
+        this.valueFactory = new DurationValueFactory(converter);
+        this.spinner = new Spinner<Duration>(valueFactory);
 
-        setAlignment(Pos.CENTER_LEFT);
+        this.spinner.setEditable(true);
 
-        // Configure spinners for direct typing and compact width
-        for (Spinner<Integer> spinner : new Spinner[]{hoursSpinner, minutesSpinner, secondsSpinner})
+        // Commit typed text automatically when focus is lost or Enter is pressed
+        var formatter = new TextFormatter<Duration>(converter, converter.initial);
+
+        this.spinner.getEditor().setTextFormatter(formatter);
+        valueFactory.valueProperty().bindBidirectional(formatter.valueProperty());
+
+        var outputLabel = new Label("Selected: " + this.spinner.getValue());
+
+        this.spinner
+            .valueProperty()
+            .addListener((observable, oldValue, newValue) ->
         {
-            spinner.setEditable(true);
-            spinner.setPrefWidth(65);
+            outputLabel.setText(DateTimeHelpers.FormatDuration(newValue));
+        });
 
-            spinner.valueProperty()
-                   .addListener((observable, oldValue, newValue) ->
-            {
-                this.durationProperty.setValue(getDuration());
-            });
-        }
-
-        getChildren().addAll(
-                hoursSpinner, new Label("h"),
-                minutesSpinner, new Label("m"),
-                secondsSpinner, new Label("s")
-        );
+        this.getChildren().addAll(this.spinner, outputLabel);
     }
-
-    private Duration getDuration()
+    public ObjectProperty<Duration> getValueProperty()
     {
-        int totalSeconds = (hoursSpinner.getValue() * 3600)
-                            + (minutesSpinner.getValue() * 60)
-                            + secondsSpinner.getValue();
-        return Duration.ofSeconds(totalSeconds);
+        return this.valueFactory.valueProperty();
+    }
+    public Duration getValue()
+    {
+        return this.valueFactory.getValue();
+    }
+    public void setValue(Duration value)
+    {
+        this.valueFactory.setValue(value);
     }
 }

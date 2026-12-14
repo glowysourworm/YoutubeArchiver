@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.LoadingDialogController"
+            prefHeight="150" prefWidth="200">
+
+    <Label text="Loading..." alignment="CENTER" />
+    <Label fx:id="logMessage" alignment="CENTER" />
+</VBox>

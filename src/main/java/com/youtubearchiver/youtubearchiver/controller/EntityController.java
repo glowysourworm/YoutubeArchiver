@@ -2,14 +2,19 @@ package com.youtubearchiver.youtubearchiver.controller;
 
 import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.EventAggregator;
+import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
-import com.youtubearchiver.youtubearchiver.dialog.model.TextFieldDialogModel;
+import com.youtubearchiver.youtubearchiver.dialog.model.DialogLoadingModel;
+import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.LoadChannelTabEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadVideoTabEvent;
+import com.youtubearchiver.youtubearchiver.event.ServiceRunnerChannelCompleteEvent;
+import com.youtubearchiver.youtubearchiver.event.ServiceRunnerVideoCompleteEvent;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.ui.*;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -34,6 +39,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
     private final YoutubeArchiverService youtubeArchiverService;
     private final YoutubeEntityService youtubeEntityService;
     private final DialogService dialogService;
+    private final DialogSequenceService dialogSequenceService;
 
     // UI Elements
     @FXML TreeView<EntityTreeCellData> entityTreeView;
@@ -72,10 +78,12 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
     @IocConstructor
     public EntityController(DialogService dialogService,
+                            DialogSequenceService dialogSequenceService,
                             YoutubeArchiverService youtubeArchiverService,
                             YoutubeEntityService youtubeEntityService)
     {
         this.dialogService = dialogService;
+        this.dialogSequenceService = dialogSequenceService;
         this.youtubeArchiverService = youtubeArchiverService;
         this.youtubeEntityService = youtubeEntityService;
         this.currentEntityType = null;
@@ -83,10 +91,22 @@ public class EntityController implements IYoutubeArchiverController<Object>
         this.searchSuggestions = FXCollections.observableArrayList();
         this.searchAutocompleteListSource = FXCollections.observableArrayList();
 
-        this.searchSuggestions.addAll("channel","video","user","filter");
+        this.searchSuggestions.addAll("channel", "video", "user", "filter");
 
         this.searchKeyword = "";
         this.searchKeywordFound = false;
+
+        // Event Aggregator
+        EventAggregator.GetEvent(ServiceRunnerVideoCompleteEvent.class)
+                       .Subscribe(result ->
+        {
+            Platform.runLater(() -> this.OnServiceRunnerVideoComplete(result));
+        });
+        EventAggregator.GetEvent(ServiceRunnerChannelCompleteEvent.class)
+                       .Subscribe(result ->
+        {
+            Platform.runLater(() -> this.OnServiceRunnerChannelComplete(result));
+        });
     }
 
     // UI Initialization
@@ -103,15 +123,20 @@ public class EntityController implements IYoutubeArchiverController<Object>
         var idColumn = new TableColumn<YoutubeArchiverViewBase, String>("Id");
         var titleColumn = new TableColumn<YoutubeArchiverViewBase, String>("Name");
         var dateCreatedColumn = new TableColumn<YoutubeArchiverViewBase, Instant>("Date Created");
-        var dateModifiedColumn  =  new TableColumn<YoutubeArchiverViewBase, Instant>("Date Modified");
+        var dateModifiedColumn = new TableColumn<YoutubeArchiverViewBase, Instant>("Date Modified");
         var dateDeletedColumn = new TableColumn<YoutubeArchiverViewBase, Instant>("Date Deleted");
         var linkColumn = new TableColumn<YoutubeArchiverViewBase, YoutubeArchiverViewBase>("Origin");
 
-        idColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().GetId()));
-        titleColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().GetName()));
-        dateCreatedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue().getDateCreated()));
-        dateModifiedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue().getDateModified()));
-        dateDeletedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue().getDateDeleted()));
+        idColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()
+                                                                          .GetId()));
+        titleColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()
+                                                                             .GetName()));
+        dateCreatedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue()
+                                                                                            .getDateCreated()));
+        dateModifiedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue()
+                                                                                             .getDateModified()));
+        dateDeletedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue()
+                                                                                            .getDateDeleted()));
         linkColumn.setCellValueFactory(data -> new SimpleObjectProperty<YoutubeArchiverViewBase>(data.getValue()));
 
         idColumn.setCellFactory(column -> new ReadonlyStringTableCell());
@@ -123,45 +148,57 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
         linkColumn.setId("linkColumn");
 
-        this.entityTableView.getColumns().addAll(idColumn, titleColumn, dateCreatedColumn, dateModifiedColumn, linkColumn);
+        this.entityTableView.getColumns()
+                            .addAll(idColumn, titleColumn, dateCreatedColumn, dateModifiedColumn, linkColumn);
         this.entityTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         this.entityTableView.setItems(this.tableViewListSource);
 
         // Row Events:  Naviate to Entity Tab
-        this.entityTableView.setRowFactory(data ->
-        {
-            var row = new TableRow<YoutubeArchiverViewBase>();
+        this.entityTableView
+            .setRowFactory(data ->
+           {
+               var row = new TableRow<YoutubeArchiverViewBase>();
 
-            row.setOnMouseClicked(event ->
-            {
-                // Double Click
-                if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2)
-                    CreateEntityTab(row.getItem());
-            });
+               row.setOnMouseClicked(event ->
+                                     {
+                                         // Double Click
+                                         if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2)
+                                             CreateEntityTab(row.getItem());
+                                     });
 
-            return row;
-        });
+               return row;
+           });
 
         // Youtube Archiver: Channels, Videos, ...
         //
-        this.rootItem.getChildren().add(this.channelsItem);
-        this.rootItem.getChildren().add(this.videosItem);
-        this.rootItem.getChildren().add(this.usersItem);
-        this.rootItem.getChildren().add(this.userGroupsItem);
-        this.rootItem.getChildren().add(this.liveChatsItem);
-        this.rootItem.getChildren().add(this.commentsItem);
-        this.rootItem.getChildren().add(this.commentHistoryItem);
-        this.rootItem.getChildren().add(this.localCommentsItem);
+        this.rootItem.getChildren()
+                     .add(this.channelsItem);
+        this.rootItem.getChildren()
+                     .add(this.videosItem);
+        this.rootItem.getChildren()
+                     .add(this.usersItem);
+        this.rootItem.getChildren()
+                     .add(this.userGroupsItem);
+        this.rootItem.getChildren()
+                     .add(this.liveChatsItem);
+        this.rootItem.getChildren()
+                     .add(this.commentsItem);
+        this.rootItem.getChildren()
+                     .add(this.commentHistoryItem);
+        this.rootItem.getChildren()
+                     .add(this.localCommentsItem);
 
         // UI Settings
         this.rootItem.setExpanded(true);
 
         // Tree View UI Interaction
-        this.entityTreeView.setOnMouseClicked(event ->
+        this.entityTreeView
+            .setOnMouseClicked(event ->
         {
             // Single Click:  Open Entity List (sets current entity type)
             if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 1)
-                OnTreeViewSingleClick(this.entityTreeView.getSelectionModel().getSelectedItem());
+                OnTreeViewSingleClick(this.entityTreeView.getSelectionModel()
+                                                         .getSelectedItem());
         });
 
         this.entityTreeView.setRoot(this.rootItem);
@@ -201,8 +238,8 @@ public class EntityController implements IYoutubeArchiverController<Object>
         this.searchAutocompleteList = new ListView<>();
         this.searchAutocomplete = new Popup();
         this.searchAutocomplete
-            .getContent()
-            .add(this.searchAutocompleteList);
+                .getContent()
+                .add(this.searchAutocompleteList);
 
         this.searchAutocomplete.setAutoHide(true);
 
@@ -227,35 +264,36 @@ public class EntityController implements IYoutubeArchiverController<Object>
             if (this.searchKeywordFound && event.getCode() == KeyCode.TAB)
             {
                 this.searchInputField.setText(this.searchKeyword);
-                this.searchInputField.positionCaret(this.searchInputField.getText().length());
+                this.searchInputField.positionCaret(this.searchInputField.getText()
+                                                                         .length());
                 event.consume();
             }
         });
         this.searchInputField
-            .setOnKeyTyped(event ->
-            {
-                // Procedure:
-                //
-                // 0) Check for autocomplete (if showing, return)
-                // 1) Check for current ghost hint word:  filter, user, ...
-                // 2) Check for key character(s) for autocomplete
-                //
-                // Create autocomplete popup or just show ghost characters depending
-                // on what the user is doing.
-                //
-                var newValue = this.searchInputField.getText() + event.getText();
+                .setOnKeyTyped(event ->
+                               {
+                                   // Procedure:
+                                   //
+                                   // 0) Check for autocomplete (if showing, return)
+                                   // 1) Check for current ghost hint word:  filter, user, ...
+                                   // 2) Check for key character(s) for autocomplete
+                                   //
+                                   // Create autocomplete popup or just show ghost characters depending
+                                   // on what the user is doing.
+                                   //
+                                   var newValue = this.searchInputField.getText() + event.getText();
 
-                if (newValue.isEmpty())
-                {
-                    this.searchGhostField.setText("");
-                    return;
-                }
+                                   if (newValue.isEmpty())
+                                   {
+                                       this.searchGhostField.setText("");
+                                       return;
+                                   }
 
-                // Autocomplete (showing)
-                if (this.searchAutocomplete.isShowing())
-                    return;
+                                   // Autocomplete (showing)
+                                   if (this.searchAutocomplete.isShowing())
+                                       return;
 
-                // Key Characters:  Apply ghost text for (tab, ...)
+                                   // Key Characters:  Apply ghost text for (tab, ...)
 //                if (event.getCharacter().equals(":"))
 //                {
 //                    var bounds = this.searchInputField.localToScreen(this.searchInputField.getBoundsInLocal());
@@ -267,40 +305,42 @@ public class EntityController implements IYoutubeArchiverController<Object>
 //                    return;
 //                }
 
-                String match = this.searchSuggestions
-                                   .stream()
-                                   .filter(s -> s.startsWith(newValue.toLowerCase()))
-                                   .findFirst()
-                                   .orElse("");
+                                   String match = this.searchSuggestions
+                                           .stream()
+                                           .filter(s -> s.startsWith(newValue.toLowerCase()))
+                                           .findFirst()
+                                           .orElse("");
 
-                // Preserve user's casing for the typed portion
-                if (!match.isEmpty())
-                {
-                    this.searchGhostField.setText(newValue + match.substring(newValue.length()));
-                    this.searchKeyword = match;
-                    this.searchKeywordFound = true;
-                }
-                else
-                {
-                    this.searchGhostField.setText("");
-                    this.searchKeywordFound = false;
-                    this.searchKeyword = "";
-                }
-            });
+                                   // Preserve user's casing for the typed portion
+                                   if (!match.isEmpty())
+                                   {
+                                       this.searchGhostField.setText(newValue + match.substring(newValue.length()));
+                                       this.searchKeyword = match;
+                                       this.searchKeywordFound = true;
+                                   }
+                                   else
+                                   {
+                                       this.searchGhostField.setText("");
+                                       this.searchKeywordFound = false;
+                                       this.searchKeyword = "";
+                                   }
+                               });
 
         // Accept hint when pressing TAB or RIGHT arrow
         this.searchInputField
-            .setOnKeyPressed(event ->
-            {
-                if ((event.getCode() == KeyCode.TAB ||
-                     event.getCode() == KeyCode.RIGHT) &&
-                    !this.searchGhostField.getText().isEmpty())
-                {
-                    this.searchInputField.setText(this.searchGhostField.getText());
-                    this.searchInputField.positionCaret(this.searchInputField.getText().length());
-                    event.consume();
-                }
-            });
+                .setOnKeyPressed(event ->
+                                 {
+                                     if ((event.getCode() == KeyCode.TAB ||
+                                             event.getCode() == KeyCode.RIGHT) &&
+                                             !this.searchGhostField.getText()
+                                                                   .isEmpty())
+                                     {
+                                         this.searchInputField.setText(this.searchGhostField.getText());
+                                         this.searchInputField.positionCaret(this.searchInputField.getText()
+                                                                                                  .length());
+                                         event.consume();
+                                     }
+                                 });
     }
 
     public void getMyChannelsClicked(ActionEvent actionEvent)
@@ -340,39 +380,36 @@ public class EntityController implements IYoutubeArchiverController<Object>
 //        }
     }
 
-    public void getVideoClicked(ActionEvent actionEvent)
+    public void getVideoClicked(ActionEvent actionEvent) throws Exception
     {
-        try
-        {
-            // Model
-            var model = new TextFieldDialogModel("text-field-dialog-view.fxml",
-                                                 "",
-                                                 "Video URL",
-                                                 "Add Youtube Video",
-                                                 "Copy the video URL from the Youtube video you wish to import here");
+        var dialogResult = this.dialogSequenceService.GetVideoDialogSequence();
 
-            // Show Modal
-            this.dialogService.ShowModalDialog(model);
-
-//            // Youtube Url Parser
-//            var parser = new YoutubeUrlParser();
-//
-//            // -> Result
-//            if (model.getConfirm() && parser.ParseVideoId(model.GetText()))
-//            {
-//                // -> yt-dlp (get channel video list)
-//                var request = new YoutubeDownloaderRequest();
-//                request.runType = YoutubeDownloaderRunType.VideoMetadata;
-//                request.videoId = parser.GetResult();
-//
-//                // -> Async Request -> YoutubeArchiverService (see EventAggregator)
-//                this.youtubeDownloaderService.ExecuteRequestAsync(request);
-//            }
-        }
-        catch (Exception e)
+        // Confirm Get Video
+        if (dialogResult.result)
         {
-            throw new IllegalStateException("Unable to show modal dialog", e);
+            this.dialogService.ShowDialog(new DialogLoadingModel("Executing Service Runner"));
+            this.youtubeArchiverService.ExecuteVideoServiceRunner(dialogResult.userData, true);
         }
+    }
+
+    // -> Service Runner Channel
+    private void OnServiceRunnerChannelComplete(ServiceRunnerResult<ChannelView> result)
+    {
+        if (this.dialogService.IsShowingDialogAsync())
+            this.dialogService.CloseDialog();
+
+        // -> Re-Initialize
+        InitializeEntityData();
+    }
+
+    // -> Service Runner Video
+    private void OnServiceRunnerVideoComplete(ServiceRunnerResult<VideoView> result)
+    {
+        if (this.dialogService.IsShowingDialogAsync())
+            this.dialogService.CloseDialog();
+
+        // -> Re-Initialize
+        InitializeEntityData();
     }
 
     private void OnTreeViewSingleClick(TreeItem<EntityTreeCellData> treeItem)
@@ -384,30 +421,30 @@ public class EntityController implements IYoutubeArchiverController<Object>
         if (treeItem == this.channelsItem)
             this.currentEntityType = ChannelView.class;
 
-        // Videos
+            // Videos
         else if (treeItem == this.videosItem)
             this.currentEntityType = VideoView.class;
 
-        // Users
+            // Users
         else if (treeItem == this.usersItem)
             this.currentEntityType = UserView.class;
 
-        // User Groups
+            // User Groups
         else if (treeItem == this.userGroupsItem)
             this.currentEntityType = UserGroupView.class;
 
         else if (treeItem == this.liveChatsItem)
             this.currentEntityType = LiveChatView.class;
 
-        // Comments
+            // Comments
         else if (treeItem == this.commentsItem)
             this.currentEntityType = CommentView.class;
 
-        // Local Comments
+            // Local Comments
         else if (treeItem == this.localCommentsItem)
             this.currentEntityType = LocalCommentView.class;
 
-        // Historical Comments
+            // Historical Comments
         else if (treeItem == this.commentHistoryItem)
             this.currentEntityType = CommentHistoricalView.class;
 
@@ -433,14 +470,16 @@ public class EntityController implements IYoutubeArchiverController<Object>
             var payload = this.youtubeArchiverService.GetChannelModel(entity.GetId());
 
             // -> Publish
-            EventAggregator.GetEvent(LoadChannelTabEvent.class).Publish(payload);
+            EventAggregator.GetEvent(LoadChannelTabEvent.class)
+                           .Publish(payload);
         }
         if (entity.getClass() == VideoView.class)
         {
             var payload = this.youtubeArchiverService.GetVideoModel(entity.GetId());
 
             // -> Publish
-            EventAggregator.GetEvent(LoadVideoTabEvent.class).Publish(payload);
+            EventAggregator.GetEvent(LoadVideoTabEvent.class)
+                           .Publish(payload);
         }
     }
 
@@ -467,13 +506,13 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
         // Total
         this.rootItem.getValue().countTotal = channelCount +
-                                              videoCount +
-                                              userCount +
-                                              userGroupCount +
-                                              liveChatCount +
-                                              commentCount +
-                                              commentHistoricalCount +
-                                              commentLocalCount;
+                videoCount +
+                userCount +
+                userGroupCount +
+                liveChatCount +
+                commentCount +
+                commentHistoricalCount +
+                commentLocalCount;
 
         // JavaFX Refresh:  TODO: Unsure what their model is for "refreshing" since there were not many
         //                  TODO: methods on Scene, or Stage for refreshing...

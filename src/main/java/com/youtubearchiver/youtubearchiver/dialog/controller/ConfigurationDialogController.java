@@ -1,23 +1,18 @@
 package com.youtubearchiver.youtubearchiver.dialog.controller;
 
-import YoutubeArchiverDatabase.DatabaseModel.Language;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
-import YoutubeArchiverDatabase.Utility.ApplicationData;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel;
-import com.youtubearchiver.youtubearchiver.ui.DurationPicker;
 import com.youtubearchiver.youtubearchiver.ui.FolderPickerField;
 import com.youtubearchiver.youtubearchiver.ui.RevealablePasswordField;
-import javafx.collections.FXCollections;
+import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerControl;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
-
-import java.time.Duration;
-import java.util.Arrays;
-import java.util.Locale;
 
 public class ConfigurationDialogController extends DialogControllerBase<ConfigurationDialogModel>
 {
@@ -32,17 +27,8 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
     @FXML FolderPickerField dataDirectory;
     @FXML TextField googleApiKey;
 
-    @FXML DurationPicker attemptFrequency;
-    @FXML Spinner<Integer> attemptRetryLimit;
-    @FXML CheckBox includeComments;
-    @FXML CheckBox includeLiveChat;
-    @FXML CheckBox includeFormatInfo;
-    @FXML CheckBox includeSubtitleInfo;
-    @FXML CheckBox downloadMedia;
-    @FXML CheckBox downloadAsAudio;
-    @FXML CheckBox embedSubtitles;
-    @FXML ComboBox<String> subtitleLanguage;
-    @FXML ComboBox<String> subtitleFormat;
+    @FXML ServiceRunnerControl serviceRunner;
+    @FXML Tab serviceRunnerTab;
 
     public ConfigurationDialogModel model;
 
@@ -58,6 +44,9 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
         // UI-Only Code here!  Accessing the model won't work until it's been initialized.
 
         this.showDatabasePasswordButton.setSelected(false);
+
+        // Service Runner: ICustomControl -> LoadFXML
+        this.serviceRunner.LoadFXML();
     }
 
 
@@ -70,41 +59,8 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
         // Our model is now ready
         this.model = this.GetModel();
 
-        // Language ISO / Subtitles (yt-dlp)
-        var languages = this.youtubeEntityService.GetEntities(Language.class);
-        var subtitleFormats = ApplicationData.GetSubtitleFormats();
-
-        this.subtitleFormat.setItems(FXCollections.observableList(Arrays.stream(subtitleFormats).toList()));
-        this.subtitleLanguage.setItems(FXCollections.observableList(languages.stream().map(Language::GetName).sorted().toList()));
-
-        // Initialize to current language
-        var currentLanguage = Locale.getDefault().getLanguage();
-        var languageMatch = languages.stream().filter(item -> item.getIso6391().equals(currentLanguage)).findFirst();
-
-        languageMatch.ifPresent(language -> this.subtitleLanguage.setValue(language.GetName()));
-
-        this.subtitleFormat.setValue(subtitleFormats[0]);
-
-        // Attempt Retry Limit
-        this.attemptRetryLimit
-            .valueProperty()
-            .addListener((observable, oldValue, newValue) ->
-        {
-            this.model.configuration.defaultRunnerOptions.setAttemptFrequencySeconds(newValue);
-        });
-
-        this.attemptRetryLimit
-            .setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 5, this.model.configuration.defaultRunnerOptions.getAttemptRetryCount()));
-
-        // Attempt Frequency
-        this.attemptFrequency.durationProperty.set(Duration.ofSeconds(this.model.configuration.defaultRunnerOptions.getAttemptFrequencySeconds()));
-
-        this.attemptFrequency
-            .durationProperty
-            .addListener((observable, oldValue, newValue) ->
-            {
-                this.model.configuration.defaultRunnerOptions.setAttemptFrequencySeconds((int)newValue.toSeconds());
-            });
+        // Service Runner Control:  Model initialization
+        this.serviceRunner.Initialize(model.configuration.defaultVideoRunner);
     }
     public void OnShowDatabasePasswordClicked(ActionEvent actionEvent)
     {
@@ -117,5 +73,11 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
 
         else
             fontIcon.setIconCode(FontAwesome.EYE_SLASH);
+    }
+
+    @Override
+    public void Dispose()
+    {
+        this.serviceRunner.Dispose();
     }
 }

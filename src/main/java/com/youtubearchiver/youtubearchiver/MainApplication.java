@@ -1,18 +1,21 @@
 package com.youtubearchiver.youtubearchiver;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerType;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Logging.LogLevel;
 import YoutubeArchiverDatabase.Logging.LogMessage;
+import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
+import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Service.YoutubeServiceRunner;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.*;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
-import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -41,6 +44,7 @@ public class MainApplication extends Application
     private ControllerFactory controllerFactory;
     private MainViewService mainViewService;
     private DialogService dialogService;
+    private DialogSequenceService dialogSequenceService;
     private YoutubeEntityService youtubeEntityService;
     private YoutubeServiceRunner youtubeServiceRunner;
     private YoutubeDownloaderService youtubeDownloaderService;
@@ -62,7 +66,8 @@ public class MainApplication extends Application
         EventAggregator.RegisterEvent(new LoadVideoTabEvent());
         EventAggregator.RegisterEvent(new LogMessageEvent());
         EventAggregator.RegisterEvent(new DatabaseChangedEvent());
-        EventAggregator.RegisterEvent(new YoutubeEntityResultEvent());
+        EventAggregator.RegisterEvent(new ServiceRunnerVideoCompleteEvent());
+        EventAggregator.RegisterEvent(new ServiceRunnerChannelCompleteEvent());
 
         // *** Log4j Initialization Complete ***
 
@@ -82,16 +87,15 @@ public class MainApplication extends Application
             this.configuration = mapper.reader()
                                        .forType(YoutubeArchiverConfiguration.class)
                                        .readValue(fileContents);
-
-            // Verify data
-            // ApplicationHelpers.Log(LogMessage.Info("Youtube Archiver Configuration:  " + this.configuration));
-
             // Defaults
             if (this.configuration.youtubeDataDirectory.isBlank())
             {
                 this.configuration.youtubeDataDirectory = CONFIGURATION_YOUTUBE_DATA_DIR_DEFAULT;
                 ApplicationHelpers.Log(new LogMessage(String.format("Youtube Data Directory (not found):  defaulting to %1s", this.configuration.youtubeDataDirectory), LogLevel.Error, null));
             }
+
+            // Service Runner Defaults:  The configuration service runner types have to be loaded after
+            //                           the entity service is initialized
 
             // Data Directories:  youtubeDataDirectory
             var youtubeDataDirectory = ApplicationHelpers.ResolvePath(this.configuration.youtubeDataDirectory);
@@ -138,12 +142,15 @@ public class MainApplication extends Application
         this.youtubeDownloaderService = new YoutubeDownloaderService();
         this.youtubeEntityService = new YoutubeEntityService();
         this.youtubeServiceRunner = new YoutubeServiceRunner(this.youtubeDownloaderService, this.youtubeEntityService);
-        this.youtubeArchiverService = new YoutubeArchiverService(this.mainViewService,this.youtubeEntityService);
+        this.youtubeArchiverService = new YoutubeArchiverService(this.configuration, this.mainViewService,this.youtubeEntityService, this.youtubeServiceRunner);
+
+        this.dialogSequenceService = new DialogSequenceService(this.youtubeEntityService, this.dialogService);
 
         IocContainer.Set(YoutubeArchiverConfiguration.class, this.configuration);
         IocContainer.Set(ControllerFactory.class, this.controllerFactory);
         IocContainer.Set(MainViewService.class, this.mainViewService);
         IocContainer.Set(DialogService.class, this.dialogService);
+        IocContainer.Set(DialogSequenceService.class, this.dialogSequenceService);
         IocContainer.Set(YoutubeDownloaderService.class, this.youtubeDownloaderService);
         IocContainer.Set(YoutubeServiceRunner.class, this.youtubeServiceRunner);
         IocContainer.Set(YoutubeEntityService.class, this.youtubeEntityService);
@@ -153,6 +160,24 @@ public class MainApplication extends Application
         this.youtubeDownloaderService.Initialize(this.configuration);
         this.youtubeEntityService.Initialize(this.configuration);
         this.youtubeArchiverService.Initialize(this.configuration);
+
+        // Service Runner Defaults
+        var serviceRunnerTypes = this.youtubeEntityService.GetEntities(ServiceRunnerType.class);
+
+        var videoRunnerType = serviceRunnerTypes.stream().filter(item -> item.getName().equals(ServiceRunnerTypes.Video.getName())).findFirst();
+        var channelRunnerType = serviceRunnerTypes.stream().filter(item -> item.getName().equals(ServiceRunnerTypes.Channel.getName())).findFirst();
+
+        if (videoRunnerType.isEmpty() ||
+            channelRunnerType.isEmpty())
+        {
+            var alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Initialization Error:  Service Runner Types invalid. Please check database was installed properly.");
+
+            System.exit(1);
+        }
+
+        this.configuration.defaultVideoRunner.setServiceRunnerTypeId(videoRunnerType.get().getId());
+        this.configuration.defaultChannelRunner.setServiceRunnerTypeId(channelRunnerType.get().getId());
 
         // -> Main View (load)
         var parent = this.mainViewService.LoadMainView(null);

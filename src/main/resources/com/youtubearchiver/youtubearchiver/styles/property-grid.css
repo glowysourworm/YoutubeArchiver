@@ -1,0 +1,11 @@
+.grid-pane .even-row-region {
+    -fx-background-color: #ffffff;
+}
+
+.grid-pane .odd-row-region {
+    -fx-background-color: #f2f4f8;
+}
+/* Label, Text, CheckBox */
+.grid-pane .label {
+    -fx-alignment: top-center;
+}

@@ -11,7 +11,7 @@
 
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
-            stylesheets="@style.css"
+            stylesheets="@styles/entity-view.css"
             fx:controller="com.youtubearchiver.youtubearchiver.controller.EntityController">
 
 

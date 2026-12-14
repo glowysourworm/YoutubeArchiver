@@ -12,7 +12,7 @@
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:id="layoutRoot"
-            stylesheets="@style.css"
+            stylesheets="@styles/style.css"
             styleClass="video-view"
             fx:controller="com.youtubearchiver.youtubearchiver.controller.VideoController"
             prefHeight="400.0" prefWidth="600.0">

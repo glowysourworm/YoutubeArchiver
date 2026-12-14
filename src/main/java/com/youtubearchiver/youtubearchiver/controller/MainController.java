@@ -3,15 +3,19 @@ package com.youtubearchiver.youtubearchiver.controller;
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
+import com.youtubearchiver.youtubearchiver.MainViewService;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.LoadChannelTabEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadVideoTabEvent;
-import com.youtubearchiver.youtubearchiver.MainViewService;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.SplitPane;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
@@ -55,7 +59,11 @@ public class MainController implements IYoutubeArchiverController<Object>
         this.showingOutput = true;
 
         // Status Message
-        EventAggregator.GetEvent(LogMessageEvent.class).Subscribe(message -> this.statusBar.setText(message));
+        EventAggregator.GetEvent(LogMessageEvent.class)
+                       .Subscribe(message ->
+        {
+            Platform.runLater(() -> this.statusBar.setText(message));
+        });
     }
 
     @FXML

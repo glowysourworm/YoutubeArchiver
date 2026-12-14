@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import com.youtubearchiver.youtubearchiver.ui.DurationPicker?>
 <?import com.youtubearchiver.youtubearchiver.ui.FolderPickerField?>
 <?import com.youtubearchiver.youtubearchiver.ui.RevealablePasswordField?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerControl?>
+
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.ConfigurationDialogController"
@@ -67,53 +68,8 @@
             </GridPane>
         </Tab>
 
-        <Tab text="Service Runner (defaults)" closable="false">
-            <GridPane>
-
-                <columnConstraints>
-                    <ColumnConstraints minWidth="200" maxWidth="200" />
-                    <ColumnConstraints hgrow="ALWAYS"  />
-                </columnConstraints>
-                <rowConstraints>
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                </rowConstraints>
-
-                <Label text="Attempt Frequency" />
-                <Label text="Attempt Retry Limit" GridPane.rowIndex="1" />
-                <Label text="Include Comments" GridPane.rowIndex="2" />
-                <Label text="Include Live Chats" GridPane.rowIndex="3" />
-                <Label text="Include Format (information)" GridPane.rowIndex="4" />
-                <Label text="Include Subtitle (information)" GridPane.rowIndex="5" />
-                <Label text="Download Media (Video / Audio)" GridPane.rowIndex="6" />
-                <Label text="Download Media As Audio Only" GridPane.rowIndex="7" />
-                <Label text="Embed Subtitles" GridPane.rowIndex="8" />
-                <Label text="Subtitle Language (default)" GridPane.rowIndex="9" />
-                <Label text="Subtitle Format (default)" GridPane.rowIndex="10" />
-
-
-                <DurationPicker fx:id="attemptFrequency" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                <Spinner fx:id="attemptRetryLimit" editable="true" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                <CheckBox fx:id="includeComments"  GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                <CheckBox fx:id="includeLiveChat"  GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                <CheckBox fx:id="includeFormatInfo"  GridPane.columnIndex="1" GridPane.rowIndex="4" />
-                <CheckBox fx:id="includeSubtitleInfo"  GridPane.columnIndex="1" GridPane.rowIndex="5" />
-                <CheckBox fx:id="downloadMedia"  GridPane.columnIndex="1" GridPane.rowIndex="6" />
-                <CheckBox fx:id="downloadAsAudio"  GridPane.columnIndex="1" GridPane.rowIndex="7" />
-                <CheckBox fx:id="embedSubtitles"  GridPane.columnIndex="1" GridPane.rowIndex="8" />
-                <ComboBox fx:id="subtitleLanguage"  GridPane.columnIndex="1" GridPane.rowIndex="9" />
-                <ComboBox fx:id="subtitleFormat"  GridPane.columnIndex="1" GridPane.rowIndex="10" />
-
-            </GridPane>
+        <Tab fx:id="serviceRunnerTab" text="Service Runner (defaults)" closable="false">
+            <ServiceRunnerControl fx:id="serviceRunner" />
         </Tab>
     </TabPane>
 

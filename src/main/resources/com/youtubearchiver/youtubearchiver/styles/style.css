@@ -1,0 +1,13 @@
+/* FontIcon: ikonli (also) */
+.icon-button {
+    -fx-icon-size: 32px;
+    -fx-fill: lightgray;
+    -fx-cursor: hand;
+}
+.icon-button:hover {
+    -fx-fill: dodgerblue;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: white;
+}

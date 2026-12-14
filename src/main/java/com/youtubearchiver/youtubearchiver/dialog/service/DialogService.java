@@ -4,7 +4,9 @@ import com.youtubearchiver.youtubearchiver.ControllerFactory;
 import com.youtubearchiver.youtubearchiver.MainApplication;
 import com.youtubearchiver.youtubearchiver.dialog.controller.DialogControllerBase;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogModelBase;
+import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 import javafx.event.ActionEvent;
+import javafx.event.Event;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -15,15 +17,66 @@ public class DialogService
 {
     private final ControllerFactory controllerFactory;
     private final Stage primaryStage;
+    private Stage dialogStage;
+
+    private boolean showingDialogAsync;
 
     public DialogService(ControllerFactory controllerFactory, Stage primaryStage)
     {
         this.controllerFactory = controllerFactory;
         this.primaryStage = primaryStage;
+        this.dialogStage = null;
+        this.showingDialogAsync = false;
+    }
+
+    public <T extends DialogModelBase> DialogControllerBase<T> ShowDialog(T model) throws Exception
+    {
+        try
+        {
+            // Checks Dialog State
+            var controller = CreateDialog(model, true);
+
+            this.dialogStage.show();
+            this.showingDialogAsync = true;
+
+            // Controller will give access to data model
+            return (DialogControllerBase<T>)controller;
+        }
+        catch (Exception e)
+        {
+            throw new IllegalStateException(e);
+        }
+    }
+    public boolean IsShowingDialogAsync()
+    {
+        return this.showingDialogAsync;
+    }
+    public void CloseDialog()
+    {
+        if (this.dialogStage == null || !this.showingDialogAsync)
+            throw new IllegalStateException("Not currently showing dialog. Another dialog must not have been closed properly.");
+
+        this.dialogStage.close();
+        this.showingDialogAsync = false;
     }
 
     public <T extends DialogModelBase> DialogControllerBase<T> ShowModalDialog(T model) throws Exception
     {
+        // Checks Dialog State
+        var controller = CreateDialog(model, false);
+
+        this.dialogStage.showAndWait();
+        this.dialogStage = null;
+
+        // Controller will give access to data model
+        return (DialogControllerBase<T>)controller;
+    }
+
+    private <T extends DialogModelBase> DialogControllerBase<T> CreateDialog(T model, boolean hideButtons) throws Exception
+    {
+        if (this.showingDialogAsync || this.dialogStage != null)
+            throw new IllegalStateException("Currently showing another dialog window. Please close the current before opening another dialog.");
+
         // Procedure:  This is simulating an inheritance pattern for the View/Model/Controller dialog
         //             service.
         //
@@ -46,23 +99,23 @@ public class DialogService
         //        dialog event buttons here in this method.
         //
 
-        var loader = new FXMLLoader(MainApplication.class.getResource("dialog-view-base.fxml"));
+        var loader = new FXMLLoader(MainApplication.class.getResource(ApplicationViewNames.DialogViewBase));
         var loaderChild = new FXMLLoader(MainApplication.class.getResource(model.getViewName()));
 
         // Dialog Controller:  Must use child controller to get inheritance
         //                     along with the view "inheritance" pattern!
         //
         loaderChild.setControllerFactory(type ->
-        {
-            try
-            {
-                return this.controllerFactory.CreateController(type);
-            }
-            catch (Exception e)
-            {
-                throw new RuntimeException(e);
-            }
-        });
+                                         {
+                                             try
+                                             {
+                                                 return this.controllerFactory.CreateController(type);
+                                             }
+                                             catch (Exception e)
+                                             {
+                                                 throw new RuntimeException(e);
+                                             }
+                                         });
 
 
         var childRoot = (Parent)loaderChild.load();
@@ -83,32 +136,43 @@ public class DialogService
         controller.InitializeDialog();
 
         // Finally, show window
-        Stage dialogStage = new Stage();
-        dialogStage.setTitle(model.getTitle());
-        dialogStage.setScene(new Scene(root));
-        dialogStage.setResizable(false);
+        this.dialogStage = new Stage();
+        this.dialogStage.setTitle(model.getTitle());
+        this.dialogStage.setScene(new Scene(root));
+        this.dialogStage.setResizable(false);
 
         // Confirm / Cancel
         var okButton = root.lookup("#OkButton");
         var cancelButton=  root.lookup("#CancelButton");
 
-        okButton.addEventHandler(ActionEvent.ACTION,  event ->
+        // Regular Use
+        if (!hideButtons)
         {
-            model.setConfirm(true);
-            dialogStage.close();
-        });
-        cancelButton.addEventHandler(ActionEvent.ACTION,  event ->
+            okButton.addEventHandler(ActionEvent.ACTION,  event ->
+            {
+                model.setConfirm(true);
+                dialogStage.close();
+            });
+            cancelButton.addEventHandler(ActionEvent.ACTION,  event ->
+            {
+                model.setCancel(true);
+                dialogStage.close();
+            });
+        }
+
+        // Loading
+        else
         {
-            model.setCancel(true);
-            dialogStage.close();
-        });
+            okButton.setVisible(false);
+            cancelButton.setVisible(false);
+
+            // Prevents the stage from closing
+            this.dialogStage.setOnCloseRequest(Event::consume);
+        }
 
         // Block interaction with other windows in the app
-        dialogStage.initModality(Modality.APPLICATION_MODAL);
-        dialogStage.initOwner(this.primaryStage);
-        dialogStage.showAndWait();
-
-
+        this.dialogStage.initModality(Modality.APPLICATION_MODAL);
+        this.dialogStage.initOwner(this.primaryStage);
 
         // Controller will give access to data model
         return (DialogControllerBase<T>)controller;

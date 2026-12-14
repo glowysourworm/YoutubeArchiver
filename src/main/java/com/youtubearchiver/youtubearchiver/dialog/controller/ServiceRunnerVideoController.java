@@ -1,0 +1,50 @@
+package com.youtubearchiver.youtubearchiver.dialog.controller;
+
+import YoutubeArchiverDatabase.Service.YoutubeEntityService;
+import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
+import com.youtubearchiver.youtubearchiver.dialog.model.ServiceRunnerDialogModel;
+import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerControl;
+import javafx.fxml.FXML;
+
+public class ServiceRunnerVideoController extends DialogControllerBase<ServiceRunnerDialogModel>
+{
+    // Readonly Services
+    private final YoutubeEntityService youtubeEntityService;
+
+    @FXML ServiceRunnerControl serviceRunnerControl;
+
+    // Primary Model
+    private ServiceRunnerDialogModel model;
+
+    @IocConstructor
+    public ServiceRunnerVideoController(YoutubeEntityService youtubeEntityService)
+    {
+        super();
+
+        this.youtubeEntityService = youtubeEntityService;
+    }
+
+    @FXML
+    public void initialize()
+    {
+        this.serviceRunnerControl.LoadFXML();
+    }
+
+    @Override
+    public void InitializeDialog()
+    {
+        super.InitializeDialog();
+
+        // Our model is now ready
+        var model = this.GetModel();
+
+        // Initialize Custom Control (model)
+        this.serviceRunnerControl.Initialize(model.serviceRunner);
+    }
+
+    @Override
+    public void Dispose()
+    {
+        this.serviceRunnerControl.Dispose();
+    }
+}

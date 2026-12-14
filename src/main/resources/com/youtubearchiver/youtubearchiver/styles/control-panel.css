@@ -1,0 +1,29 @@
+.control-panel {
+    -fx-background-color: rgba(0, 0, 0, 0.5);
+    -fx-background-radius: 10;
+}
+.control-panel .label {
+    -fx-text-fill: white;
+    -fx-font-size: 12;
+}
+.control-panel .text {
+    -fx-fill: white;
+}
+
+/* Main container */
+.control-panel .progress-bar {
+    /* -fx-pref-height: 20px; */
+}
+
+/* Background track */
+.control-panel .progress-bar .track {
+    -fx-background-color: #e0e0e0;
+    -fx-background-radius: 3px;
+}
+
+/* Moving progress fill */
+.control-panel .progress-bar .bar {
+    -fx-background-color: dodgerblue;
+    -fx-background-radius: 3px;
+    -fx-padding:0;
+}

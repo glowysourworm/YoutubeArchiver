@@ -6,6 +6,7 @@ import com.youtubearchiver.youtubearchiver.controller.VideoController;
 import com.youtubearchiver.youtubearchiver.model.ChannelModel;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.model.VideoModel;
+import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 
@@ -15,10 +16,6 @@ import java.util.HashMap;
 public class MainViewService
 {
     private final ControllerFactory controllerFactory;
-
-    private final String MAIN_VIEW = "main-view.fxml";
-    private final String CHANNEL_VIEW = "channel-view.fxml";
-    private final String VIDEO_VIEW = "video-view.fxml";
 
     private final HashMap<ChannelController, Parent> channelViews;
     private final HashMap<VideoController, Parent> videoViews;
@@ -38,7 +35,7 @@ public class MainViewService
         try
         {
             // FXML Loader (main-view.fxml)
-            var fxmlLoader = new FXMLLoader(MainApplication.class.getResource(MAIN_VIEW));
+            var fxmlLoader = new FXMLLoader(MainApplication.class.getResource(ApplicationViewNames.MainView));
 
             // Controller Factory
             this.mainController = (MainController)this.controllerFactory.CreateController(MainController.class);
@@ -66,7 +63,7 @@ public class MainViewService
         try
         {
             // FXML Loader (main-view.fxml)
-            var fxmlLoader = new FXMLLoader(MainApplication.class.getResource(CHANNEL_VIEW));
+            var fxmlLoader = new FXMLLoader(MainApplication.class.getResource(ApplicationViewNames.ChannelView));
 
             // Controller Factory
             var controller = (ChannelController)this.controllerFactory.CreateController(ChannelController.class);
@@ -100,7 +97,7 @@ public class MainViewService
         try
         {
             // FXML Loader (main-view.fxml)
-            var fxmlLoader = new FXMLLoader(MainApplication.class.getResource(VIDEO_VIEW));
+            var fxmlLoader = new FXMLLoader(MainApplication.class.getResource(ApplicationViewNames.VideoView));
 
             // Controller Factory
             var controller = (VideoController)this.controllerFactory.CreateController(VideoController.class);

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.youtubearchiver.youtubearchiver.ui.DurationPicker?>
+<?import com.youtubearchiver.youtubearchiver.ui.NumberSpinner?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<fx:root xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml"
+         type="AnchorPane"
+         stylesheets="@styles/property-grid.css"
+         prefHeight="400.0" prefWidth="600.0">
+
+    <GridPane styleClass="grid-pane"
+              AnchorPane.bottomAnchor="0"
+              AnchorPane.topAnchor="0"
+              AnchorPane.leftAnchor="0"
+              AnchorPane.rightAnchor="0">
+
+        <columnConstraints>
+            <ColumnConstraints minWidth="200" maxWidth="200" />
+            <ColumnConstraints hgrow="ALWAYS"  />
+        </columnConstraints>
+        <rowConstraints>
+            <RowConstraints minHeight="32" maxHeight="32" />
+            <RowConstraints minHeight="32" maxHeight="32" />
+            <RowConstraints minHeight="32" maxHeight="32" />
+            <RowConstraints minHeight="32" maxHeight="32" />
+            <RowConstraints minHeight="32" maxHeight="32" />
+            <RowConstraints minHeight="32" maxHeight="32" />
+            <RowConstraints minHeight="32" maxHeight="32" />
+            <RowConstraints minHeight="32" maxHeight="32" />
+            <RowConstraints minHeight="32" maxHeight="32" />
+            <RowConstraints minHeight="32" maxHeight="32" />
+            <RowConstraints minHeight="32" maxHeight="32" />
+        </rowConstraints>
+
+        <Region styleClass="even-row-region" GridPane.columnSpan="2" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS" />
+        <Region styleClass="odd-row-region" GridPane.columnSpan="2" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" />
+        <Region styleClass="even-row-region" GridPane.columnSpan="2" GridPane.rowIndex="2" GridPane.hgrow="ALWAYS" />
+        <Region styleClass="odd-row-region" GridPane.columnSpan="2" GridPane.rowIndex="3" GridPane.hgrow="ALWAYS" />
+        <Region styleClass="even-row-region" GridPane.columnSpan="2" GridPane.rowIndex="4" GridPane.hgrow="ALWAYS" />
+        <Region styleClass="odd-row-region" GridPane.columnSpan="2" GridPane.rowIndex="5" GridPane.hgrow="ALWAYS" />
+        <Region styleClass="even-row-region" GridPane.columnSpan="2" GridPane.rowIndex="6" GridPane.hgrow="ALWAYS" />
+        <Region styleClass="odd-row-region" GridPane.columnSpan="2" GridPane.rowIndex="7" GridPane.hgrow="ALWAYS" />
+        <Region styleClass="even-row-region" GridPane.columnSpan="2" GridPane.rowIndex="8" GridPane.hgrow="ALWAYS" />
+        <Region styleClass="odd-row-region" GridPane.columnSpan="2" GridPane.rowIndex="9" GridPane.hgrow="ALWAYS" />
+        <Region styleClass="even-row-region" GridPane.columnSpan="2" GridPane.rowIndex="10" GridPane.hgrow="ALWAYS" />
+
+        <Label text="Attempt Frequency" />
+        <Label text="Attempt Retry Limit" GridPane.rowIndex="1" />
+        <Label text="Include Comments" GridPane.rowIndex="2" />
+        <Label text="Include Live Chats" GridPane.rowIndex="3" />
+        <Label text="Include Format (information)" GridPane.rowIndex="4" />
+        <Label text="Include Subtitle (information)" GridPane.rowIndex="5" />
+        <Label text="Download Media (Video / Audio)" GridPane.rowIndex="6" />
+        <Label text="Download Media As Audio Only" GridPane.rowIndex="7" />
+        <Label text="Embed Subtitles" GridPane.rowIndex="8" />
+        <Label text="Subtitle Language (default)" GridPane.rowIndex="9" />
+        <Label text="Subtitle Format (default)" GridPane.rowIndex="10" />
+
+
+        <DurationPicker fx:id="attemptFrequency" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS" />
+        <NumberSpinner fx:id="attemptRetryLimit" editable="true" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" />
+        <CheckBox fx:id="includeComments"  GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.hgrow="ALWAYS" />
+        <CheckBox fx:id="includeLiveChat"  GridPane.columnIndex="1" GridPane.rowIndex="3" GridPane.hgrow="ALWAYS" />
+        <CheckBox fx:id="includeFormatInfo"  GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.hgrow="ALWAYS" />
+        <CheckBox fx:id="includeSubtitleInfo"  GridPane.columnIndex="1" GridPane.rowIndex="5" GridPane.hgrow="ALWAYS" />
+        <CheckBox fx:id="downloadMedia"  GridPane.columnIndex="1" GridPane.rowIndex="6" GridPane.hgrow="ALWAYS" />
+        <CheckBox fx:id="downloadAsAudio"  GridPane.columnIndex="1" GridPane.rowIndex="7" GridPane.hgrow="ALWAYS" />
+        <CheckBox fx:id="embedSubtitles"  GridPane.columnIndex="1" GridPane.rowIndex="8" GridPane.hgrow="ALWAYS" />
+        <ComboBox fx:id="subtitleLanguage"  GridPane.columnIndex="1" GridPane.rowIndex="9" GridPane.hgrow="ALWAYS" />
+        <ComboBox fx:id="subtitleFormat"  GridPane.columnIndex="1" GridPane.rowIndex="10" GridPane.hgrow="ALWAYS" />
+
+    </GridPane>
+
+</fx:root>

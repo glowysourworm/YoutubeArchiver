@@ -1,0 +1,10 @@
+#deletedColumn .label,
+#deletedOnlineColumn .label
+{
+    -fx-alignment: center;
+}
+
+#linkColumn .label
+{
+    -fx-alignment: center-right;
+}
