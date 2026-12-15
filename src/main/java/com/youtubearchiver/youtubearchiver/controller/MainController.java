@@ -29,18 +29,11 @@ public class MainController implements IYoutubeArchiverController<Object>
     protected final MainViewService mainViewService;
     protected final DialogService dialogService;
 
-    // UI Elements (main-view.fxml)
-    //@FXML private TabPane mainTabPane;
-
     @FXML private Node entityView;
     @FXML private Node entityListView;
     @FXML private Node primaryOutputView;
     @FXML private Node serviceOutputView;
     @FXML private AnchorPane rootPane;
-
-
-    // UI Handling:  SnapFX Docking needs to be saved to file
-    private final SnapFX snapFX;
 
     // SnapFX
     private DockNode entityNode;
@@ -59,11 +52,19 @@ public class MainController implements IYoutubeArchiverController<Object>
 
         // Must wait for fxml code to compile (see @FXML initialize)
 
-        this.snapFX = new SnapFX();
+        // Event Aggregator
+        EventAggregator.GetEvent(LoadChannelTabEvent.class)
+                       .Subscribe(this::OnTabLoaded);
+        EventAggregator.GetEvent(LoadVideoTabEvent.class)
+                       .Subscribe(this::OnTabLoaded);
     }
 
     @FXML
     protected void initialize()
+    {
+    }
+
+    public void InitializeSnapFX(final SnapFX snapFX)
     {
         // SnapFX Docking
         this.entityNode = new DockNode(this.entityView, "Youtube Archiver (local)");
@@ -71,22 +72,15 @@ public class MainController implements IYoutubeArchiverController<Object>
         this.primaryOutputNode = new DockNode(this.primaryOutputView, "System Output");
         this.serviceOutputNode = new DockNode(this.serviceOutputView, "Service Runners");
 
-        this.entityNode.setFloatable(true);
-        this.entityListNode.setFloatable(true);
-        this.primaryOutputNode.setFloatable(true);
-        this.serviceOutputNode.setFloatable(true);
+        snapFX.getDockGraph().setRoot(this.entityNode);
+        snapFX.getDockGraph().dock(this.entityListNode, this.entityNode, DockPosition.RIGHT);
+        snapFX.getDockGraph().dock(this.primaryOutputNode, this.entityNode, DockPosition.BOTTOM);
+        snapFX.getDockGraph().dock(this.serviceOutputNode, this.primaryOutputNode, DockPosition.RIGHT);
 
-        this.snapFX.getDockGraph().setRoot(this.entityNode);
-        this.snapFX.getDockGraph().dock(this.entityListNode, this.entityNode, DockPosition.RIGHT);
-        this.snapFX.getDockGraph().dock(this.primaryOutputNode, this.entityNode, DockPosition.BOTTOM);
-        this.snapFX.getDockGraph().dock(this.serviceOutputNode, this.primaryOutputNode, DockPosition.RIGHT);
-
-        this.snapFX.setDropVisualizationMode(DockDropVisualizationMode.ALL_ZONES);
-
-        //this.snapFX.setLocked(true);
+        snapFX.setDropVisualizationMode(DockDropVisualizationMode.DEFAULT);
 
         // Build layout and set inside AnchorPane
-        var layout = this.snapFX.buildLayout();
+        var layout = snapFX.buildLayout();
 
         AnchorPane.setRightAnchor(layout, 0.0);
         AnchorPane.setBottomAnchor(layout, 0.0);
@@ -95,13 +89,8 @@ public class MainController implements IYoutubeArchiverController<Object>
 
         this.rootPane.getChildren().clear();
         this.rootPane.getChildren().add(layout);
-        this.snapFX.initialize(this.mainViewService.GetPrimaryStage());
 
-        // Event Aggregator
-        EventAggregator.GetEvent(LoadChannelTabEvent.class)
-                       .Subscribe(this::OnTabLoaded);
-        EventAggregator.GetEvent(LoadVideoTabEvent.class)
-                       .Subscribe(this::OnTabLoaded);
+        snapFX.initialize(this.mainViewService.GetPrimaryStage());
     }
 
     public void Initialize(DisplayDataModelBase<Object> dataModel)

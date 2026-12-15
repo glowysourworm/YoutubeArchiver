@@ -14,6 +14,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
+import org.snapfx.SnapFX;
 
 public class ChannelController implements IYoutubeArchiverController<ChannelView>
 {
@@ -99,6 +100,11 @@ public class ChannelController implements IYoutubeArchiverController<ChannelView
 
         this.videoListSource.clear();
         this.videoListSource.addAll(this.channelModel.videos);
+    }
+
+    public void InitializeSnapFX(final SnapFX snapFX)
+    {
+
     }
 
     private void SetSelectedVideo(VideoView video)

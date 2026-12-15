@@ -14,11 +14,13 @@ import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.*;
+import com.youtubearchiver.youtubearchiver.model.MainModel;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
+import org.snapfx.SnapFX;
 
 import java.io.FileReader;
 import java.io.IOException;
@@ -35,6 +37,7 @@ public class MainApplication extends Application
 
     // Main Scene (passed in at the "start" method)
     private Scene mainScene;
+    private SnapFX mainSnapFX;
 
     // Initialization (here)
     private boolean initializationError;
@@ -143,8 +146,9 @@ public class MainApplication extends Application
         //              create other pieces at runtime (for our little IOC framework)
         //
 
+        this.mainSnapFX = new SnapFX();
         this.controllerFactory = new ControllerFactory(this.configuration);
-        this.mainViewService = new MainViewService(this.controllerFactory, mainStage);
+        this.mainViewService = new MainViewService(this.controllerFactory);
         this.dialogService = new DialogService(this.controllerFactory, mainStage);
 
         this.youtubeDownloaderService = new YoutubeDownloaderService();
@@ -154,6 +158,7 @@ public class MainApplication extends Application
 
         this.dialogSequenceService = new DialogSequenceService(this.youtubeEntityService, this.dialogService);
 
+        IocContainer.Set(SnapFX.class, this.mainSnapFX);
         IocContainer.Set(YoutubeArchiverConfiguration.class, this.configuration);
         IocContainer.Set(ControllerFactory.class, this.controllerFactory);
         IocContainer.Set(MainViewService.class, this.mainViewService);
@@ -187,8 +192,22 @@ public class MainApplication extends Application
         this.configuration.defaultVideoRunner.setServiceRunnerTypeId(videoRunnerType.get().getId());
         this.configuration.defaultChannelRunner.setServiceRunnerTypeId(channelRunnerType.get().getId());
 
+        // Procedure:  Docking with SnapFX
+        //
+        // 1) Use MainViewService pattern to initialize the MainModel
+        // 2) Get the cached controller and call InitializeFX
+        //
+        // The @FXML functions will have already been called. The primary
+        // docking setup procedure is the InitializeFX method.
+        //
+        // This could use refactoring to make a custom Stage implementation
+        // that takes care of its own SnapFX instance; and loads controllers
+        // instead of the MainViewService.
+        //
+
         // -> Main View (load)
-        var parent = this.mainViewService.LoadMainView(null);
+        var model = new MainModel(null, "Youtube Archiver");
+        var parent = this.mainViewService.LoadMainView(model);
 
         // Create Scene
         this.mainScene = new Scene(parent, 800, 600);
@@ -196,6 +215,10 @@ public class MainApplication extends Application
         mainStage.setScene(this.mainScene);
         mainStage.setMinWidth(800);
         mainStage.setMinHeight(600);
+
+        this.mainViewService.Set(mainStage, this.mainScene);
+
+        model.GetController().InitializeSnapFX(this.mainSnapFX);
 
         // -> Show() (main window)
         mainStage.show();

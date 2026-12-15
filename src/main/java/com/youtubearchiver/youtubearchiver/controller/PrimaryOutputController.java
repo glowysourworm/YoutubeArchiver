@@ -10,6 +10,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import jfx.incubator.scene.control.richtext.CodeArea;
+import org.snapfx.SnapFX;
 
 public class PrimaryOutputController implements IYoutubeArchiverController<Object>
 {
@@ -82,6 +83,11 @@ public class PrimaryOutputController implements IYoutubeArchiverController<Objec
     {
 
     }
+    public void InitializeSnapFX(SnapFX snapFX)
+    {
+
+    }
+
 
     private void LoadLog(LogOutputType outputType)
     {

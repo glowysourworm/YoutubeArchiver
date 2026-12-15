@@ -9,6 +9,7 @@ import com.youtubearchiver.youtubearchiver.model.VideoModel;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -17,7 +18,8 @@ import java.util.HashMap;
 public class MainViewService
 {
     private final ControllerFactory controllerFactory;
-    private final Stage primaryStage;
+    private Stage primaryStage;
+    private Scene primaryScene;
 
     private final HashMap<ChannelController, Parent> channelViews;
     private final HashMap<VideoController, Parent> videoViews;
@@ -25,17 +27,27 @@ public class MainViewService
     private Parent mainView;
     private MainController mainController;
 
-    public MainViewService(ControllerFactory controllerFactory, Stage primaryStage)
+    public MainViewService(ControllerFactory controllerFactory)
     {
         this.controllerFactory = controllerFactory;
         this.channelViews = new HashMap<>();
         this.videoViews = new HashMap<>();
-        this.primaryStage = primaryStage;
+
     }
 
+    public Scene GetPrimaryScene()
+    {
+        return this.primaryScene;
+    }
     public Stage GetPrimaryStage()
     {
         return this.primaryStage;
+    }
+
+    public void Set(Stage primaryStage, Scene primaryScene)
+    {
+        this.primaryStage = primaryStage;
+        this.primaryScene = primaryScene;
     }
 
     public Parent LoadMainView(DisplayDataModelBase<Object> dataModel) throws IOException, IllegalStateException
@@ -48,6 +60,9 @@ public class MainViewService
             // Controller Factory
             this.mainController = (MainController)this.controllerFactory.CreateController(MainController.class);
             this.mainController.Initialize(dataModel);
+
+            // (Model) Set Controller
+            dataModel.SetController(this.mainController);
 
             // -> Set Controller Factory
             fxmlLoader.setControllerFactory(type -> this.CreateControllerImpl(this.mainController, type));

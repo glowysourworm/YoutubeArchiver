@@ -29,6 +29,7 @@ import javafx.scene.paint.Color;
 import javafx.stage.Popup;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
+import org.snapfx.SnapFX;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -146,6 +147,11 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         InitializeSearchControls();
         InitializeAutocomplete();
         InitializeSearchField();
+    }
+
+    public void InitializeSnapFX(final SnapFX snapFX)
+    {
+
     }
 
     public void InitializeSearchControls()

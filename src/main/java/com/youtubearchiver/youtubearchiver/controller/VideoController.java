@@ -29,6 +29,7 @@ import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
 import javafx.scene.text.Text;
 import org.kordamp.ikonli.javafx.FontIcon;
+import org.snapfx.SnapFX;
 
 import java.nio.file.Path;
 
@@ -161,6 +162,11 @@ public class VideoController implements IYoutubeArchiverController<VideoView>
 
         this.liveChatListSource.clear();
         this.liveChatListSource.addAll(this.primaryModel.liveChat);
+    }
+
+    public void InitializeSnapFX(SnapFX snapFX)
+    {
+
     }
 
     private void Resize(double leftPaneWidth, double rightPaneWidth)

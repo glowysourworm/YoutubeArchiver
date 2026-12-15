@@ -49,27 +49,6 @@
 
     </AnchorPane>
 
-    <!-- Main Content -->
-    <!--AnchorPane VBox.vgrow="ALWAYS">
-        <TabPane fx:id="mainTabPane" tabClosingPolicy="ALL_TABS"
-                 AnchorPane.bottomAnchor="0"
-                 AnchorPane.topAnchor="0"
-                 AnchorPane.leftAnchor="0"
-                 AnchorPane.rightAnchor="0">
-
-
-            <Tab closable="false" text="Local Database">
-                <fx:include source="entity-view.fxml" maxWidth="Infinity" maxHeight="Infinity" />
-            </Tab>
-
-
-            <Tab closable="false" text="System">
-                <fx:include source="primary-output-view.fxml" maxWidth="Infinity" maxHeight="Infinity" />
-            </Tab>
-
-        </TabPane>
-    </AnchorPane-->
-
     <!-- Status Messages / Status Icons -->
     <StatusBar fx:id="statusBar" maxHeight="24" minHeight="24" />
 
