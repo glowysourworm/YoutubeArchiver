@@ -1,7 +1,5 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerLog;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Logging.LogMessage;
@@ -11,22 +9,15 @@ import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TabPane;
 import jfx.incubator.scene.control.richtext.CodeArea;
 
-public class OutputController implements IYoutubeArchiverController<Object>
+public class PrimaryOutputController implements IYoutubeArchiverController<Object>
 {
     @FXML private CodeArea output;
     @FXML private CodeArea ytdlpOutput;
     @FXML private ComboBox<LogOutputType> outputTypeCB;
-    @FXML private ListView<ServiceRunner> serviceRunnerLV;
-    @FXML private ListView<ServiceRunnerLog> serviceRunnerLogLV;
-    @FXML private TabPane serviceTabs;
 
-    protected int textLineCounter;
-
-    public OutputController()
+    public PrimaryOutputController()
     {
         // Output Log: Append text messages from the log
         EventAggregator.GetEvent(LogMessageEvent.class)

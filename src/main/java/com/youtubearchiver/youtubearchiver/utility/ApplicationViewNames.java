@@ -8,8 +8,9 @@ public class ApplicationViewNames
     public static final String DialogViewBase = "dialog-view/dialog-view-base.fxml";
     public static final String EntityView = "component-view/entity-view.fxml";
     public static final String MainView = "main-view.fxml";
-    public static final String OutputView = "component-view/output-view.fxml";
+    public static final String OutputView = "component-view/primary-output-view.fxml";
     public static final String LoadingDialogView = "dialog-view/loading-dialog-view.fxml";
+    public static final String ServiceOutputView = "component-view/service-output-view.fxml";
     public static final String ServiceRunnerControlView = "control-view/service-runner-control-view.fxml";
     public static final String TextFieldDialogView = "dialog-view/text-field-dialog-view.fxml";
     public static final String VideoView = "component-view/video-view.fxml";

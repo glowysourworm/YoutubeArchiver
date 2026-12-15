@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.*?>
+<?import jfx.incubator.scene.control.richtext.CodeArea?>
+<?import javafx.scene.control.ComboBox?>
+
+<?import javafx.scene.control.ListView?>
+
+<?import javafx.scene.control.skin.TabPaneSkin.TabContentRegion?>
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            stylesheets="@../styles/style.css"
+            fx:controller="com.youtubearchiver.youtubearchiver.controller.ServiceOutputController">
+
+    <!-- Service Runners -->
+    <TabPane fx:id="serviceTabs"
+             AnchorPane.bottomAnchor="0"
+             AnchorPane.topAnchor="0"
+             AnchorPane.leftAnchor="0"
+             AnchorPane.rightAnchor="0">
+        <Tab text="Service Queue" closable="false">
+            <ListView fx:id="serviceRunnerLV" />
+        </Tab>
+        <Tab text="Service Log" closable="false">
+            <ListView fx:id="serviceRunnerLogLV" />
+        </Tab>
+    </TabPane>
+
+</AnchorPane>
