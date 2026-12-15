@@ -8,16 +8,15 @@ import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.LoadChannelTabEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadVideoTabEvent;
-import com.youtubearchiver.youtubearchiver.model.ChannelModel;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
-import com.youtubearchiver.youtubearchiver.model.UserModel;
-import com.youtubearchiver.youtubearchiver.model.VideoModel;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.Region;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 import org.snapfx.SnapFX;
 import org.snapfx.model.DockNode;
 import org.snapfx.model.DockPosition;
@@ -111,48 +110,24 @@ public class MainController implements IYoutubeArchiverController<Object>
     {
         try
         {
-            // Video
-            if (data.getClass().getSimpleName().equals(VideoModel.class.getSimpleName()))
+            var stage = new  Stage();
+            var scene = new Scene(data.GetView());
+
+            // Dispose
+            stage.addEventHandler(WindowEvent.WINDOW_CLOSE_REQUEST, handler ->
             {
-                var stage = new  Stage();
-                var scene = new Scene(data.GetView());
+                // Dispose of controller
+                //data.GetController().Dispose();
 
-                // Dispose
-                stage.onCloseRequestProperty().addListener(obs -> data.GetController().Dispose());
+                // Detach View (it may be reused)
+                scene.setRoot(new Region());
+                stage.setScene(null);
+            });
 
-                stage.setTitle(data.header);
-                stage.initOwner(this.mainViewService.GetPrimaryStage());
-                stage.setScene(scene);
-                stage.show();
-            }
-
-            // Channel
-            else if (data.getClass().getSimpleName().equals(ChannelModel.class.getSimpleName()))
-            {
-                var stage = new  Stage();
-                var scene = new Scene(data.GetView());
-
-                stage.initOwner(this.mainViewService.GetPrimaryStage());
-
-                // Dispose
-                stage.onCloseRequestProperty().addListener(obs -> data.GetController().Dispose());
-
-                stage.setTitle(data.header);
-                stage.show();
-            }
-
-            // User
-            else if (data.getClass().getSimpleName().equals(UserModel.class.getSimpleName()))
-            {
-//                var view = this.mainViewService.loadUser`((ChannelModel)data.model);
-//                var dockNode = this.snapFX.dock(view, data.header);
-//
-//                // Keep these for running disposal code
-//                this.channelNodes.add(dockNode);
-            }
-
-            else
-                ApplicationLog.System().Error("Unhandled entity type:  " + data.model.getClass().getSimpleName()).Publish();
+            stage.setTitle(data.header);
+            stage.initOwner(this.mainViewService.GetPrimaryStage());
+            stage.setScene(scene);
+            stage.show();
         }
         catch (Exception e)
         {
