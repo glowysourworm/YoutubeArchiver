@@ -2,26 +2,25 @@ package com.youtubearchiver.youtubearchiver.controller;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Event.EventAggregator;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.MainViewService;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.LoadChannelTabEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadVideoTabEvent;
+import com.youtubearchiver.youtubearchiver.model.ChannelModel;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import com.youtubearchiver.youtubearchiver.model.UserModel;
+import com.youtubearchiver.youtubearchiver.model.VideoModel;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.SplitPane;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
+import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import org.controlsfx.control.StatusBar;
-import org.kordamp.ikonli.fontawesome.FontAwesome;
-import org.kordamp.ikonli.javafx.FontIcon;
-
-import java.util.Arrays;
+import javafx.stage.Stage;
+import org.snapfx.SnapFX;
+import org.snapfx.model.DockNode;
+import org.snapfx.model.DockPosition;
 
 public class MainController implements IYoutubeArchiverController<Object>
 {
@@ -31,16 +30,19 @@ public class MainController implements IYoutubeArchiverController<Object>
     protected final DialogService dialogService;
 
     // UI Elements (main-view.fxml)
-    @FXML private SplitPane mainSplitPane;
-    @FXML private VBox bottomPane;
-    @FXML private AnchorPane outputView;
-    @FXML private Button toggleConsoleButton;
-    @FXML private TabPane mainTabPane;
-    @FXML private StatusBar statusBar;
+    //@FXML private TabPane mainTabPane;
 
-    // UI Handling
-    private boolean showingOutput;
-    private double dividerPosition;
+    @FXML private Node entityView;
+    @FXML private Node entityListView;
+    @FXML private AnchorPane rootPane;
+
+
+    // UI Handling:  SnapFX Docking needs to be saved to file
+    private final SnapFX snapFX;
+
+    // SnapFX
+    private DockNode entityNode;
+    private DockNode entityListNode;
 
     @IocConstructor
     public MainController(YoutubeArchiverConfiguration configuration,
@@ -53,42 +55,32 @@ public class MainController implements IYoutubeArchiverController<Object>
 
         // Must wait for fxml code to compile (see @FXML initialize)
 
-        // Initial value for console output
-        this.showingOutput = true;
+        this.snapFX = new SnapFX();
     }
 
     @FXML
     protected void initialize()
     {
-        // UI Handling
-        this.dividerPosition = 0.0;
+        // SnapFX Docking
+        this.entityNode = new DockNode(this.entityView, "Youtube Archiver (local)");
+        this.entityListNode = new DockNode(this.entityListView, "Youtube Entities");
 
-        // Split Pane Dividers:  Hide / Show Console requires a listener
-        this.mainSplitPane
-            .getDividers()
-            .forEach(divider ->
-        {
-            // This was necessary because of the CSS handlers that don't work for locking the divider
-            //
-            divider.positionProperty()
-                    .addListener((observable, oldValue, newValue) ->
-                    {
-                        // Show
-                        if (this.showingOutput)
-                            this.mainSplitPane.setDividerPositions(newValue.doubleValue());
+        this.snapFX.getDockGraph().setRoot(this.entityNode);
+        this.snapFX.getDockGraph().dock(this.entityListNode, this.entityNode, DockPosition.RIGHT);
 
-                        // Hide (the divider position is probably thought of as UI coordinates)
-                        else
-                            this.mainSplitPane.setDividerPositions(1);
-                    });
-        });
+        //this.snapFX.setLocked(true);
 
-        // UI Styling
-        var icon = new FontIcon(FontAwesome.TERMINAL);
-        icon.setStroke(Color.BLACK);
-        icon.setFill(Color.BLACK);
+        this.snapFX.initialize(this.mainViewService.GetPrimaryStage());
 
-        this.toggleConsoleButton.setGraphic(icon);
+        // Build layout and set inside AnchorPane
+        var layout = this.snapFX.buildLayout();
+
+        AnchorPane.setRightAnchor(layout, 0.0);
+        AnchorPane.setTopAnchor(layout, 0.0);
+        AnchorPane.setLeftAnchor(layout, 0.0);
+        AnchorPane.setBottomAnchor(layout, 0.0);
+
+        this.rootPane.getChildren().add(layout);
 
         // Event Aggregator
         EventAggregator.GetEvent(LoadChannelTabEvent.class).Subscribe(this::OnTabLoaded);
@@ -98,44 +90,6 @@ public class MainController implements IYoutubeArchiverController<Object>
     public void Initialize(DisplayDataModelBase<Object> dataModel)
     {
 
-    }
-
-    @FXML
-    protected void onToggleConsoleClicked()
-    {
-        var nextDividerPosition = 0.0;
-
-        // -> Hide
-        if (this.showingOutput)
-        {
-            // Removes the console
-            this.bottomPane.getChildren().remove(this.outputView);
-
-            // Save divider position
-            this.dividerPosition = Arrays.stream(this.mainSplitPane.getDividerPositions()).findFirst().getAsDouble();
-
-            // Lock the divider
-            this.showingOutput = !this.showingOutput;
-
-            // Collapse
-            nextDividerPosition = 1.0;
-        }
-
-        // -> Show
-        else
-        {
-            // Removes the console
-            this.bottomPane.getChildren().add(this.outputView);
-
-            // Unlock the divider
-            this.showingOutput = !this.showingOutput;
-
-            // Restore
-            nextDividerPosition = this.dividerPosition;
-        }
-
-        // -> Divider Position (calls handler)
-        this.mainSplitPane.setDividerPositions(nextDividerPosition);
     }
 
     public void OnConfigurationClicked(ActionEvent actionEvent) throws Exception
@@ -155,19 +109,55 @@ public class MainController implements IYoutubeArchiverController<Object>
 
     private <T> void OnTabLoaded(DisplayDataModelBase<T> data)
     {
-        var tab = new Tab(data.header);
-        tab.setClosable(true);
-        tab.setContent(data.GetView());
-
-        // IYoutubeArchiverController -> Dispose()
-        tab.setOnClosed(event ->
+        try
         {
-            // Dispose any listener hooks or shared references
-            //
-            data.GetController().Dispose();
-        });
+            // Video
+            if (data.getClass().getSimpleName().equals(VideoModel.class.getSimpleName()))
+            {
+                var stage = new  Stage();
+                var scene = new Scene(data.GetView());
 
-        this.mainTabPane.getTabs().add(tab);
+                // Dispose
+                stage.onCloseRequestProperty().addListener(obs -> data.GetController().Dispose());
+
+                stage.setTitle(data.header);
+                stage.initOwner(this.mainViewService.GetPrimaryStage());
+                stage.setScene(scene);
+                stage.show();
+            }
+
+            // Channel
+            else if (data.getClass().getSimpleName().equals(ChannelModel.class.getSimpleName()))
+            {
+                var stage = new  Stage();
+                var scene = new Scene(data.GetView());
+
+                stage.initOwner(this.mainViewService.GetPrimaryStage());
+
+                // Dispose
+                stage.onCloseRequestProperty().addListener(obs -> data.GetController().Dispose());
+
+                stage.setTitle(data.header);
+                stage.show();
+            }
+
+            // User
+            else if (data.getClass().getSimpleName().equals(UserModel.class.getSimpleName()))
+            {
+//                var view = this.mainViewService.loadUser`((ChannelModel)data.model);
+//                var dockNode = this.snapFX.dock(view, data.header);
+//
+//                // Keep these for running disposal code
+//                this.channelNodes.add(dockNode);
+            }
+
+            else
+                ApplicationLog.System().Error("Unhandled entity type:  " + data.model.getClass().getSimpleName()).Publish();
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error loading entity view:  " + e.getMessage(), e).Publish();
+        }
     }
 
     public void Dispose()

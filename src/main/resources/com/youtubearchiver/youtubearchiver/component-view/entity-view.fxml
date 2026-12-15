@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            stylesheets="@../styles/entity-view.css"
+            fx:controller="com.youtubearchiver.youtubearchiver.controller.EntityController"
+            minWidth="360" prefWidth="360">
+
+        <!-- Entity Tree -->
+        <TreeView fx:id="entityTreeView"
+                  AnchorPane.bottomAnchor="0"
+                  AnchorPane.topAnchor="0"
+                  AnchorPane.leftAnchor="0"
+                  AnchorPane.rightAnchor="0">
+            <contextMenu>
+                <ContextMenu>
+                    <items>
+                        <MenuItem fx:id="getMyChannelsItem" text="Get My Channel(s)" onAction="#getMyChannelsClicked" />
+                        <MenuItem fx:id="getChannelItem" text="Get Channel" onAction="#getChannelClicked" />
+                        <MenuItem fx:id="getVideoItem" text="Get Video" onAction="#getVideoClicked" />
+                    </items>
+                </ContextMenu>
+            </contextMenu>
+        </TreeView>
+</AnchorPane>

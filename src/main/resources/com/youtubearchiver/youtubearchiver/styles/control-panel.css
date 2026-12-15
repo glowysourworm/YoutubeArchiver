@@ -27,3 +27,17 @@
     -fx-background-radius: 3px;
     -fx-padding:0;
 }
+/* FontIcon: ikonli (also) */
+.control-panel .icon-button {
+    -fx-icon-size: 32px;
+    -fx-fill: lightgray;
+    -fx-cursor: hand;
+    -fx-border-color: white;
+    -fx-border-width: 1px;
+}
+.control-panel .icon-button:hover {
+    -fx-fill: dodgerblue;
+}
+.control-panel #liveChatToggleButton {
+    -fx-background-color: rgba(0, 0, 0, 0.5);
+}

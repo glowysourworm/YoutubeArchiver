@@ -1,31 +1,44 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerLog;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
+import YoutubeArchiverDatabase.Logging.LogMessage;
+import YoutubeArchiverDatabase.Logging.LogOutputType;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TabPane;
 import jfx.incubator.scene.control.richtext.CodeArea;
 
 public class OutputController implements IYoutubeArchiverController<Object>
 {
     @FXML private CodeArea output;
-    //@FXML private StatusBar statusBar;
+    @FXML private CodeArea ytdlpOutput;
+    @FXML private ComboBox<LogOutputType> outputTypeCB;
+    @FXML private ListView<ServiceRunner> serviceRunnerLV;
+    @FXML private ListView<ServiceRunnerLog> serviceRunnerLogLV;
+    @FXML private TabPane serviceTabs;
 
     protected int textLineCounter;
 
     public OutputController()
     {
-
-    }
-
-    @FXML
-    protected void initialize()
-    {
         // Output Log: Append text messages from the log
-        EventAggregator.GetEvent(LogMessageEvent.class).Subscribe(message ->
+        EventAggregator.GetEvent(LogMessageEvent.class)
+                       .Subscribe(message ->
         {
+            if (this.outputTypeCB == null)
+                return;
+
+            if (message.OutputType != LogOutputType.YoutubeDownloader &&
+                message.OutputType != this.outputTypeCB.getSelectionModel().getSelectedItem())
+                return;
+
             // o(@.^)@  <-- Java Psycho..  When you "send" a delegate to the main thread it is common
             //                             to add data.. like a real function..! Why is there no parameter
             //                             available?
@@ -47,15 +60,31 @@ public class OutputController implements IYoutubeArchiverController<Object>
                 //
                 // GNU Standards! Meetings are daily at 9am sharp! All in attendance are the team!  ^_^
                 //
-                appendLogMessage(message.FormatForTerminalOutput());
+                AppendLogMessage(message);
             });
+        });
+    }
+
+    @FXML
+    protected void initialize()
+    {
+        this.outputTypeCB
+            .getItems()
+            .addAll(LogOutputType.values());
+
+        this.outputTypeCB.getItems().remove(LogOutputType.YoutubeDownloader);
+        this.outputTypeCB.getSelectionModel().select(LogOutputType.System);
+
+        this.outputTypeCB
+            .getSelectionModel()
+            .selectedItemProperty()
+            .addListener((observable, oldValue, newValue) ->
+        {
+            LoadLog(newValue);
         });
 
         // Initialize Log:  There are already log messages on the output
-        ApplicationLog.System().Get().forEach(message ->
-        {
-            appendLogMessage(message.FormatForTerminalOutput());
-        });
+        LoadLog(LogOutputType.System);
     }
 
     public void Initialize(DisplayDataModelBase<Object> dataModel)
@@ -63,34 +92,39 @@ public class OutputController implements IYoutubeArchiverController<Object>
 
     }
 
-    private void appendLogMessage(String message)
+    private void LoadLog(LogOutputType outputType)
     {
-        // Remove oldest line of text
-        //if (this.textLineCounter++ > 100)
-        //{
-//            this.output.moveDocumentStart();
-//            this.output.selectToLineEnd();
-//            this.output.deleteParagraph();
+        var log = SelectLog(outputType);
 
-            this.output.clear();
-            ApplicationLog
-                    .System().Get()
-                    .forEach(x ->
-                     {
-                         this.output.appendText(x.FormatForTerminalOutput() + "\r\n");
-                     });
-//        }
-//        else
-//        {
-//            this.output.appendText(message + "\r\n");
-//        }
+        log.clear();
 
+        ApplicationLog
+                .Get(outputType)
+                .GetMessages()
+                .forEach(this::AppendLogMessage);
 
-        // -> Autoscroll (to bottom)
-        //this.output.appendText(message + "\n");
-        //this.statusBar.setText(message);
+        log.moveDocumentEnd();
+    }
 
-        this.output.moveDocumentEnd();
+    private void AppendLogMessage(LogMessage message)
+    {
+        var log = SelectLog(message.OutputType);
+
+        log.moveDocumentEnd();
+
+        if (message.IsLogInPlace)
+        {
+            log.selectToLineStart();
+            log.delete();
+            log.moveDocumentEnd();
+        }
+
+        log.appendText(message.FormatForTerminalOutput() + "\r\n");
+    }
+
+    private CodeArea SelectLog(LogOutputType outputType)
+    {
+        return outputType == LogOutputType.YoutubeDownloader ? this.ytdlpOutput : this.output;
     }
 
     public void Dispose()

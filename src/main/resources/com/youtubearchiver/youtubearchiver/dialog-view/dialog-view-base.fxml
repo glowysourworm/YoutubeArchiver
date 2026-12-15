@@ -11,7 +11,7 @@
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             styleClass="dialog-view-base"
-            stylesheets="@styles/style.css, @styles/dialog-view.css">
+            stylesheets="@../styles/style.css, @../styles/dialog-view.css">
 
     <GridPane>
 

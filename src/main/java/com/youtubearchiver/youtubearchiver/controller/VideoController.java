@@ -12,7 +12,6 @@ import com.youtubearchiver.youtubearchiver.model.VideoModel;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.ui.LiveChatCell;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationResources;
-import com.youtubearchiver.youtubearchiver.utility.FXApplicationHelpers;
 import com.youtubearchiver.youtubearchiver.utility.FXImageFactory;
 import javafx.beans.Observable;
 import javafx.collections.FXCollections;
@@ -28,9 +27,7 @@ import javafx.scene.layout.*;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
-import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
-import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.nio.file.Path;
@@ -48,6 +45,7 @@ public class VideoController implements IYoutubeArchiverController<VideoView>
     @FXML ListView<YoutubeChat> liveChatListView;
     @FXML GridPane controlPanel;
     @FXML RowConstraints controlPanelRow;
+    @FXML HBox liveChatToggleButton;
     @FXML StackPane mediaContainer;
     @FXML MediaView mediaView;
     @FXML ImageView imageView;
@@ -69,6 +67,8 @@ public class VideoController implements IYoutubeArchiverController<VideoView>
     private MediaPlayer mediaPlayer;
     private Image mediaThumbnail;
 
+    boolean liveChatVisible;
+
     @IocConstructor
     public VideoController(YoutubeArchiverConfiguration configuration,
                            YoutubeServiceRunner youtubeServiceRunner,
@@ -82,21 +82,14 @@ public class VideoController implements IYoutubeArchiverController<VideoView>
         this.youtubeServiceRunner = youtubeServiceRunner;
         this.configuration = configuration;
         this.dialogService = dialogService;
+        this.liveChatVisible = false;
     }
 
     @FXML
     private void initialize()
     {
         // Media UI
-        this.downloadButton.setIconCode(FontAwesome.DOWNLOAD);
-        this.playButton.setIconCode(FontAwesome.PLAY);
-        this.stopButton.setIconCode(FontAwesome.STOP);
-        this.pauseButton.setIconCode(FontAwesome.PAUSE);
-        this.volumeButton.setIconCode(FontAwesome.VOLUME_UP);
-
         this.volumeControls.setPadding(new Insets(5));
-
-        this.controlPanel.setBackground(Background.fill(Color.rgb(0,0,255)));
 
         // Live Chat
         this.liveChatListView.setItems(this.liveChatListSource);
@@ -112,7 +105,7 @@ public class VideoController implements IYoutubeArchiverController<VideoView>
             .layoutBoundsProperty()
             .addListener((observable, oldValue, newValue) ->
             {
-                var width = newValue.getWidth() - this.liveChatListView.getWidth();
+                var width = newValue.getWidth();
                 var aspectRatio = this.imageView.getImage().getWidth() / this.imageView.getImage().getHeight();
                 var height = width / aspectRatio;
 
@@ -140,7 +133,8 @@ public class VideoController implements IYoutubeArchiverController<VideoView>
                 this.mediaView.setFitHeight(resizeHeight);
                 this.imageView.setFitHeight(resizeHeight);
 
-                this.controlPanelRow.setPrefHeight(FXApplicationHelpers.DebounceUI(newValue.getHeight() - resizeHeight));
+                this.controlPanel.setPrefWidth(resizeWidth);
+                //this.controlPanel.setPrefHeight(FXApplicationHelpers.DebounceUI(newValue.getHeight() - resizeHeight));
             });
     }
 
@@ -282,5 +276,11 @@ public class VideoController implements IYoutubeArchiverController<VideoView>
 
         // Unhook Listeners
         //this.youtubeDownloaderService.AddListener_VideoDownloadComplete(this::OnYoutubeVideoDownloadComplete);
+    }
+    public void OnLiveChatToggle(MouseEvent mouseEvent)
+    {
+        this.liveChatVisible = !this.liveChatVisible;
+        this.liveChatListView.setVisible(this.liveChatVisible);
+        this.liveChatListView.setPrefWidth(this.liveChatVisible ? this.liveChatListView.getMaxWidth() : 0);
     }
 }

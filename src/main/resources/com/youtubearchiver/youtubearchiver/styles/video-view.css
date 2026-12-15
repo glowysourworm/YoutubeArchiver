@@ -1,6 +1,9 @@
+.video-view {
+    -fx-background-color: rgba(0, 0, 0, 0.5);
+}
+
 .video-view .video-placeholder {
     -fx-background-color: rgba(0, 0, 0, 0.5);
-    -fx-opacity: 0.25;
     -fx-cursor: hand;
 }
 .video-view .video-placeholder:hover {

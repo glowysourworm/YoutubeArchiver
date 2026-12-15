@@ -59,6 +59,7 @@ public class MainApplication extends Application
         //                    pattern will work here as well.
         //
         EventAggregator.RegisterEvent(new LoadChannelTabEvent());
+        EventAggregator.RegisterEvent(new LoadEntityListEvent());
         EventAggregator.RegisterEvent(new LoadUserCommentsTabEvent());
         EventAggregator.RegisterEvent(new LoadUserTabEvent());
         EventAggregator.RegisterEvent(new LoadVideoCommentsTabEvent());
@@ -143,7 +144,7 @@ public class MainApplication extends Application
         //
 
         this.controllerFactory = new ControllerFactory(this.configuration);
-        this.mainViewService = new MainViewService(this.controllerFactory);
+        this.mainViewService = new MainViewService(this.controllerFactory, mainStage);
         this.dialogService = new DialogService(this.controllerFactory, mainStage);
 
         this.youtubeDownloaderService = new YoutubeDownloaderService();

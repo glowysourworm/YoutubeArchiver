@@ -9,6 +9,7 @@ import com.youtubearchiver.youtubearchiver.model.VideoModel;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -16,6 +17,7 @@ import java.util.HashMap;
 public class MainViewService
 {
     private final ControllerFactory controllerFactory;
+    private final Stage primaryStage;
 
     private final HashMap<ChannelController, Parent> channelViews;
     private final HashMap<VideoController, Parent> videoViews;
@@ -23,11 +25,17 @@ public class MainViewService
     private Parent mainView;
     private MainController mainController;
 
-    public MainViewService(ControllerFactory controllerFactory)
+    public MainViewService(ControllerFactory controllerFactory, Stage primaryStage)
     {
         this.controllerFactory = controllerFactory;
         this.channelViews = new HashMap<>();
         this.videoViews = new HashMap<>();
+        this.primaryStage = primaryStage;
+    }
+
+    public Stage GetPrimaryStage()
+    {
+        return this.primaryStage;
     }
 
     public Parent LoadMainView(DisplayDataModelBase<Object> dataModel) throws IOException, IllegalStateException

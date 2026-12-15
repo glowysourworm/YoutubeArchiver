@@ -31,6 +31,7 @@ module com.youtubearchiver.youtubearchiver
 
     requires YoutubeArchiverDatabase;
     requires org.apache.commons.codec;
+    requires org.snapfx;
 
     exports com.youtubearchiver.youtubearchiver;
     exports com.youtubearchiver.youtubearchiver.model;

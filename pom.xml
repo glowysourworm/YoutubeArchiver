@@ -48,6 +48,11 @@
             <version>11.2.7</version>
         </dependency>
         <dependency>
+            <groupId>org.snapfx</groupId>
+            <artifactId>snapfx-core</artifactId>
+            <version>0.9.0-main</version>
+        </dependency>
+        <dependency>
             <groupId>org.kordamp.ikonli</groupId>
             <artifactId>ikonli-javafx</artifactId>
             <version>12.4.0</version>
