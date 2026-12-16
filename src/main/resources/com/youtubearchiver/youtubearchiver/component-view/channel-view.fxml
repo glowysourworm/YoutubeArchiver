@@ -1,27 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
 <?import javafx.scene.text.Text?>
-<?import com.sun.javafx.scene.control.DoubleField?>
 <?import javafx.scene.image.ImageView?>
-<AnchorPane xmlns="http://javafx.com/javafx"
+
+<GridPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             stylesheets="@../styles/style.css"
-            fx:controller="com.youtubearchiver.youtubearchiver.controller.ChannelController"
-            prefHeight="400.0" prefWidth="600.0">
+            fx:controller="com.youtubearchiver.youtubearchiver.controller.ChannelController">
+
     <fx:define>
         <Double fx:id="DefaultRowHeight" fx:value="28" />
     </fx:define>
 
-    <GridPane AnchorPane.bottomAnchor="0"
-              AnchorPane.topAnchor="0"
-              AnchorPane.leftAnchor="0"
-              AnchorPane.rightAnchor="0">
+    <rowConstraints>
+        <RowConstraints />
+        <RowConstraints vgrow="ALWAYS" />
+    </rowConstraints>
+
+    <!-- Title, Menu (custom window header bar) -->
+    <HeaderBar fx:id="headerBar" minHeight="32" maxHeight="32" GridPane.hgrow="ALWAYS" />
+
+    <GridPane GridPane.vgrow="ALWAYS" GridPane.rowIndex="1">
 
         <rowConstraints>
             <!-- TODO:  Need to get the Channel banner, or thumbnail -->
@@ -146,4 +149,4 @@
 
     </GridPane>
 
-</AnchorPane>
+</GridPane>

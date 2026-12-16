@@ -6,18 +6,27 @@ import com.youtubearchiver.youtubearchiver.model.ChannelModel;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.ui.VideoListCell;
 import com.youtubearchiver.youtubearchiver.utility.FXImageFactory;
+import com.youtubearchiver.youtubearchiver.utility.FXMenuItemFactory;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.HeaderBar;
 import javafx.scene.text.Text;
+import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.snapfx.SnapFX;
 
 public class ChannelController implements IYoutubeArchiverController<ChannelView>, IYoutubeArchiverStageController
 {
+    @FXML private BorderPane layoutRoot;
+    @FXML private HeaderBar headerBar;
     @FXML private ImageView channelImageView;
     @FXML private Label channelTitleLabel;
     @FXML private ListView<VideoView> videoListView;
@@ -101,11 +110,31 @@ public class ChannelController implements IYoutubeArchiverController<ChannelView
         this.videoListSource.clear();
         this.videoListSource.addAll(this.channelModel.videos);
     }
+    public void InitializeStageMenu(String title)
+    {
+        var menuBar = new MenuBar();
+        var fileMenu = new Menu("_File");
+        var helpMenu = new Menu("_Help");
 
-    /// Allows controllers to provide a setup for SnapFX. This will be inside of a new window so the
-    /// controller must provide a layout for the window.
-    /// @param snapFX Primary application SnapFX instance
-    @Override
+        menuBar.getMenus().addAll(fileMenu, helpMenu);
+
+        var configurationItem = FXMenuItemFactory.CreateItem("_Configuration", FontAwesome.GEAR);
+        var exitItem = FXMenuItemFactory.CreateItem("_Exit", FontAwesome.CLOSE);
+
+        var aboutItem = FXMenuItemFactory.CreateItem("_About", FontAwesome.INFO_CIRCLE);
+        var documentationItem = FXMenuItemFactory.CreateItem("_Documentation", FontAwesome.BOOK);
+
+        fileMenu.getItems().addAll(configurationItem, new SeparatorMenuItem(), exitItem);
+        helpMenu.getItems().addAll(aboutItem, documentationItem);
+
+        var container = new HBox(new Label(title), menuBar);
+
+        HeaderBar.setAlignment(container, Pos.CENTER_LEFT);
+        HeaderBar.setMargin(container, new Insets(0, 8, 0, 8));
+
+        this.headerBar.getStyleClass().add("menu-bar");
+        this.headerBar.setLeft(container);
+    }
     public void InitializeSnapFX(SnapFX snapFX)
     {
 

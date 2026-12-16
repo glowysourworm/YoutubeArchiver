@@ -15,6 +15,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 import org.snapfx.SnapFX;
 
 import java.io.IOException;
@@ -88,7 +89,13 @@ public class MainUIService
             mainStage.setMinWidth(800);
             mainStage.setMinHeight(600);
 
-            // IStageController -> InitializeSnapFX
+            // Custom Header: Extended
+            mainStage.initStyle(StageStyle.EXTENDED);
+
+            // -> Initialize Stage Menu (custom window header)
+            this.mainController.InitializeStageMenu("Youtube Archiver");
+
+            // -> Initialize SnapFX
             this.mainController.InitializeSnapFX(this.mainSnapFX);
 
             // SnapFX -> Initialize
@@ -132,7 +139,13 @@ public class MainUIService
             stage.setMinWidth(800);
             stage.setMinHeight(600);
 
-            // IStageController -> InitializeSnapFX
+            // Custom Header: Extended
+            stage.initStyle(StageStyle.EXTENDED);
+
+            // -> Initialize Stage Menu (custom window header)
+            this.channelControllers.get(channelModel.id).InitializeStageMenu("Youtube Archiver:  Channel");
+
+            // -> Initialize SnapFX
             this.channelControllers.get(channelModel.id).InitializeSnapFX(snapFX);
 
             // SnapFX -> Initialize
@@ -152,7 +165,6 @@ public class MainUIService
             return false;
         }
     }
-
     public boolean InitializeVideoStage(VideoModel videoModel)
     {
         // Procedure:  Docking with SnapFX
@@ -178,6 +190,12 @@ public class MainUIService
             stage.setScene(scene);
             stage.setMinWidth(800);
             stage.setMinHeight(600);
+
+            // Custom Header: Extended
+            stage.initStyle(StageStyle.EXTENDED);
+
+            // -> Initialize Stage Menu (custom window header)
+            this.videoControllers.get(videoModel.id).InitializeStageMenu("Youtube Archiver:  Video");
 
             // IStageController -> InitializeSnapFX
             this.videoControllers.get(videoModel.id).InitializeSnapFX(snapFX);
@@ -223,8 +241,7 @@ public class MainUIService
             throw new IllegalStateException(e);
         }
     }
-
-    public Parent LoadChannelView(ChannelModel model) throws IOException, IllegalStateException
+    private Parent LoadChannelView(ChannelModel model) throws IOException, IllegalStateException
     {
         try
         {
@@ -255,8 +272,7 @@ public class MainUIService
             throw new IllegalStateException(e);
         }
     }
-
-    public Parent LoadVideoView(VideoModel model) throws IOException, IllegalStateException
+    private Parent LoadVideoView(VideoModel model) throws IOException, IllegalStateException
     {
         try
         {

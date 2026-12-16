@@ -6,26 +6,14 @@
   <component name="ChangeListManager">
     <list default="true" id="ed2043e7-25b0-429f-9e3e-40fb6f1d28e5" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/MainApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/MainApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/MainViewService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/MainUIService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/MainUIService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/ChannelController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/ChannelController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/EntityController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/EntityController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/EntityListController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/EntityListController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/IYoutubeArchiverController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/IYoutubeArchiverController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/IYoutubeArchiverStageController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/IYoutubeArchiverStageController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/MainController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/MainController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/PrimaryOutputController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/PrimaryOutputController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/ServiceOutputController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/ServiceOutputController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/VideoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/video/VideoController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/event/LoadChannelTabEvent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/event/LoadChannelRequestEvent.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/event/LoadUserCommentsTabEvent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/event/LoadUserCommentsRequestEvent.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/event/LoadUserTabEvent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/event/LoadUserRequestEvent.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/event/LoadVideoCommentsTabEvent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/event/LoadVideoCommentsRequestEvent.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/event/LoadVideoTabEvent.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/event/LoadVideoRequestEvent.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/model/DisplayDataModelBase.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/model/DisplayDataModelBase.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/service/YoutubeArchiverService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/service/YoutubeArchiverService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/utility/ApplicationViewNames.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/utility/ApplicationViewNames.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/video-view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/video/video-view.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/video/VideoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/video/VideoController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/channel-view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/channel-view.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/video/video-view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/video/video-view.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/main-view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/main-view.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -46,8 +34,8 @@
         <option value="AnnotationType" />
         <option value="Enum" />
         <option value="Interface" />
-        <option value="Class" />
         <option value="FxmlFile" />
+        <option value="Class" />
       </list>
     </option>
   </component>
@@ -68,61 +56,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0000488957503426" />
-      <entry key="MS500" value="1.1561193308436302" />
-      <entry key="S2" value="1.983774665079843" />
-      <entry key="S5" value="2.8784996220588814" />
-      <entry key="S10" value="5.0196532095433914" />
-      <entry key="S30" value="12.229849529100466" />
-      <entry key="S60" value="18.368851318967295" />
-      <entry key="M2" value="25.939944205006064" />
-      <entry key="M5" value="37.83905115752819" />
-      <entry key="M10" value="52.43522578339657" />
-      <entry key="M15" value="67.6398367802391" />
-      <entry key="M30" value="108.34978815665058" />
-      <entry key="H1" value="156.1484109932739" />
-      <entry key="H2" value="201.0678747445722" />
-      <entry key="H4" value="294.1252992072094" />
-      <entry key="D1" value="1715.6589650771803" />
-      <entry key="W1" value="10339.031428356393" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0000000157338298" />
+      <entry key="S5" value="1.0009786614834617" />
+      <entry key="S10" value="1.0427788402490228" />
+      <entry key="S30" value="1.6182885841193575" />
+      <entry key="S60" value="2.7848305977908963" />
+      <entry key="M2" value="6.140090900525608" />
+      <entry key="M5" value="18.83108330124981" />
+      <entry key="M10" value="45.27266251756165" />
+      <entry key="M15" value="72.54248233639635" />
+      <entry key="M30" value="140.19301635862735" />
+      <entry key="H1" value="233.78122827688927" />
+      <entry key="H2" value="345.27797111775476" />
+      <entry key="H4" value="486.34564845058173" />
+      <entry key="D1" value="1926.5908760744694" />
+      <entry key="W1" value="10569.499451547055" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="4.952680997751012E-170" />
-      <entry key="MS500" value="1.6490022013951626E-34" />
-      <entry key="S2" value="5.709258775906117E-9" />
-      <entry key="S5" value="7.608532780703125E-4" />
-      <entry key="S10" value="0.03996474855771669" />
-      <entry key="S30" value="0.8194141983890244" />
-      <entry key="S60" value="2.31465422179458" />
-      <entry key="M2" value="4.617662328851719" />
-      <entry key="M5" value="9.772412403771185" />
-      <entry key="M10" value="19.317784047970726" />
-      <entry key="M15" value="29.529017484394412" />
-      <entry key="M30" value="57.157028736728975" />
-      <entry key="H1" value="91.33716883471628" />
-      <entry key="H2" value="125.81654989475673" />
-      <entry key="H4" value="204.55669739619591" />
-      <entry key="D1" value="1464.4945816706374" />
-      <entry key="W1" value="7715.354522132003" />
+      <entry key="MS100" value="1.4343760224099197E-161" />
+      <entry key="MS500" value="6.809786972670041E-33" />
+      <entry key="S2" value="1.2581744836589072E-8" />
+      <entry key="S5" value="0.0012295762689824635" />
+      <entry key="S10" value="0.05986531349809333" />
+      <entry key="S30" value="0.827322095575958" />
+      <entry key="S60" value="1.8310786333791103" />
+      <entry key="M2" value="3.6414710375264083" />
+      <entry key="M5" value="9.717179493389432" />
+      <entry key="M10" value="22.088912449903468" />
+      <entry key="M15" value="35.35210086698209" />
+      <entry key="M30" value="71.47738092876772" />
+      <entry key="H1" value="126.75139508962208" />
+      <entry key="H2" value="197.6252849139634" />
+      <entry key="H4" value="299.93077928406643" />
+      <entry key="D1" value="1553.0311218879076" />
+      <entry key="W1" value="7830.441073103658" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.870593129281695" />
-      <entry key="MS500" value="1.1240554366737883" />
-      <entry key="S2" value="1.9677854103906955" />
-      <entry key="S5" value="2.8668194411654575" />
-      <entry key="S10" value="5.031141038707317" />
-      <entry key="S30" value="12.969332405384282" />
-      <entry key="S60" value="20.583838419079477" />
-      <entry key="M2" value="30.45941307697647" />
-      <entry key="M5" value="47.53699901812425" />
-      <entry key="M10" value="71.69162423687789" />
-      <entry key="M15" value="97.1117686138086" />
-      <entry key="M30" value="165.45715549902076" />
-      <entry key="H1" value="247.4480807025479" />
-      <entry key="H2" value="326.85929727842796" />
-      <entry key="H4" value="498.6614353606617" />
-      <entry key="D1" value="3180.1261493060147" />
-      <entry key="W1" value="18054.36280040959" />
+      <entry key="MS100" value="0.00808800721751076" />
+      <entry key="MS500" value="0.3815648022401398" />
+      <entry key="S2" value="0.7859448732885226" />
+      <entry key="S5" value="0.9099186610083684" />
+      <entry key="S10" value="1.0453747633150068" />
+      <entry key="S30" value="2.383278092766748" />
+      <entry key="S60" value="4.557027150549295" />
+      <entry key="M2" value="9.725964366462668" />
+      <entry key="M5" value="28.48241292530198" />
+      <entry key="M10" value="67.27986451542692" />
+      <entry key="M15" value="107.80581420134214" />
+      <entry key="M30" value="211.58236626401685" />
+      <entry key="H1" value="360.4589342955217" />
+      <entry key="H2" value="542.8494607681087" />
+      <entry key="H4" value="786.238302145427" />
+      <entry key="D1" value="3479.591833954858" />
+      <entry key="W1" value="18399.916930918906" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -191,7 +179,7 @@
       <option name="INCLUDE_PROVIDED_SCOPE" value="true" />
       <option name="MAIN_CLASS_NAME" value="com.youtubearchiver.youtubearchiver.Launcher" />
       <module name="YoutubeArchiver" />
-      <option name="VM_PARAMETERS" value="--enable-native-access=javafx.graphics --enable-native-access=javafx.media --sun-misc-unsafe-memory-access=allow --add-exports=javafx.base/com.sun.javafx.event=org.controlsfx.controls" />
+      <option name="VM_PARAMETERS" value="--enable-native-access=javafx.graphics --enable-native-access=javafx.media --sun-misc-unsafe-memory-access=allow --add-exports=javafx.base/com.sun.javafx.event=org.controlsfx.controls -Djavafx.enablePreview=true" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -361,7 +349,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/MainUIService.java</url>
-          <line>197</line>
+          <line>215</line>
           <option name="timeStamp" value="403" />
         </line-breakpoint>
         <breakpoint type="java-exception">

@@ -7,10 +7,13 @@
 
 <?import javafx.scene.SubScene?>
 
-<VBox xmlns="http://javafx.com/javafx/8"
-      xmlns:fx="http://javafx.com/fxml/1"
-      stylesheets="@styles/style.css"
-      fx:controller="com.youtubearchiver.youtubearchiver.controller.MainController">
+<VBox fx:id="layoutRoot"
+        xmlns="http://javafx.com/javafx/8"
+        xmlns:fx="http://javafx.com/fxml/1"
+        stylesheets="@styles/style.css"
+        maxHeight="Infinity"
+        maxWidth="Infinity"
+        fx:controller="com.youtubearchiver.youtubearchiver.controller.MainController">
 
     <!-- View Definitions (these are loaded with controllers using existing pattern) -->
     <fx:define>
@@ -20,37 +23,16 @@
         <fx:include fx:id="serviceOutputView" source="component-view/service-output-view.fxml" />
     </fx:define>
 
-    <MenuBar>
-        <Menu text="_File">
-            <MenuItem text="_Configuration" onAction="#OnConfigurationClicked">
-                <graphic>
-                    <FontIcon iconLiteral="fa-gear:14:lightgray" />
-                </graphic>
-            </MenuItem>
-            <SeparatorMenuItem />
-            <MenuItem text="_Exit" onAction="#OnConfigurationClicked">
-            </MenuItem>
-        </Menu>
-        <Menu text="_Help">
-            <MenuItem text="_About" onAction="#OnAboutClicked">
-                <graphic>
-                    <FontIcon iconLiteral="fa-info-circle:14:lightgray" />
-                </graphic>
-            </MenuItem>
-            <MenuItem text="_Documentation" onAction="#OnDocumentationClicked">
-                <graphic>
-                    <FontIcon iconLiteral="fa-book:14:lightgray" />
-                </graphic>
-            </MenuItem>
-        </Menu>
-    </MenuBar>
+    <!-- Header Bar + Menu -->
+    <HeaderBar fx:id="headerBar" minHeight="28" maxHeight="28" GridPane.hgrow="ALWAYS" />
 
+    <!-- Docking Root -->
     <AnchorPane fx:id="rootPane" VBox.vgrow="ALWAYS">
 
     </AnchorPane>
 
     <!-- Status Messages / Status Icons -->
-    <StatusBar fx:id="statusBar" maxHeight="24" minHeight="24" />
+    <StatusBar fx:id="statusBar" maxHeight="24" minHeight="24"  />
 
 </VBox>
 
