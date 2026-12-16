@@ -2,7 +2,7 @@ package com.youtubearchiver.youtubearchiver;
 
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
-import com.youtubearchiver.youtubearchiver.controller.ChannelController;
+import com.youtubearchiver.youtubearchiver.controller.channel.ChannelController;
 import com.youtubearchiver.youtubearchiver.controller.MainController;
 import com.youtubearchiver.youtubearchiver.controller.video.VideoController;
 import com.youtubearchiver.youtubearchiver.event.LoadChannelRequestEvent;

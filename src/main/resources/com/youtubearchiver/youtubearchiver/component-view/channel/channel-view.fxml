@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.image.ImageView?>
+
+<GridPane xmlns="http://javafx.com/javafx"
+          xmlns:fx="http://javafx.com/fxml"
+          stylesheets="@../../styles/style.css"
+          fx:controller="com.youtubearchiver.youtubearchiver.controller.channel.ChannelController"
+          AnchorPane.bottomAnchor="0"
+          AnchorPane.topAnchor="0"
+          AnchorPane.leftAnchor="0"
+          AnchorPane.rightAnchor="0">
+
+    <fx:include fx:id="channelVideoListView" source="channel-video-list-view.fxml" />
+    <fx:include fx:id="videoDetailsView" source="../video/video-details-view.fxml" />
+
+    <rowConstraints>
+        <RowConstraints />
+        <RowConstraints />
+        <RowConstraints vgrow="ALWAYS" />
+    </rowConstraints>
+
+    <!-- Title, Menu (custom window header bar) -->
+    <HeaderBar fx:id="headerBar" GridPane.hgrow="ALWAYS" />
+
+    <!-- Channel Banner -->
+    <HBox GridPane.rowIndex="1">
+        <ImageView fx:id="channelImageView" fitHeight="60" fitWidth="60" />
+        <Label fx:id="channelTitleLabel"  />
+    </HBox>
+
+    <!-- Dock Pane -->
+    <AnchorPane fx:id="dockPane" GridPane.rowIndex="2">
+
+    </AnchorPane>
+
+</GridPane>

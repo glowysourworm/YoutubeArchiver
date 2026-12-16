@@ -2,17 +2,23 @@ package com.youtubearchiver.youtubearchiver.utility;
 
 public class ApplicationViewNames
 {
-    public static final String ChannelView = "component-view/channel-view.fxml";
+    public static final String MainView = "main-view.fxml";
+    public static final String EntityView = "component-view/entity-view.fxml";
+    public static final String OutputView = "component-view/primary-output-view.fxml";
+    public static final String ServiceOutputView = "component-view/service-output-view.fxml";
+
+    public static final String ServiceRunnerControlView = "control-view/service-runner-control-view.fxml";
+
+    public static final String DialogViewBase = "dialog-view/dialog-view-base.fxml";
+    public static final String LoadingDialogView = "dialog-view/loading-dialog-view.fxml";
     public static final String ConfigurationDialogView = "dialog-view/configuration-dialog-view.fxml";
     public static final String ConfirmationDialogView = "dialog-view/confirmation-dialog-view.fxml";
-    public static final String DialogViewBase = "dialog-view/dialog-view-base.fxml";
-    public static final String EntityView = "component-view/entity-view.fxml";
-    public static final String MainView = "main-view.fxml";
-    public static final String OutputView = "component-view/primary-output-view.fxml";
-    public static final String LoadingDialogView = "dialog-view/loading-dialog-view.fxml";
-    public static final String ServiceOutputView = "component-view/service-output-view.fxml";
-    public static final String ServiceRunnerControlView = "control-view/service-runner-control-view.fxml";
     public static final String TextFieldDialogView = "dialog-view/text-field-dialog-view.fxml";
+
+    public static final String ChannelView = "component-view/channel/channel-view.fxml";
+
     public static final String VideoView = "component-view/video/video-view.fxml";
+    public static final String VideoDetailsView = "component-view/video/video-details-view.fxml";
+    public static final String VideoPlayerView = "component-view/video/video-player-view.fxml";
     public static final String VideoLiveChatView = "component-view/video/video-live-chat-view.fxml";
 }

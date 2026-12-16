@@ -7,15 +7,10 @@
     <list default="true" id="ed2043e7-25b0-429f-9e3e-40fb6f1d28e5" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/MainUIService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/MainUIService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/ChannelController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/ChannelController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/IYoutubeArchiverStageController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/IYoutubeArchiverStageController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/MainController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/MainController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/video/VideoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/video/VideoController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/utility/FXMenuItemFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/utility/FXHeaderFactory.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/channel-view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/channel-view.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/video/video-view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/video/video-view.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/main-view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/main-view.fxml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/styles/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/styles/style.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/ChannelController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/channel/ChannelController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/utility/ApplicationViewNames.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/utility/ApplicationViewNames.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/module-info.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/module-info.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/channel-view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/channel/channel-view.fxml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -58,61 +53,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0000000994467895" />
-      <entry key="S5" value="1.001582891446663" />
-      <entry key="S10" value="1.0411864351293343" />
-      <entry key="S30" value="1.5777079624649617" />
-      <entry key="S60" value="3.0458693457329313" />
-      <entry key="M2" value="6.78595329720361" />
-      <entry key="M5" value="18.19849901884023" />
-      <entry key="M10" value="36.824834499621474" />
-      <entry key="M15" value="56.319294834575516" />
-      <entry key="M30" value="120.17258666327038" />
-      <entry key="H1" value="238.57289029243023" />
-      <entry key="H2" value="400.43417292354354" />
-      <entry key="H4" value="592.2817317774454" />
-      <entry key="D1" value="2082.643862382031" />
-      <entry key="W1" value="10744.429637375708" />
+      <entry key="MS100" value="3.21372746995907E-80" />
+      <entry key="MS500" value="1.2629955169180028E-16" />
+      <entry key="S2" value="1.0601088681755806E-4" />
+      <entry key="S5" value="0.025760519286222604" />
+      <entry key="S10" value="0.18063189704546168" />
+      <entry key="S30" value="2.2563522492219814" />
+      <entry key="S60" value="6.908734056447964" />
+      <entry key="M2" value="14.731091735133049" />
+      <entry key="M5" value="29.849775122500844" />
+      <entry key="M10" value="47.399894034294206" />
+      <entry key="M15" value="63.76820313033584" />
+      <entry key="M30" value="117.9449809259975" />
+      <entry key="H1" value="231.40379775609534" />
+      <entry key="H2" value="404.21924560746714" />
+      <entry key="H4" value="615.543087024065" />
+      <entry key="D1" value="2131.1198260668425" />
+      <entry key="W1" value="10802.599759006062" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="1.2484203512187164E-82" />
-      <entry key="S2" value="3.3426446490946492E-21" />
-      <entry key="S5" value="6.45113431223376E-9" />
-      <entry key="S10" value="8.031895363009754E-5" />
-      <entry key="S30" value="0.043145889895946844" />
-      <entry key="S60" value="0.20789952960992608" />
-      <entry key="M2" value="0.4868025759975288" />
-      <entry key="M5" value="1.8332631120399532" />
-      <entry key="M10" value="7.253587332255097" />
-      <entry key="M15" value="15.321086918819587" />
-      <entry key="M30" value="45.703142717259254" />
-      <entry key="H1" value="107.33916802435336" />
-      <entry key="H2" value="199.10790131225662" />
-      <entry key="H4" value="323.6770323856142" />
-      <entry key="D1" value="1590.6779727373296" />
-      <entry key="W1" value="7885.615396656108" />
+      <entry key="MS100" value="1.000000000028703" />
+      <entry key="MS500" value="1.007790869151188" />
+      <entry key="S2" value="1.2972053015654235" />
+      <entry key="S5" value="1.6550107277565185" />
+      <entry key="S10" value="2.0992965601752402" />
+      <entry key="S30" value="3.961989093116219" />
+      <entry key="S60" value="6.5687416304525374" />
+      <entry key="M2" value="11.572777354699852" />
+      <entry key="M5" value="23.12325989994997" />
+      <entry key="M10" value="34.703718715572435" />
+      <entry key="M15" value="43.25321085614288" />
+      <entry key="M30" value="68.94911052009812" />
+      <entry key="H1" value="125.5564406026452" />
+      <entry key="H2" value="219.77777959160423" />
+      <entry key="H4" value="351.59311568267304" />
+      <entry key="D1" value="1624.8286331896343" />
+      <entry key="W1" value="7927.928915834233" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.03257705502628504" />
-      <entry key="MS500" value="0.5041762274472975" />
-      <entry key="S2" value="0.8426468307130247" />
-      <entry key="S5" value="0.9340819096996419" />
-      <entry key="S10" value="0.9842603393826288" />
-      <entry key="S30" value="1.5198061139817927" />
-      <entry key="S60" value="3.161071543402334" />
-      <entry key="M2" value="7.2024805851183755" />
-      <entry key="M5" value="19.973962665957448" />
-      <entry key="M10" value="44.0159218258897" />
-      <entry key="M15" value="71.57312735501488" />
-      <entry key="M30" value="165.80034377713218" />
-      <entry key="H1" value="345.8364030258114" />
-      <entry key="H2" value="599.4789631701638" />
-      <entry key="H4" value="915.9120127123772" />
-      <entry key="D1" value="3673.289758667809" />
-      <entry key="W1" value="18630.02112602911" />
+      <entry key="MS100" value="2.155036612242925E-4" />
+      <entry key="MS500" value="0.18662522861015296" />
+      <entry key="S2" value="0.8626255374079751" />
+      <entry key="S5" value="1.4329108266998138" />
+      <entry key="S10" value="2.104296511241057" />
+      <entry key="S30" value="6.053683101672224" />
+      <entry key="S60" value="13.307823027791997" />
+      <entry key="M2" value="26.142431999103476" />
+      <entry key="M5" value="52.84851631544137" />
+      <entry key="M10" value="82.01154583436073" />
+      <entry key="M15" value="106.94190932577924" />
+      <entry key="M30" value="186.82197961019207" />
+      <entry key="H1" value="356.8887897167325" />
+      <entry key="H2" value="623.934443515159" />
+      <entry key="H4" value="967.0882525872125" />
+      <entry key="D1" value="3755.9159417232363" />
+      <entry key="W1" value="18730.504683535306" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -166,11 +161,11 @@
       <recent name="C:\Backup\_Source\Git\YoutubeArchiver\src\main\resources" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Backup\_Source\Git\YoutubeArchiver\src\main\resources\com\youtubearchiver\youtubearchiver\component-view\channel" />
       <recent name="C:\Backup\_Source\Git\YoutubeArchiver\src\main\resources\com\youtubearchiver\youtubearchiver\component-view\video" />
       <recent name="C:\Backup\_Source\Git\YoutubeArchiver\src\main\resources\com\youtubearchiver\youtubearchiver\control-view" />
       <recent name="C:\Backup\_Source\Git\YoutubeArchiver\src\main\resources\com\youtubearchiver\youtubearchiver\dialog-view" />
       <recent name="C:\Backup\_Source\Git\YoutubeArchiver\src\main\resources\com\youtubearchiver\youtubearchiver\component-view" />
-      <recent name="C:\Backup\_Source\Git\YoutubeArchiver\src\main\resources\com\youtubearchiver\youtubearchiver\styles" />
     </key>
     <key name="MoveClassesOrPackagesDialog.RECENTS_KEY">
       <recent name="com.youtubearchiver.youtubearchiver" />

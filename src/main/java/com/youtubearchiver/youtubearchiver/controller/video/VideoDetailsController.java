@@ -1,33 +1,17 @@
-package com.youtubearchiver.youtubearchiver.controller;
+package com.youtubearchiver.youtubearchiver.controller.video;
 
-import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
 import YoutubeArchiverDatabase.DatabaseModel.VideoView;
-import com.youtubearchiver.youtubearchiver.model.ChannelModel;
+import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
-import com.youtubearchiver.youtubearchiver.ui.VideoListCell;
-import com.youtubearchiver.youtubearchiver.utility.FXHeaderFactory;
-import com.youtubearchiver.youtubearchiver.utility.FXImageFactory;
-import javafx.application.Platform;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
-import javafx.scene.image.ImageView;
-import javafx.scene.layout.BorderPane;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HeaderBar;
 import javafx.scene.text.Text;
-import org.kordamp.ikonli.fontawesome.FontAwesome;
-import org.snapfx.SnapFX;
 
-public class ChannelController implements IYoutubeArchiverController<ChannelView>, IYoutubeArchiverStageController
+public class VideoDetailsController implements IYoutubeArchiverController<VideoView>
 {
-    @FXML private BorderPane layoutRoot;
-    @FXML private HeaderBar headerBar;
-    @FXML private ImageView channelImageView;
-    @FXML private Label channelTitleLabel;
-    @FXML private ListView<VideoView> videoListView;
-    @FXML private SplitPane splitPane;
     @FXML private GridPane videoPropertyGrid;
     @FXML private ScrollPane videoPropertyScrollPane;
     @FXML private Text videoIdText;
@@ -51,84 +35,26 @@ public class ChannelController implements IYoutubeArchiverController<ChannelView
     @FXML private Text videoDateDeletedOnlineText;
     @FXML private Text videoDescriptionText;
 
-    ObservableList<VideoView> videoListSource;
-
-    private ChannelModel channelModel;
     private VideoView selectedVideo;
 
-    public ChannelController()
+    public VideoDetailsController()
     {
-        // Data Sources
-        this.selectedVideo = null;
-        this.videoListSource = FXCollections.observableArrayList();
+
     }
+
+
 
     @FXML
-    private void initialize()
+    public void initialize()
     {
-        var channel = this.channelModel.model;
-
-        // Channel Banner
-        if (channel.getImageURL() != null)
-        {
-            this.channelImageView.setFitWidth(80);
-            this.channelImageView.setFitHeight(80);
-            this.channelImageView.setImage(FXImageFactory.GetImage(channel.getImageURL(), false, true, 80, 80));
-        }
-
-        this.channelTitleLabel.setText(channel.getName());
-
-        // Video List View
-        this.videoListView.setCellFactory(data -> new VideoListCell());
-
-        // UI Listeners
-        this.videoListView
-            .getSelectionModel()
-            .selectedItemProperty()
-            .addListener((observable, oldValue, newValue) ->
-        {
-            Platform.runLater(() -> this.SetSelectedVideo(newValue));
-        });
         this.videoPropertyScrollPane
             .widthProperty().addListener(listener ->
-        {
-            SetVideoPropertyGridWidth();
-        });
+                                         {
+                                             //SetVideoPropertyGridWidth();
+                                         });
 
-        this.videoListView.setItems(this.videoListSource);
         this.videoPropertyScrollPane.setFitToWidth(true);
         this.videoPropertyScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-    }
-
-    public void Initialize(DisplayDataModelBase<ChannelView> dataModel)
-    {
-        this.channelModel = (ChannelModel)dataModel;
-
-        this.videoListSource.clear();
-        this.videoListSource.addAll(this.channelModel.videos);
-    }
-    public void InitializeStageMenu(String title, double headerBarHeight)
-    {
-        var menuBar = new MenuBar();
-        var fileMenu = new Menu("_File");
-        var helpMenu = new Menu("_Help");
-
-        menuBar.getMenus().addAll(fileMenu, helpMenu);
-
-        var configurationItem = FXHeaderFactory.CreateMenuItem("_Configuration", FontAwesome.GEAR);
-        var exitItem = FXHeaderFactory.CreateMenuItem("_Exit", FontAwesome.CLOSE);
-
-        var aboutItem = FXHeaderFactory.CreateMenuItem("_About", FontAwesome.INFO_CIRCLE);
-        var documentationItem = FXHeaderFactory.CreateMenuItem("_Documentation", FontAwesome.BOOK);
-
-        fileMenu.getItems().addAll(configurationItem, new SeparatorMenuItem(), exitItem);
-        helpMenu.getItems().addAll(aboutItem, documentationItem);
-
-        FXHeaderFactory.StyleHeaderBar(title, menuBar,this.headerBar, headerBarHeight);
-    }
-    public void InitializeSnapFX(SnapFX snapFX)
-    {
-
     }
 
     private void SetSelectedVideo(VideoView video)
@@ -166,6 +92,17 @@ public class ChannelController implements IYoutubeArchiverController<ChannelView
                                                                          .getMaxWidth() - 20);  // Extra padding
     }
 
+    /// Sets data model into controller; and applies any code that is required for the
+    /// controller to initialize (prior to the FXML initialize call)
+    ///
+    /// @param model The data model for the controller
+    @Override
+    public void Initialize(DisplayDataModelBase<VideoView> model)
+    {
+
+    }
+    /// Allows controller to unhook any listeners and dispose of other data hooks
+    @Override
     public void Dispose()
     {
 

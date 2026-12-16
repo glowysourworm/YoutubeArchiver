@@ -54,4 +54,6 @@ module com.youtubearchiver.youtubearchiver
     opens com.youtubearchiver.youtubearchiver.ui.customControl to javafx.fxml;
     exports com.youtubearchiver.youtubearchiver.controller.video;
     opens com.youtubearchiver.youtubearchiver.controller.video to javafx.fxml;
+    exports com.youtubearchiver.youtubearchiver.controller.channel;
+    opens com.youtubearchiver.youtubearchiver.controller.channel to javafx.fxml;
 }
