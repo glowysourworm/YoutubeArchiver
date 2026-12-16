@@ -20,7 +20,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
 import javafx.scene.input.MouseButton;
-import org.snapfx.SnapFX;
 
 public class EntityController implements IYoutubeArchiverController<Object>
 {
@@ -118,11 +117,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
     }
 
     public void Initialize(DisplayDataModelBase<Object> dataModel)
-    {
-
-    }
-
-    public void InitializeSnapFX(final SnapFX snapFX)
     {
 
     }

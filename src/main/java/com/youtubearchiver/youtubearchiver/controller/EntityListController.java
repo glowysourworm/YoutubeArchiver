@@ -6,9 +6,9 @@ import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverEntityBase;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
-import com.youtubearchiver.youtubearchiver.event.LoadChannelTabEvent;
+import com.youtubearchiver.youtubearchiver.event.LoadChannelRequestEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadEntityListEvent;
-import com.youtubearchiver.youtubearchiver.event.LoadVideoTabEvent;
+import com.youtubearchiver.youtubearchiver.event.LoadVideoRequestEvent;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.ui.EntityLinkTableCell;
@@ -29,7 +29,6 @@ import javafx.scene.paint.Color;
 import javafx.stage.Popup;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
-import org.snapfx.SnapFX;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -147,11 +146,6 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         InitializeSearchControls();
         InitializeAutocomplete();
         InitializeSearchField();
-    }
-
-    public void InitializeSnapFX(final SnapFX snapFX)
-    {
-
     }
 
     public void InitializeSearchControls()
@@ -298,7 +292,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             var payload = this.youtubeArchiverService.GetChannelModel(entity.GetId());
 
             // -> Publish
-            EventAggregator.GetEvent(LoadChannelTabEvent.class)
+            EventAggregator.GetEvent(LoadChannelRequestEvent.class)
                            .Publish(payload);
         }
         if (entity.getClass() == VideoView.class)
@@ -306,7 +300,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             var payload = this.youtubeArchiverService.GetVideoModel(entity.GetId());
 
             // -> Publish
-            EventAggregator.GetEvent(LoadVideoTabEvent.class)
+            EventAggregator.GetEvent(LoadVideoRequestEvent.class)
                            .Publish(payload);
         }
     }

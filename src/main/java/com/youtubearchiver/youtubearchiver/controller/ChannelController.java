@@ -16,7 +16,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
 import org.snapfx.SnapFX;
 
-public class ChannelController implements IYoutubeArchiverController<ChannelView>
+public class ChannelController implements IYoutubeArchiverController<ChannelView>, IYoutubeArchiverStageController
 {
     @FXML private ImageView channelImageView;
     @FXML private Label channelTitleLabel;
@@ -102,7 +102,11 @@ public class ChannelController implements IYoutubeArchiverController<ChannelView
         this.videoListSource.addAll(this.channelModel.videos);
     }
 
-    public void InitializeSnapFX(final SnapFX snapFX)
+    /// Allows controllers to provide a setup for SnapFX. This will be inside of a new window so the
+    /// controller must provide a layout for the window.
+    /// @param snapFX Primary application SnapFX instance
+    @Override
+    public void InitializeSnapFX(SnapFX snapFX)
     {
 
     }

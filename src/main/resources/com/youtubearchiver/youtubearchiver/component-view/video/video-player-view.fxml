@@ -1,27 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.*?>
-<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Slider?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.media.MediaView?>
 <?import javafx.scene.text.Text?>
 <?import org.kordamp.ikonli.javafx.*?>
-<?import javafx.scene.control.Label?>
 
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
-            fx:id="layoutRoot"
-            stylesheets="@../styles/control-panel.css, @../styles/video-view.css"
-            styleClass="video-view"
-            fx:controller="com.youtubearchiver.youtubearchiver.controller.VideoController">
+            fx:controller="com.youtubearchiver.youtubearchiver.controller.video.VideoPlayerController">
 
     <GridPane fx:id="layoutContainer"
-               AnchorPane.bottomAnchor="0"
-               AnchorPane.topAnchor="0"
-               AnchorPane.leftAnchor="0"
-               AnchorPane.rightAnchor="0">
+              AnchorPane.bottomAnchor="0"
+              AnchorPane.topAnchor="0"
+              AnchorPane.leftAnchor="0"
+              AnchorPane.rightAnchor="0">
 
         <columnConstraints>
             <ColumnConstraints hgrow="ALWAYS" />
@@ -101,14 +97,5 @@
             </HBox>
         </GridPane>
 
-        <!-- Live Chat -->
-        <ListView fx:id="liveChatListView"
-                  StackPane.alignment="TOP_RIGHT"
-                  minWidth="0" maxWidth="560"
-                  prefWidth="0"
-                  GridPane.columnIndex="1"
-                  GridPane.rowSpan="2" />
-
     </GridPane>
-
 </AnchorPane>

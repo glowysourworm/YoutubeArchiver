@@ -6,7 +6,6 @@ import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import javafx.fxml.FXML;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TabPane;
-import org.snapfx.SnapFX;
 
 public class ServiceOutputController implements IYoutubeArchiverController<Object>
 {
@@ -25,11 +24,6 @@ public class ServiceOutputController implements IYoutubeArchiverController<Objec
     /// @param model The data model for the controller
     @Override
     public void Initialize(DisplayDataModelBase<Object> model)
-    {
-
-    }
-
-    public void InitializeSnapFX(SnapFX snapFX)
     {
 
     }

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.kordamp.ikonli.javafx.*?>
+
+<GridPane xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      stylesheets="@../../styles/control-panel.css, @../../styles/video-view.css"
+      styleClass="video-view"
+      fx:controller="com.youtubearchiver.youtubearchiver.controller.video.VideoController"
+      AnchorPane.bottomAnchor="0"
+      AnchorPane.topAnchor="0"
+      AnchorPane.leftAnchor="0"
+      AnchorPane.rightAnchor="0">
+
+    <fx:include source="video-live-chat-view.fxml" fx:id="videoLiveChatView" />
+    <fx:include source="video-player-view.fxml" fx:id="videoPlayerView" />
+
+    <rowConstraints>
+        <RowConstraints minHeight="32" maxHeight="32" />
+        <RowConstraints vgrow="ALWAYS" />
+    </rowConstraints>
+
+    <MenuBar GridPane.hgrow="ALWAYS">
+        <Menu text="_Video">
+            <MenuItem text="_Update" onAction="#OnVideoUpdateClicked">
+                <graphic>
+                    <FontIcon iconLiteral="fa-info-circle:14:lightgray" />
+                </graphic>
+            </MenuItem>
+            <MenuItem text="_Download" onAction="#OnVideoDownloadClicked">
+                <graphic>
+                    <FontIcon iconLiteral="fa-info-circle:14:lightgray" />
+                </graphic>
+            </MenuItem>
+            <SeparatorMenuItem />
+            <MenuItem text="_Close" onAction="#OnCloseClicked" />
+        </Menu>
+        <Menu text="_Layout">
+            <MenuItem text="_Video" onAction="#OnVideoClicked">
+                <graphic>
+                    <FontIcon iconLiteral="fa-info-circle:14:lightgray" />
+                </graphic>
+            </MenuItem>
+            <MenuItem text="_Live Chat" onAction="#OnLiveChatClicked">
+                <graphic>
+                    <FontIcon iconLiteral="fa-gear:14:lightgray" />
+                </graphic>
+            </MenuItem>
+            <MenuItem text="_Comments" onAction="#OnCommentsClicked">
+                <graphic>
+                    <FontIcon iconLiteral="fa-gear:14:lightgray" />
+                </graphic>
+            </MenuItem>
+            <MenuItem text="_Description" onAction="#OnDescriptionClicked">
+                <graphic>
+                    <FontIcon iconLiteral="fa-gear:14:lightgray" />
+                </graphic>
+            </MenuItem>
+            <MenuItem text="_Details" onAction="#OnDetailsClicked">
+                <graphic>
+                    <FontIcon iconLiteral="fa-gear:14:lightgray" />
+                </graphic>
+            </MenuItem>
+            <SeparatorMenuItem />
+            <MenuItem text="_Default (Reset)" onAction="#OnLayoutDefaultClicked">
+                <graphic>
+                    <FontIcon iconLiteral="fa-info-circle:14:lightgray" />
+                </graphic>
+            </MenuItem>
+        </Menu>
+    </MenuBar>
+
+    <AnchorPane fx:id="dockPane" GridPane.rowIndex="1">
+
+    </AnchorPane>
+
+</GridPane>

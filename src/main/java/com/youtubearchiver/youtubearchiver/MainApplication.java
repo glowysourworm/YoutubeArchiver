@@ -14,13 +14,10 @@ import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.*;
-import com.youtubearchiver.youtubearchiver.model.MainModel;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
 import javafx.application.Application;
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
-import org.snapfx.SnapFX;
 
 import java.io.FileReader;
 import java.io.IOException;
@@ -35,16 +32,12 @@ public class MainApplication extends Application
     /// Primary (user-end) configuration for the application
     private YoutubeArchiverConfiguration configuration;
 
-    // Main Scene (passed in at the "start" method)
-    private Scene mainScene;
-    private SnapFX mainSnapFX;
-
     // Initialization (here)
     private boolean initializationError;
 
     // Application Components:  (IOC components)
     private ControllerFactory controllerFactory;
-    private MainViewService mainViewService;
+    private MainUIService mainStageService;
     private DialogService dialogService;
     private DialogSequenceService dialogSequenceService;
     private YoutubeEntityService youtubeEntityService;
@@ -61,12 +54,12 @@ public class MainApplication extends Application
         // Event Aggregator:  Experimenting with event aggregator pattern.. The observable
         //                    pattern will work here as well.
         //
-        EventAggregator.RegisterEvent(new LoadChannelTabEvent());
+        EventAggregator.RegisterEvent(new LoadChannelRequestEvent());
         EventAggregator.RegisterEvent(new LoadEntityListEvent());
-        EventAggregator.RegisterEvent(new LoadUserCommentsTabEvent());
-        EventAggregator.RegisterEvent(new LoadUserTabEvent());
-        EventAggregator.RegisterEvent(new LoadVideoCommentsTabEvent());
-        EventAggregator.RegisterEvent(new LoadVideoTabEvent());
+        EventAggregator.RegisterEvent(new LoadUserCommentsRequestEvent());
+        EventAggregator.RegisterEvent(new LoadUserRequestEvent());
+        EventAggregator.RegisterEvent(new LoadVideoCommentsRequestEvent());
+        EventAggregator.RegisterEvent(new LoadVideoRequestEvent());
         EventAggregator.RegisterEvent(new LogMessageEvent());
         EventAggregator.RegisterEvent(new DatabaseChangedEvent());
         EventAggregator.RegisterEvent(new ServiceRunnerVideoCompleteEvent());
@@ -146,22 +139,20 @@ public class MainApplication extends Application
         //              create other pieces at runtime (for our little IOC framework)
         //
 
-        this.mainSnapFX = new SnapFX();
         this.controllerFactory = new ControllerFactory(this.configuration);
-        this.mainViewService = new MainViewService(this.controllerFactory);
+        this.mainStageService = new MainUIService(mainStage, this.controllerFactory);
         this.dialogService = new DialogService(this.controllerFactory, mainStage);
 
         this.youtubeDownloaderService = new YoutubeDownloaderService();
         this.youtubeEntityService = new YoutubeEntityService();
         this.youtubeServiceRunner = new YoutubeServiceRunner(this.youtubeDownloaderService, this.youtubeEntityService);
-        this.youtubeArchiverService = new YoutubeArchiverService(this.configuration, this.mainViewService,this.youtubeEntityService, this.youtubeServiceRunner);
+        this.youtubeArchiverService = new YoutubeArchiverService(this.configuration, this.youtubeEntityService, this.youtubeServiceRunner);
 
         this.dialogSequenceService = new DialogSequenceService(this.youtubeEntityService, this.dialogService);
 
-        IocContainer.Set(SnapFX.class, this.mainSnapFX);
         IocContainer.Set(YoutubeArchiverConfiguration.class, this.configuration);
         IocContainer.Set(ControllerFactory.class, this.controllerFactory);
-        IocContainer.Set(MainViewService.class, this.mainViewService);
+        IocContainer.Set(MainUIService.class, this.mainStageService);
         IocContainer.Set(DialogService.class, this.dialogService);
         IocContainer.Set(DialogSequenceService.class, this.dialogSequenceService);
         IocContainer.Set(YoutubeDownloaderService.class, this.youtubeDownloaderService);
@@ -192,35 +183,8 @@ public class MainApplication extends Application
         this.configuration.defaultVideoRunner.setServiceRunnerTypeId(videoRunnerType.get().getId());
         this.configuration.defaultChannelRunner.setServiceRunnerTypeId(channelRunnerType.get().getId());
 
-        // Procedure:  Docking with SnapFX
-        //
-        // 1) Use MainViewService pattern to initialize the MainModel
-        // 2) Get the cached controller and call InitializeFX
-        //
-        // The @FXML functions will have already been called. The primary
-        // docking setup procedure is the InitializeFX method.
-        //
-        // This could use refactoring to make a custom Stage implementation
-        // that takes care of its own SnapFX instance; and loads controllers
-        // instead of the MainViewService.
-        //
-
-        // -> Main View (load)
-        var model = new MainModel(null, "Youtube Archiver");
-        var parent = this.mainViewService.LoadMainView(model);
-
-        // Create Scene
-        this.mainScene = new Scene(parent, 800, 600);
-        mainStage.setTitle("Youtube Archiver");
-        mainStage.setScene(this.mainScene);
-        mainStage.setMinWidth(800);
-        mainStage.setMinHeight(600);
-
-        this.mainViewService.Set(mainStage, this.mainScene);
-
-        model.GetController().InitializeSnapFX(this.mainSnapFX);
-
-        // -> Show() (main window)
-        mainStage.show();
+        // Initialize Main Stage -> Show Main Stage
+        if (!this.mainStageService.InitializeMainStage())
+            System.exit(1);
     }
 }

@@ -13,5 +13,6 @@ public class ApplicationViewNames
     public static final String ServiceOutputView = "component-view/service-output-view.fxml";
     public static final String ServiceRunnerControlView = "control-view/service-runner-control-view.fxml";
     public static final String TextFieldDialogView = "dialog-view/text-field-dialog-view.fxml";
-    public static final String VideoView = "component-view/video-view.fxml";
+    public static final String VideoView = "component-view/video/video-view.fxml";
+    public static final String VideoLiveChatView = "component-view/video/video-live-chat-view.fxml";
 }

@@ -1,55 +1,46 @@
-package com.youtubearchiver.youtubearchiver.controller;
+package com.youtubearchiver.youtubearchiver.controller.video;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.DatabaseModel.VideoView;
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeChat;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderResponse;
-import YoutubeArchiverDatabase.Service.YoutubeEntityService;
-import YoutubeArchiverDatabase.Service.YoutubeServiceRunner;
-import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
+import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
+import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.model.VideoModel;
-import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
-import com.youtubearchiver.youtubearchiver.ui.LiveChatCell;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationResources;
 import com.youtubearchiver.youtubearchiver.utility.FXImageFactory;
 import javafx.beans.Observable;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
-import javafx.scene.control.ListView;
 import javafx.scene.control.Slider;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.*;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.RowConstraints;
+import javafx.scene.layout.StackPane;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
 import javafx.scene.text.Text;
 import org.kordamp.ikonli.javafx.FontIcon;
-import org.snapfx.SnapFX;
 
 import java.nio.file.Path;
 
-public class VideoController implements IYoutubeArchiverController<VideoView>
+public class VideoPlayerController implements IYoutubeArchiverController<VideoView>
 {
     private final YoutubeArchiverConfiguration configuration;
-    private final DialogService dialogService;
-    private final YoutubeServiceRunner youtubeServiceRunner;
-    private final YoutubeEntityService youtubeEntityService;
-    private final YoutubeArchiverService youtubeArchiverService;
 
-    @FXML AnchorPane layoutRoot;
     @FXML GridPane layoutContainer;
-    @FXML ListView<YoutubeChat> liveChatListView;
     @FXML GridPane controlPanel;
     @FXML RowConstraints controlPanelRow;
     @FXML HBox liveChatToggleButton;
+
     @FXML StackPane mediaContainer;
     @FXML MediaView mediaView;
     @FXML ImageView imageView;
+
     @FXML FontIcon downloadButton;
     @FXML FontIcon playButton;
     @FXML FontIcon stopButton;
@@ -60,41 +51,22 @@ public class VideoController implements IYoutubeArchiverController<VideoView>
     @FXML Text playbackTimeText;
     @FXML HBox volumeControls;
 
-    // Data Source(s)
-    private ObservableList<YoutubeChat> liveChatListSource;
-    private VideoModel primaryModel;
-
     // Media (video player)
     private MediaPlayer mediaPlayer;
     private Image mediaThumbnail;
-
-    boolean liveChatVisible;
+    private VideoModel videoModel;
 
     @IocConstructor
-    public VideoController(YoutubeArchiverConfiguration configuration,
-                           YoutubeServiceRunner youtubeServiceRunner,
-                           YoutubeEntityService youtubeEntityService,
-                           YoutubeArchiverService youtubeArchiverService,
-                           DialogService dialogService)
+    public VideoPlayerController(YoutubeArchiverConfiguration configuration)
     {
-        this.liveChatListSource = FXCollections.observableArrayList();
-        this.youtubeArchiverService = youtubeArchiverService;
-        this.youtubeEntityService = youtubeEntityService;
-        this.youtubeServiceRunner = youtubeServiceRunner;
         this.configuration = configuration;
-        this.dialogService = dialogService;
-        this.liveChatVisible = false;
     }
 
     @FXML
-    private void initialize()
+    public void initialize()
     {
         // Media UI
         this.volumeControls.setPadding(new Insets(5));
-
-        // Live Chat
-        this.liveChatListView.setItems(this.liveChatListSource);
-        this.liveChatListView.setCellFactory(data -> new LiveChatCell());
 
         // Media Image View:  Show thumbnail or placeholder image
         this.mediaThumbnail = FXImageFactory.GetImageResource(ApplicationResources.VideoPlaceholderImage, (int)this.mediaView.getFitWidth(), (int)this.mediaView.getFitHeight());
@@ -105,48 +77,53 @@ public class VideoController implements IYoutubeArchiverController<VideoView>
         this.layoutContainer
             .layoutBoundsProperty()
             .addListener((observable, oldValue, newValue) ->
-            {
-                var width = newValue.getWidth();
-                var aspectRatio = this.imageView.getImage().getWidth() / this.imageView.getImage().getHeight();
-                var height = width / aspectRatio;
+             {
+                 var width = newValue.getWidth();
+                 var aspectRatio = this.imageView.getImage().getWidth() / this.imageView.getImage().getHeight();
+                 var height = width / aspectRatio;
 
-                var resizeWidth = width;
-                var resizeHeight = 0.0;
+                 var resizeWidth = width;
+                 var resizeHeight = 0.0;
 
-                // Grow
-                if (height <= newValue.getHeight() - this.controlPanelRow.getMinHeight())
-                {
-                    resizeHeight = height;
-                }
+                 // Grow
+                 if (height <= newValue.getHeight() - this.controlPanelRow.getMinHeight())
+                 {
+                     resizeHeight = height;
+                 }
 
-                // Shrink
-                else
-                {
-                    resizeHeight = newValue.getHeight() - this.controlPanelRow.getMinHeight();
-                    resizeWidth = aspectRatio * resizeHeight;
-                }
+                 // Shrink
+                 else
+                 {
+                     resizeHeight = newValue.getHeight() - this.controlPanelRow.getMinHeight();
+                     resizeWidth = aspectRatio * resizeHeight;
+                 }
 
-                this.mediaContainer.resize(resizeWidth, resizeHeight);
+                 this.mediaContainer.resize(resizeWidth, resizeHeight);
 
-                this.mediaView.setFitWidth(resizeWidth);
-                this.imageView.setFitWidth(resizeWidth);
+                 this.mediaView.setFitWidth(resizeWidth);
+                 this.imageView.setFitWidth(resizeWidth);
 
-                this.mediaView.setFitHeight(resizeHeight);
-                this.imageView.setFitHeight(resizeHeight);
+                 this.mediaView.setFitHeight(resizeHeight);
+                 this.imageView.setFitHeight(resizeHeight);
 
-                this.controlPanel.setPrefWidth(resizeWidth);
-                //this.controlPanel.setPrefHeight(FXApplicationHelpers.DebounceUI(newValue.getHeight() - resizeHeight));
-            });
+                 this.controlPanel.setPrefWidth(resizeWidth);
+                 //this.controlPanel.setPrefHeight(FXApplicationHelpers.DebounceUI(newValue.getHeight() - resizeHeight));
+             });
     }
 
+    /// Sets data model into controller; and applies any code that is required for the
+    /// controller to initialize (prior to the FXML initialize call)
+    ///
+    /// @param model The data model for the controller
+    @Override
     public void Initialize(DisplayDataModelBase<VideoView> model)
     {
         if (this.mediaPlayer != null)
             throw new IllegalStateException("Media player is already initialized!");
 
-        this.primaryModel = (VideoModel)model;
+        this.videoModel = (VideoModel)model;
 
-        var video = this.primaryModel.model;
+        var video = this.videoModel.model;
 
         // Video Media
         if (video.getIsDownloaded())
@@ -159,14 +136,6 @@ public class VideoController implements IYoutubeArchiverController<VideoView>
             this.mediaPlayer = new MediaPlayer(media);
             this.mediaView.setMediaPlayer(mediaPlayer);
         }
-
-        this.liveChatListSource.clear();
-        this.liveChatListSource.addAll(this.primaryModel.liveChat);
-    }
-
-    public void InitializeSnapFX(SnapFX snapFX)
-    {
-
     }
 
     private void Resize(double leftPaneWidth, double rightPaneWidth)
@@ -251,8 +220,8 @@ public class VideoController implements IYoutubeArchiverController<VideoView>
         this.imageView.setOpacity(0);
 
         this.mediaPlayer
-            .currentTimeProperty()
-            .addListener(this::OnMediaPlayerTimeChanged);
+                .currentTimeProperty()
+                .addListener(this::OnMediaPlayerTimeChanged);
     }
     private void OnMediaPlayerTimeChanged(Observable observable)
     {
@@ -276,17 +245,15 @@ public class VideoController implements IYoutubeArchiverController<VideoView>
         }
     }
 
+    public void OnLiveChatToggle(MouseEvent mouseEvent)
+    {
+
+    }
+
+    /// Allows controller to unhook any listeners and dispose of other data hooks
+    @Override
     public void Dispose()
     {
         DisposeMediaPlayer();
-
-        // Unhook Listeners
-        //this.youtubeDownloaderService.AddListener_VideoDownloadComplete(this::OnYoutubeVideoDownloadComplete);
-    }
-    public void OnLiveChatToggle(MouseEvent mouseEvent)
-    {
-        this.liveChatVisible = !this.liveChatVisible;
-        this.liveChatListView.setVisible(this.liveChatVisible);
-        this.liveChatListView.setPrefWidth(this.liveChatVisible ? this.liveChatListView.getMaxWidth() : 0);
     }
 }

@@ -11,7 +11,6 @@ import YoutubeArchiverDatabase.Service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Service.YoutubeServiceRunner;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
-import com.youtubearchiver.youtubearchiver.MainViewService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.event.ServiceRunnerChannelCompleteEvent;
 import com.youtubearchiver.youtubearchiver.event.ServiceRunnerVideoCompleteEvent;
@@ -28,7 +27,6 @@ import java.util.HashMap;
 public class YoutubeArchiverService
 {
     private final YoutubeArchiverConfiguration configuration;
-    private final MainViewService mainViewService;
     private final YoutubeServiceRunner youtubeServiceRunner;
     private final YoutubeEntityService youtubeEntityService;
 
@@ -41,10 +39,9 @@ public class YoutubeArchiverService
     private boolean initialized;
 
     @IocConstructor
-    public YoutubeArchiverService(YoutubeArchiverConfiguration configuration, MainViewService mainViewService, YoutubeEntityService youtubeEntityService, YoutubeServiceRunner youtubeServiceRunner)
+    public YoutubeArchiverService(YoutubeArchiverConfiguration configuration, YoutubeEntityService youtubeEntityService, YoutubeServiceRunner youtubeServiceRunner)
     {
         this.configuration = configuration;
-        this.mainViewService = mainViewService;
         this.youtubeEntityService = youtubeEntityService;
         this.youtubeServiceRunner = youtubeServiceRunner;
 
@@ -166,9 +163,6 @@ public class YoutubeArchiverService
             var label = String.format("Channel (%1s)", entity.GetName());
             var videos = this.youtubeEntityService.GetChannelVideos(id);
             var model = new ChannelModel(entity, label, videos);
-            var view = this.mainViewService.LoadChannelView(model);
-
-            model.SetView(view);
 
             this.loadedChannels.put(id, model);
         }
@@ -186,9 +180,6 @@ public class YoutubeArchiverService
             var comments = this.youtubeEntityService.GetVideoComments(id);
             var liveChat = this.youtubeEntityService.GetVideoLiveChat(id);
             var model = new VideoModel(entity, label, comments, liveChat);
-            var view = this.mainViewService.LoadVideoView(model);
-
-            model.SetView(view);
 
             this.loadedVideos.put(id, model);
         }

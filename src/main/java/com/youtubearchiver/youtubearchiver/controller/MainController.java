@@ -1,32 +1,22 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
-import com.youtubearchiver.youtubearchiver.MainViewService;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
-import com.youtubearchiver.youtubearchiver.event.LoadChannelTabEvent;
-import com.youtubearchiver.youtubearchiver.event.LoadVideoTabEvent;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.Scene;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.Region;
-import javafx.stage.Stage;
-import javafx.stage.WindowEvent;
 import org.snapfx.SnapFX;
 import org.snapfx.dnd.DockDropVisualizationMode;
 import org.snapfx.model.DockNode;
 import org.snapfx.model.DockPosition;
 
-public class MainController implements IYoutubeArchiverController<Object>
+public class MainController implements IYoutubeArchiverController<Object>, IYoutubeArchiverStageController
 {
     // Configuration, UI Services
     protected final YoutubeArchiverConfiguration configuration;
-    protected final MainViewService mainViewService;
     protected final DialogService dialogService;
 
     @FXML private Node entityView;
@@ -43,20 +33,12 @@ public class MainController implements IYoutubeArchiverController<Object>
 
     @IocConstructor
     public MainController(YoutubeArchiverConfiguration configuration,
-                          MainViewService mainViewService,
                           DialogService dialogService)
     {
         this.configuration = configuration;
-        this.mainViewService = mainViewService;
         this.dialogService = dialogService;
 
         // Must wait for fxml code to compile (see @FXML initialize)
-
-        // Event Aggregator
-        EventAggregator.GetEvent(LoadChannelTabEvent.class)
-                       .Subscribe(this::OnTabLoaded);
-        EventAggregator.GetEvent(LoadVideoTabEvent.class)
-                       .Subscribe(this::OnTabLoaded);
     }
 
     @FXML
@@ -89,8 +71,6 @@ public class MainController implements IYoutubeArchiverController<Object>
 
         this.rootPane.getChildren().clear();
         this.rootPane.getChildren().add(layout);
-
-        snapFX.initialize(this.mainViewService.GetPrimaryStage());
     }
 
     public void Initialize(DisplayDataModelBase<Object> dataModel)
@@ -112,37 +92,6 @@ public class MainController implements IYoutubeArchiverController<Object>
     public void OnDocumentationClicked(ActionEvent actionEvent)
     {
 
-    }
-
-    private <T> void OnTabLoaded(DisplayDataModelBase<T> data)
-    {
-        try
-        {
-            var stage = new Stage();
-            var scene = new Scene(data.GetView());
-
-            // Dispose
-            stage.addEventHandler(WindowEvent.WINDOW_CLOSE_REQUEST, handler ->
-            {
-                // Dispose:  Controller will persist with the view. See ControllerFactory
-                //           for where this occurs.
-
-                // Detach View (it may be reused)
-                scene.setRoot(new Region());
-                stage.setScene(null);
-            });
-
-            stage.setTitle(data.header);
-            stage.initOwner(this.mainViewService.GetPrimaryStage());
-            stage.setScene(scene);
-            stage.show();
-        }
-        catch (Exception e)
-        {
-            ApplicationLog.System()
-                          .Error("Error loading entity view:  " + e.getMessage(), e)
-                          .Publish();
-        }
     }
 
     public void Dispose()

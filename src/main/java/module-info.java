@@ -32,6 +32,7 @@ module com.youtubearchiver.youtubearchiver
     requires YoutubeArchiverDatabase;
     requires org.apache.commons.codec;
     requires org.snapfx;
+    requires jdk.javadoc;
 
     exports com.youtubearchiver.youtubearchiver;
     exports com.youtubearchiver.youtubearchiver.model;
@@ -51,4 +52,6 @@ module com.youtubearchiver.youtubearchiver
     opens com.youtubearchiver.youtubearchiver.ui to javafx.fxml;
     exports com.youtubearchiver.youtubearchiver.ui.customControl;
     opens com.youtubearchiver.youtubearchiver.ui.customControl to javafx.fxml;
+    exports com.youtubearchiver.youtubearchiver.controller.video;
+    opens com.youtubearchiver.youtubearchiver.controller.video to javafx.fxml;
 }
