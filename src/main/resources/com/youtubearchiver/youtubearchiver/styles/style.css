@@ -1,3 +1,25 @@
+.header-bar .title {
+    -fx-font-size: 12;
+    -fx-effect: innershadow(one-pass-box, rgba(0, 0, 0, 0.75), 4, 0.2, 1, 2);
+    -fx-font-weight: bolder;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+}
+.header-bar,
+.header-bar .menu-bar,
+.header-bar .menu-bar .menu {
+    -fx-background-color: rgba(242, 242, 242, 1);
+}
+
+.header-bar .menu-bar .menu:hover,
+.header-bar .menu-bar .menu:showing {
+    -fx-background-color: dodgerblue;
+}
+
+.header-bar .menu-bar {
+    -fx-background-insets: 0 !important;
+}
+
 .scroll-pane > .viewport {
     -fx-background-color: white;
 }

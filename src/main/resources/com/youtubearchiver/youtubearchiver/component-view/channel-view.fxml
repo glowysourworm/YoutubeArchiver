@@ -8,28 +8,32 @@
 <?import javafx.scene.image.ImageView?>
 
 <GridPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            stylesheets="@../styles/style.css"
-            fx:controller="com.youtubearchiver.youtubearchiver.controller.ChannelController">
+          xmlns:fx="http://javafx.com/fxml"
+          stylesheets="@../styles/style.css"
+          fx:controller="com.youtubearchiver.youtubearchiver.controller.ChannelController"
+          AnchorPane.bottomAnchor="0"
+          AnchorPane.topAnchor="0"
+          AnchorPane.leftAnchor="0"
+          AnchorPane.rightAnchor="0">
 
     <fx:define>
         <Double fx:id="DefaultRowHeight" fx:value="28" />
     </fx:define>
 
     <rowConstraints>
-        <RowConstraints />
+        <RowConstraints vgrow="NEVER" />
         <RowConstraints vgrow="ALWAYS" />
     </rowConstraints>
 
     <!-- Title, Menu (custom window header bar) -->
-    <HeaderBar fx:id="headerBar" minHeight="32" maxHeight="32" GridPane.hgrow="ALWAYS" />
+    <HeaderBar fx:id="headerBar" GridPane.hgrow="ALWAYS" />
 
     <GridPane GridPane.vgrow="ALWAYS" GridPane.rowIndex="1">
 
         <rowConstraints>
             <!-- TODO:  Need to get the Channel banner, or thumbnail -->
             <RowConstraints minHeight="0" maxHeight="0" />
-            <RowConstraints minHeight="0" maxHeight="Infinity" vgrow="ALWAYS" />
+            <RowConstraints minHeight="0" vgrow="ALWAYS" />
         </rowConstraints>
 
         <!-- Channel Banner -->

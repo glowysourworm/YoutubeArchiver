@@ -7,7 +7,7 @@
 <?import com.sun.javafx.scene.control.ContextMenuContent.MenuBox?>
 <GridPane xmlns="http://javafx.com/javafx"
           xmlns:fx="http://javafx.com/fxml"
-          stylesheets="@../../styles/control-panel.css, @../../styles/video-view.css"
+          stylesheets="@../../styles/style.css, @../../styles/control-panel.css, @../../styles/video-view.css"
           styleClass="video-view"
           fx:controller="com.youtubearchiver.youtubearchiver.controller.video.VideoController"
           fx:id="layoutRoot"
@@ -20,12 +20,12 @@
     <fx:include source="video-player-view.fxml" fx:id="videoPlayerView" />
 
     <rowConstraints>
-        <RowConstraints minHeight="32" maxHeight="32" />
+        <RowConstraints />
         <RowConstraints vgrow="ALWAYS" />
     </rowConstraints>
 
     <!-- Title, Menu (custom window header bar) -->
-    <HeaderBar fx:id="headerBar" minHeight="32" maxHeight="32" GridPane.hgrow="ALWAYS" />
+    <HeaderBar fx:id="headerBar" GridPane.hgrow="ALWAYS" />
 
     <!-- Dock Root -->
     <AnchorPane fx:id="dockPane" GridPane.rowIndex="1" GridPane.vgrow="ALWAYS">

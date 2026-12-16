@@ -11,9 +11,11 @@
       <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/IYoutubeArchiverStageController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/IYoutubeArchiverStageController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/MainController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/MainController.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/video/VideoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/controller/video/VideoController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/utility/FXMenuItemFactory.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/utility/FXHeaderFactory.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/channel-view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/channel-view.fxml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/video/video-view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/component-view/video/video-view.fxml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/main-view.fxml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/main-view.fxml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/styles/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/com/youtubearchiver/youtubearchiver/styles/style.css" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -58,59 +60,59 @@
     <decayedCancelled>
       <entry key="MS100" value="1.0" />
       <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0000000157338298" />
-      <entry key="S5" value="1.0009786614834617" />
-      <entry key="S10" value="1.0427788402490228" />
-      <entry key="S30" value="1.6182885841193575" />
-      <entry key="S60" value="2.7848305977908963" />
-      <entry key="M2" value="6.140090900525608" />
-      <entry key="M5" value="18.83108330124981" />
-      <entry key="M10" value="45.27266251756165" />
-      <entry key="M15" value="72.54248233639635" />
-      <entry key="M30" value="140.19301635862735" />
-      <entry key="H1" value="233.78122827688927" />
-      <entry key="H2" value="345.27797111775476" />
-      <entry key="H4" value="486.34564845058173" />
-      <entry key="D1" value="1926.5908760744694" />
-      <entry key="W1" value="10569.499451547055" />
+      <entry key="S2" value="1.0000000994467895" />
+      <entry key="S5" value="1.001582891446663" />
+      <entry key="S10" value="1.0411864351293343" />
+      <entry key="S30" value="1.5777079624649617" />
+      <entry key="S60" value="3.0458693457329313" />
+      <entry key="M2" value="6.78595329720361" />
+      <entry key="M5" value="18.19849901884023" />
+      <entry key="M10" value="36.824834499621474" />
+      <entry key="M15" value="56.319294834575516" />
+      <entry key="M30" value="120.17258666327038" />
+      <entry key="H1" value="238.57289029243023" />
+      <entry key="H2" value="400.43417292354354" />
+      <entry key="H4" value="592.2817317774454" />
+      <entry key="D1" value="2082.643862382031" />
+      <entry key="W1" value="10744.429637375708" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.4343760224099197E-161" />
-      <entry key="MS500" value="6.809786972670041E-33" />
-      <entry key="S2" value="1.2581744836589072E-8" />
-      <entry key="S5" value="0.0012295762689824635" />
-      <entry key="S10" value="0.05986531349809333" />
-      <entry key="S30" value="0.827322095575958" />
-      <entry key="S60" value="1.8310786333791103" />
-      <entry key="M2" value="3.6414710375264083" />
-      <entry key="M5" value="9.717179493389432" />
-      <entry key="M10" value="22.088912449903468" />
-      <entry key="M15" value="35.35210086698209" />
-      <entry key="M30" value="71.47738092876772" />
-      <entry key="H1" value="126.75139508962208" />
-      <entry key="H2" value="197.6252849139634" />
-      <entry key="H4" value="299.93077928406643" />
-      <entry key="D1" value="1553.0311218879076" />
-      <entry key="W1" value="7830.441073103658" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="1.2484203512187164E-82" />
+      <entry key="S2" value="3.3426446490946492E-21" />
+      <entry key="S5" value="6.45113431223376E-9" />
+      <entry key="S10" value="8.031895363009754E-5" />
+      <entry key="S30" value="0.043145889895946844" />
+      <entry key="S60" value="0.20789952960992608" />
+      <entry key="M2" value="0.4868025759975288" />
+      <entry key="M5" value="1.8332631120399532" />
+      <entry key="M10" value="7.253587332255097" />
+      <entry key="M15" value="15.321086918819587" />
+      <entry key="M30" value="45.703142717259254" />
+      <entry key="H1" value="107.33916802435336" />
+      <entry key="H2" value="199.10790131225662" />
+      <entry key="H4" value="323.6770323856142" />
+      <entry key="D1" value="1590.6779727373296" />
+      <entry key="W1" value="7885.615396656108" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.00808800721751076" />
-      <entry key="MS500" value="0.3815648022401398" />
-      <entry key="S2" value="0.7859448732885226" />
-      <entry key="S5" value="0.9099186610083684" />
-      <entry key="S10" value="1.0453747633150068" />
-      <entry key="S30" value="2.383278092766748" />
-      <entry key="S60" value="4.557027150549295" />
-      <entry key="M2" value="9.725964366462668" />
-      <entry key="M5" value="28.48241292530198" />
-      <entry key="M10" value="67.27986451542692" />
-      <entry key="M15" value="107.80581420134214" />
-      <entry key="M30" value="211.58236626401685" />
-      <entry key="H1" value="360.4589342955217" />
-      <entry key="H2" value="542.8494607681087" />
-      <entry key="H4" value="786.238302145427" />
-      <entry key="D1" value="3479.591833954858" />
-      <entry key="W1" value="18399.916930918906" />
+      <entry key="MS100" value="0.03257705502628504" />
+      <entry key="MS500" value="0.5041762274472975" />
+      <entry key="S2" value="0.8426468307130247" />
+      <entry key="S5" value="0.9340819096996419" />
+      <entry key="S10" value="0.9842603393826288" />
+      <entry key="S30" value="1.5198061139817927" />
+      <entry key="S60" value="3.161071543402334" />
+      <entry key="M2" value="7.2024805851183755" />
+      <entry key="M5" value="19.973962665957448" />
+      <entry key="M10" value="44.0159218258897" />
+      <entry key="M15" value="71.57312735501488" />
+      <entry key="M30" value="165.80034377713218" />
+      <entry key="H1" value="345.8364030258114" />
+      <entry key="H2" value="599.4789631701638" />
+      <entry key="H4" value="915.9120127123772" />
+      <entry key="D1" value="3673.289758667809" />
+      <entry key="W1" value="18630.02112602911" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -349,7 +351,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" type="java-line">
           <url>file://$PROJECT_DIR$/src/main/java/com/youtubearchiver/youtubearchiver/MainUIService.java</url>
-          <line>215</line>
+          <line>222</line>
           <option name="timeStamp" value="403" />
         </line-breakpoint>
         <breakpoint type="java-exception">

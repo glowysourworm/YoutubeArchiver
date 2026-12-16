@@ -9,7 +9,7 @@ public interface IYoutubeArchiverStageController
     /// StageStyle.EXTENDED. The controller is responsible for adding the user menu
     /// to the HeaderBar before the layout provider completes the creation of the new
     /// Stage.
-    void InitializeStageMenu(String title);
+    void InitializeStageMenu(String title, double headerBarHeight);
 
     /// Allows controllers to provide a setup for SnapFX. This will be inside of a new window so the
     /// controller must provide a layout for the window.

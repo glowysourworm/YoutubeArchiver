@@ -6,19 +6,15 @@ import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverStageController;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
-import com.youtubearchiver.youtubearchiver.utility.FXMenuItemFactory;
+import com.youtubearchiver.youtubearchiver.utility.FXHeaderFactory;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.HeaderBar;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.snapfx.SnapFX;
@@ -55,7 +51,7 @@ public class VideoController implements IYoutubeArchiverController<VideoView>, I
 
     }
 
-    public void InitializeStageMenu(String title)
+    public void InitializeStageMenu(String title, double headerBarHeight)
     {
         var menuBar = new MenuBar();
 
@@ -64,26 +60,20 @@ public class VideoController implements IYoutubeArchiverController<VideoView>, I
 
         menuBar.getMenus().addAll(videoMenu, layoutMenu);
 
-        var updateItem = FXMenuItemFactory.CreateItem("_Update", FontAwesome.CLOCK_O);
-        var downloadItem = FXMenuItemFactory.CreateItem("_Download", FontAwesome.DOWNLOAD);
-        var closeItem = FXMenuItemFactory.CreateItem("_Exit", FontAwesome.CLOSE);
+        var updateItem = FXHeaderFactory.CreateMenuItem("_Update", FontAwesome.CLOCK_O);
+        var downloadItem = FXHeaderFactory.CreateMenuItem("_Download", FontAwesome.DOWNLOAD);
+        var closeItem = FXHeaderFactory.CreateMenuItem("_Exit", FontAwesome.CLOSE);
 
-        var videoItem = FXMenuItemFactory.CreateItem("_Video", FontAwesome.YOUTUBE_PLAY);
-        var liveChatItem = FXMenuItemFactory.CreateItem("_Live Chat", FontAwesome.COMMENTS);
-        var commentsItem = FXMenuItemFactory.CreateItem("_Comments", FontAwesome.COMMENT_O);
-        var descriptionItem = FXMenuItemFactory.CreateItem("_Description", FontAwesome.PENCIL_SQUARE);
-        var detailsItem = FXMenuItemFactory.CreateItem("_Details", FontAwesome.INFO_CIRCLE);
+        var videoItem = FXHeaderFactory.CreateMenuItem("_Video", FontAwesome.YOUTUBE_PLAY);
+        var liveChatItem = FXHeaderFactory.CreateMenuItem("_Live Chat", FontAwesome.COMMENTS);
+        var commentsItem = FXHeaderFactory.CreateMenuItem("_Comments", FontAwesome.COMMENT_O);
+        var descriptionItem = FXHeaderFactory.CreateMenuItem("_Description", FontAwesome.PENCIL_SQUARE);
+        var detailsItem = FXHeaderFactory.CreateMenuItem("_Details", FontAwesome.INFO_CIRCLE);
 
         videoMenu.getItems().addAll(updateItem, downloadItem, new SeparatorMenuItem(), closeItem);
         layoutMenu.getItems().addAll(videoItem, liveChatItem, commentsItem, descriptionItem, detailsItem);
 
-        var container = new HBox(new Label(title), menuBar);
-
-        HeaderBar.setAlignment(container, Pos.CENTER_LEFT);
-        HeaderBar.setMargin(container, new Insets(0, 8, 0, 8));
-
-        this.headerBar.getStyleClass().add("menu-bar");
-        this.headerBar.setLeft(container);
+        FXHeaderFactory.StyleHeaderBar(title,menuBar,this.headerBar, headerBarHeight);
     }
     public void InitializeSnapFX(SnapFX snapFX)
     {

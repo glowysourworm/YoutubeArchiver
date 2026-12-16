@@ -4,18 +4,14 @@ import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
-import com.youtubearchiver.youtubearchiver.utility.FXMenuItemFactory;
+import com.youtubearchiver.youtubearchiver.utility.FXHeaderFactory;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.HeaderBar;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.snapfx.SnapFX;
@@ -57,37 +53,28 @@ public class MainController implements IYoutubeArchiverController<Object>, IYout
     {
     }
 
-    public void InitializeStageMenu(String title)
+    public void InitializeStageMenu(String title, double headerBarHeight)
     {
+        // Create Menu Bar:  This goes in the HeaderBar
         var menuBar = new MenuBar();
         var fileMenu = new Menu("_File");
         var helpMenu = new Menu("_Help");
 
         menuBar.getMenus().addAll(fileMenu, helpMenu);
 
-        var configurationItem = FXMenuItemFactory.CreateItem("_Configuration", FontAwesome.GEAR);
-        var exitItem = FXMenuItemFactory.CreateItem("_Exit", FontAwesome.CLOSE);
+        // Create Menu Items
+        var configurationItem = FXHeaderFactory.CreateMenuItem("_Configuration", FontAwesome.GEAR);
+        var exitItem = FXHeaderFactory.CreateMenuItem("_Exit", FontAwesome.CLOSE);
 
-        var aboutItem = FXMenuItemFactory.CreateItem("_About", FontAwesome.INFO_CIRCLE);
-        var documentationItem = FXMenuItemFactory.CreateItem("_Documentation", FontAwesome.BOOK);
+        var aboutItem = FXHeaderFactory.CreateMenuItem("_About", FontAwesome.INFO_CIRCLE);
+        var documentationItem = FXHeaderFactory.CreateMenuItem("_Documentation", FontAwesome.BOOK);
 
         fileMenu.getItems().addAll(configurationItem, new SeparatorMenuItem(), exitItem);
         helpMenu.getItems().addAll(aboutItem, documentationItem);
 
-        var header = new Label(title);
-        var container = new HBox(header, menuBar);
-
-        //container.setPickOnBounds(false);
-        //menuBar.setPickOnBounds(false);
-
-        //container.getStyleClass().add("menu-bar");
-        //container.setMaxWidth(Double.MAX_VALUE);
-
-        HeaderBar.setAlignment(container, Pos.CENTER_LEFT);
-        HeaderBar.setMargin(container, new Insets(0));
-
-        this.headerBar.getStyleClass().add("menu-bar");
-        this.headerBar.setLeft(container);
+        // Complete Header Bar:  Adds the title, a brand icon, and the menu bar. Adjusts
+        // to match for each window
+        FXHeaderFactory.StyleHeaderBar(title, menuBar, this.headerBar, headerBarHeight);
     }
 
     public void InitializeSnapFX(final SnapFX snapFX)

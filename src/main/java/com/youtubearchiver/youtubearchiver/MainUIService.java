@@ -14,6 +14,7 @@ import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.layout.HeaderBar;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 import org.snapfx.SnapFX;
@@ -41,6 +42,9 @@ public class MainUIService
     private MainController mainController;
     private MainModel mainModel;
 
+    // Some UI Constants
+    private final double HeaderBarHeight;
+
     public MainUIService(final Stage mainStage,
                          final ControllerFactory controllerFactory)
     {
@@ -54,6 +58,9 @@ public class MainUIService
         this.videoModels = new HashMap<>();
 
         this.entityStages = new HashMap<>();
+
+        // Custom Window (Stage) Header
+        this.HeaderBarHeight = HeaderBar.getSystemButtonHeight(mainStage);
 
         // Main View
         this.mainModel = new MainModel(null, "Youtube Archiver");
@@ -93,7 +100,7 @@ public class MainUIService
             mainStage.initStyle(StageStyle.EXTENDED);
 
             // -> Initialize Stage Menu (custom window header)
-            this.mainController.InitializeStageMenu("Youtube Archiver");
+            this.mainController.InitializeStageMenu("Youtube Archiver", this.HeaderBarHeight);
 
             // -> Initialize SnapFX
             this.mainController.InitializeSnapFX(this.mainSnapFX);
@@ -134,7 +141,7 @@ public class MainUIService
             var stage = new Stage();
             var snapFX = new SnapFX();
 
-            stage.setTitle("Youtube Archiver:  Channel");
+            stage.setTitle("Youtube Archiver Channel");
             stage.setScene(scene);
             stage.setMinWidth(800);
             stage.setMinHeight(600);
@@ -143,7 +150,7 @@ public class MainUIService
             stage.initStyle(StageStyle.EXTENDED);
 
             // -> Initialize Stage Menu (custom window header)
-            this.channelControllers.get(channelModel.id).InitializeStageMenu("Youtube Archiver:  Channel");
+            this.channelControllers.get(channelModel.id).InitializeStageMenu("Youtube Archiver Channel", this.HeaderBarHeight);
 
             // -> Initialize SnapFX
             this.channelControllers.get(channelModel.id).InitializeSnapFX(snapFX);
@@ -186,7 +193,7 @@ public class MainUIService
             var stage = new Stage();
             var snapFX = new SnapFX();
 
-            stage.setTitle("Youtube Archiver:  Video");
+            stage.setTitle("Youtube Archiver Video");
             stage.setScene(scene);
             stage.setMinWidth(800);
             stage.setMinHeight(600);
@@ -195,7 +202,7 @@ public class MainUIService
             stage.initStyle(StageStyle.EXTENDED);
 
             // -> Initialize Stage Menu (custom window header)
-            this.videoControllers.get(videoModel.id).InitializeStageMenu("Youtube Archiver:  Video");
+            this.videoControllers.get(videoModel.id).InitializeStageMenu("Youtube Archiver Video", this.HeaderBarHeight);
 
             // IStageController -> InitializeSnapFX
             this.videoControllers.get(videoModel.id).InitializeSnapFX(snapFX);

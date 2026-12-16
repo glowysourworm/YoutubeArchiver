@@ -24,7 +24,7 @@
     </fx:define>
 
     <!-- Header Bar + Menu -->
-    <HeaderBar fx:id="headerBar" minHeight="28" maxHeight="28" GridPane.hgrow="ALWAYS" />
+    <HeaderBar fx:id="headerBar" GridPane.hgrow="ALWAYS" />
 
     <!-- Docking Root -->
     <AnchorPane fx:id="rootPane" VBox.vgrow="ALWAYS">
