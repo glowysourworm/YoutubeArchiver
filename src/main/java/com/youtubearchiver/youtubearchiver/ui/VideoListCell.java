@@ -5,6 +5,7 @@ import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationResources;
 import com.youtubearchiver.youtubearchiver.utility.FXImageFactory;
+import com.youtubearchiver.youtubearchiver.utility.FXTooltipFactory;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -16,9 +17,7 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
-import javafx.scene.text.Font;
 import javafx.scene.text.Text;
-import javafx.util.Duration;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
 
@@ -88,14 +87,8 @@ public class VideoListCell extends ListCell<VideoView>
         var replayGlyph = new FontIcon(FontAwesome.YOUTUBE_PLAY);
         var commentsGlyph = new FontIcon(FontAwesome.YOUTUBE_PLAY);
 
-        var replayTooltip = new Tooltip("View Video Replay / Live Chat (if applicable)");
-        var commentsTooltip = new Tooltip("View Video Comments");
-
-        replayTooltip.setFont(new Font(12));
-        replayTooltip.setShowDelay(new Duration(0));
-
-        commentsTooltip.setFont(new Font(12));
-        commentsTooltip.setShowDelay(new Duration(0));
+        var replayTooltip = FXTooltipFactory.CreateTooltip("View Video Replay / Live Chat (if applicable)");
+        var commentsTooltip = FXTooltipFactory.CreateTooltip("View Video Comments");
 
         Tooltip.install(replayGlyph, replayTooltip);
         Tooltip.install(commentsGlyph, commentsTooltip);

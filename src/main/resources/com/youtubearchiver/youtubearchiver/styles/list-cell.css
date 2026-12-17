@@ -1,3 +1,7 @@
+.list-cell:hover {
+    -fx-background-color: dodgerblue;
+}
+
 .list-cell .label {
     /* Label (CSS) */
     -fx-text-fill: gray;

@@ -5,7 +5,8 @@
 .grid-pane .odd-row-region {
     -fx-background-color: #f2f4f8;
 }
-/* Label, Text, CheckBox */
-.grid-pane .label {
-    -fx-alignment: top-center;
+
+.grid-pane .separator {
+    -fx-font-weight: bolder;
+    -fx-background-color: rgba(230, 230, 230, 1);
 }

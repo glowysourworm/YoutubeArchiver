@@ -16,6 +16,7 @@ import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.*;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
 import javafx.application.Application;
+import javafx.application.HostServices;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
@@ -151,6 +152,7 @@ public class MainApplication extends Application
 
         this.dialogSequenceService = new DialogSequenceService(this.youtubeEntityService, this.dialogService);
 
+        IocContainer.Set(HostServices.class, getHostServices());
         IocContainer.Set(YoutubeArchiverConfiguration.class, this.configuration);
         IocContainer.Set(ControllerFactory.class, this.controllerFactory);
         IocContainer.Set(MainUIService.class, this.mainStageService);

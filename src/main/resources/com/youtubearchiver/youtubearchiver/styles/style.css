@@ -20,6 +20,13 @@
     -fx-background-insets: 0 !important;
 }
 
+/* Text instances that require decoration */
+.dialog-text-field:hover,
+.dialog-file-field:hover {
+    -fx-underline: true;
+    -fx-text-fill: dodgerblue;
+}
+
 .scroll-pane > .viewport {
     -fx-background-color: white;
 }
