@@ -6,11 +6,7 @@ import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
-import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
-import YoutubeArchiverDatabase.Service.YoutubeEntityService;
-import YoutubeArchiverDatabase.Service.YoutubeServiceRunner;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.Service.*;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.*;
@@ -20,16 +16,8 @@ import javafx.application.HostServices;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
-import java.io.FileReader;
-import java.io.IOException;
-import java.nio.file.Files;
-
 public class MainApplication extends Application 
 {
-    /// Primary configuration file for the application (user-end)
-    private final static String CONFIGURATION_FILE = "youtube-archiver.json";
-    private final static String CONFIGURATION_YOUTUBE_DATA_DIR_DEFAULT = "youtube-data";
-
     /// Primary (user-end) configuration for the application
     private YoutubeArchiverConfiguration configuration;
 
@@ -41,10 +29,12 @@ public class MainApplication extends Application
     private MainUIService mainStageService;
     private DialogService dialogService;
     private DialogSequenceService dialogSequenceService;
+    private YoutubeGoogleService youtubeGoogleService;
     private YoutubeEntityService youtubeEntityService;
     private YoutubeServiceRunner youtubeServiceRunner;
     private YoutubeDownloaderService youtubeDownloaderService;
     private YoutubeArchiverService youtubeArchiverService;
+    private YoutubeArchiverConfigurationService youtubeArchiverConfigurationService;
 
     @Override
     public void init() throws Exception
@@ -66,6 +56,7 @@ public class MainApplication extends Application
         EventAggregator.RegisterEvent(new DatabaseChangedEvent());
         EventAggregator.RegisterEvent(new ServiceRunnerVideoCompleteEvent());
         EventAggregator.RegisterEvent(new ServiceRunnerChannelCompleteEvent());
+        EventAggregator.RegisterEvent(new ExitApplicationEvent());
 
         // Log Initialization:  PRIMARY CONSOLE OUTPUT!
         EventAggregator.GetEvent(LogMessageEvent.class)
@@ -74,49 +65,26 @@ public class MainApplication extends Application
             System.out.println(message.FormatForTerminalOutput());
         });
 
-        this.initializationError = false;
+        // Shutdown Sequence:  Confirmation Dialog; Layout Save(s); Configuration Save;
+        //                     Controller Shutdown / Dispose (may involve database interaction);
+        //                     Application Exit
+        EventAggregator.GetEvent(ExitApplicationEvent.class)
+                       .Subscribe(error ->
+        {
+            System.exit(error ? 1 : 0);
+        });
+
+        // Configuration Service:  Initialize with command line (configuration file)
+        var configurationFile = !getParameters().getRaw().isEmpty() ? getParameters().getRaw().getFirst() : null;
+
+        // Configuration Service:  Validate file and resolve absolute path
+        this.youtubeArchiverConfigurationService = new YoutubeArchiverConfigurationService(configurationFile);
 
         // Read Configuration
-        try (var fileBuffer = new FileReader(CONFIGURATION_FILE))
-        {
-            ApplicationLog.System().Info("Reading Configuration File:  " + CONFIGURATION_FILE).Publish();
+        this.configuration = this.youtubeArchiverConfigurationService.Open();
 
-            // Create Mapper
-            var mapper = ApplicationHelpers.CreateMapper(false);
-
-            var fileContents = fileBuffer.readAllAsString();
-
-            // Read Configuration (local)
-            this.configuration = mapper.reader()
-                                       .forType(YoutubeArchiverConfiguration.class)
-                                       .readValue(fileContents);
-            // Defaults
-            if (this.configuration.youtubeDataDirectory.isBlank())
-            {
-                this.configuration.youtubeDataDirectory = CONFIGURATION_YOUTUBE_DATA_DIR_DEFAULT;
-                ApplicationLog.System()
-                              .Error("Youtube Data Directory (not found):  defaulting to %1s")
-                              .FormatWith(this.configuration.youtubeDataDirectory)
-                              .Publish();
-            }
-
-            // Service Runner Defaults:  The configuration service runner types have to be loaded after
-            //                           the entity service is initialized
-
-            // Data Directories:  youtubeDataDirectory
-            var youtubeDataDirectory = ApplicationHelpers.ResolvePath(this.configuration.youtubeDataDirectory);
-
-            if (!Files.exists(youtubeDataDirectory))
-                Files.createDirectory(youtubeDataDirectory);
-        }
-        catch (IOException e)
-        {
-            ApplicationLog.System().Error("Error reading youtube-archiver.json (please check run directory)", e).Publish();
-            ApplicationLog.System().Info("Default configuration loaded...").Publish();
-
-            // Default Configuration
-            this.configuration = new YoutubeArchiverConfiguration();
-        }
+        // Validate
+        this.initializationError = (this.configuration == null);
     }
 
     @Override
@@ -147,6 +115,7 @@ public class MainApplication extends Application
 
         this.youtubeDownloaderService = new YoutubeDownloaderService();
         this.youtubeEntityService = new YoutubeEntityService();
+        this.youtubeGoogleService = new YoutubeGoogleService();
         this.youtubeServiceRunner = new YoutubeServiceRunner(this.youtubeDownloaderService, this.youtubeEntityService);
         this.youtubeArchiverService = new YoutubeArchiverService(this.configuration, this.youtubeEntityService, this.youtubeServiceRunner);
 
@@ -161,9 +130,12 @@ public class MainApplication extends Application
         IocContainer.Set(YoutubeDownloaderService.class, this.youtubeDownloaderService);
         IocContainer.Set(YoutubeServiceRunner.class, this.youtubeServiceRunner);
         IocContainer.Set(YoutubeEntityService.class, this.youtubeEntityService);
+        IocContainer.Set(YoutubeGoogleService.class, this.youtubeGoogleService);
         IocContainer.Set(YoutubeArchiverService.class, this.youtubeArchiverService);
+        IocContainer.Set(YoutubeArchiverConfigurationService.class, this.youtubeArchiverConfigurationService);
 
         // Initialize Services
+        this.youtubeGoogleService.Initialize(this.configuration);
         this.youtubeDownloaderService.Initialize(this.configuration);
         this.youtubeEntityService.Initialize(this.configuration);
         this.youtubeArchiverService.Initialize(this.configuration);

@@ -3,6 +3,7 @@ package com.youtubearchiver.youtubearchiver.dialog.controller;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogModelBase;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.ButtonType;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.text.Text;
 
@@ -22,7 +23,12 @@ public class DialogControllerBase<T extends DialogModelBase>
 
     public void Initialize(Object dataModel)
     {
-        // Nothing to do
+        // Nothing to do (override)
+    }
+
+    public void ProcessResult(ButtonType result)
+    {
+        // Nothing to do (override)
     }
 
     /// Sets the view content for the dialog. It is advised that you set AnchorPane properties

@@ -10,6 +10,8 @@ import javafx.event.Event;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -46,6 +48,16 @@ public class DialogService
         {
             throw new IllegalStateException(e);
         }
+    }
+    public void ShowAlert(String message)
+    {
+        if (IsShowingDialogAsync())
+            throw new IllegalStateException("Currently showing dialog. Please close the dialog before showing a new dialog.");
+
+        var alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setContentText(message);
+
+        alert.showAndWait();
     }
     public boolean IsShowingDialogAsync()
     {
@@ -152,11 +164,13 @@ public class DialogService
             okButton.addEventHandler(ActionEvent.ACTION,  event ->
             {
                 model.setConfirm(true);
+                controller.ProcessResult(ButtonType.OK);
                 dialogStage.close();
             });
             cancelButton.addEventHandler(ActionEvent.ACTION,  event ->
             {
                 model.setCancel(true);
+                controller.ProcessResult(ButtonType.CANCEL);
                 dialogStage.close();
             });
         }

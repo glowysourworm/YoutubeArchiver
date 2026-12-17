@@ -3,7 +3,9 @@ package com.youtubearchiver.youtubearchiver.controller;
 import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
+import YoutubeArchiverDatabase.Service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
+import YoutubeArchiverDatabase.Service.YoutubeGoogleService;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogLoadingModel;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
@@ -26,6 +28,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
     // Components: Configuration, UI Services
     private final YoutubeArchiverService youtubeArchiverService;
     private final YoutubeEntityService youtubeEntityService;
+    private final YoutubeGoogleService youtubeGoogleService;
     private final DialogService dialogService;
     private final DialogSequenceService dialogSequenceService;
 
@@ -50,11 +53,13 @@ public class EntityController implements IYoutubeArchiverController<Object>
     public EntityController(DialogService dialogService,
                             DialogSequenceService dialogSequenceService,
                             YoutubeArchiverService youtubeArchiverService,
+                            YoutubeGoogleService youtubeGoogleService,
                             YoutubeEntityService youtubeEntityService)
     {
         this.dialogService = dialogService;
         this.dialogSequenceService = dialogSequenceService;
         this.youtubeArchiverService = youtubeArchiverService;
+        this.youtubeGoogleService = youtubeGoogleService;
         this.youtubeEntityService = youtubeEntityService;
         this.currentEntityType = null;
 
@@ -123,7 +128,31 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
     public void getMyChannelsClicked(ActionEvent actionEvent)
     {
-        // -> Google API (get my subscriptions)
+        // Google API (check configuration)
+        if (!this.youtubeGoogleService.IsInitialized())
+        {
+            this.dialogService.ShowAlert("Youtube Google API not configured. Please check configuration and that you have a valid API key from Google. (See help for details)");
+            return;
+        }
+
+        var channels = this.youtubeGoogleService.GetMyChannels();
+
+        for (var channel : channels)
+        {
+            var youtubeChannel = YoutubeEntityMapper.CreateNew(channel.getId(),
+                                                               channel.getTitle(),
+                                                               channel.getDescription(),
+                                                               channel.getThumbnailURL(),
+                                                               channel.getBannerURL(),
+                                                               channel.getSubscribed(),
+                                                               channel.getVerified(),
+                                                               channel.getFollowerCount());
+
+            this.youtubeEntityService.AddUpdateEntity(youtubeChannel);
+        }
+
+        // -> Re-Initialize
+        InitializeEntityData();
     }
 
     public void getChannelClicked(ActionEvent actionEvent) throws IllegalStateException

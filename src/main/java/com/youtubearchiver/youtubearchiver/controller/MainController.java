@@ -1,11 +1,14 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.Event.EventAggregator;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
+import com.youtubearchiver.youtubearchiver.event.ExitApplicationEvent;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 import com.youtubearchiver.youtubearchiver.utility.FXHeaderFactory;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Menu;
@@ -69,6 +72,11 @@ public class MainController implements IYoutubeArchiverController<Object>, IYout
         var aboutItem = FXHeaderFactory.CreateMenuItem("_About", FontAwesome.INFO_CIRCLE);
         var documentationItem = FXHeaderFactory.CreateMenuItem("_Documentation", FontAwesome.BOOK);
 
+        configurationItem.setOnAction(event -> OnConfigurationClicked());
+        exitItem.setOnAction(event -> OnExitClicked());
+        aboutItem.setOnAction(event -> OnAboutClicked());
+        documentationItem.setOnAction(event -> OnDocumentationClicked());
+
         fileMenu.getItems().addAll(configurationItem, new SeparatorMenuItem(), exitItem);
         helpMenu.getItems().addAll(aboutItem, documentationItem);
 
@@ -80,15 +88,15 @@ public class MainController implements IYoutubeArchiverController<Object>, IYout
     public void InitializeSnapFX(final SnapFX snapFX)
     {
         // SnapFX Docking
-        this.entityNode = new DockNode(this.entityView, "Youtube Archiver (local)");
-        this.entityListNode = new DockNode(this.entityListView, "Youtube Entities");
+        this.entityNode = new DockNode(this.entityView, "Database (local)");
+        this.entityListNode = new DockNode(this.entityListView, "Search");
         this.primaryOutputNode = new DockNode(this.primaryOutputView, "System Output");
         this.serviceOutputNode = new DockNode(this.serviceOutputView, "Service Runners");
 
         snapFX.getDockGraph().setRoot(this.entityNode);
-        snapFX.getDockGraph().dock(this.entityListNode, this.entityNode, DockPosition.RIGHT);
         snapFX.getDockGraph().dock(this.primaryOutputNode, this.entityNode, DockPosition.BOTTOM);
-        snapFX.getDockGraph().dock(this.serviceOutputNode, this.primaryOutputNode, DockPosition.RIGHT);
+        snapFX.getDockGraph().dock(this.serviceOutputNode, this.primaryOutputNode, DockPosition.CENTER);
+        snapFX.getDockGraph().dock(this.entityListNode, this.entityNode, DockPosition.RIGHT);
 
         snapFX.setDropVisualizationMode(DockDropVisualizationMode.DEFAULT);
 
@@ -109,20 +117,32 @@ public class MainController implements IYoutubeArchiverController<Object>, IYout
 
     }
 
-    public void OnConfigurationClicked(ActionEvent actionEvent) throws Exception
+    private void OnConfigurationClicked()
     {
-        var model = new ConfigurationDialogModel(this.configuration, "configuration-dialog-view.fxml", "Configuration",
-                                                 "");
+        try
+        {
+            var model = new ConfigurationDialogModel(this.configuration, ApplicationViewNames.ConfigurationDialogView, "Configuration", "");
 
-        this.dialogService.ShowModalDialog(model);
+            this.dialogService.ShowModalDialog(model);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error opening configuration dialog: " + e.getMessage(), e);
+        }
     }
-    public void OnAboutClicked(ActionEvent actionEvent)
+    private void OnAboutClicked()
     {
 
     }
-    public void OnDocumentationClicked(ActionEvent actionEvent)
+    private void OnDocumentationClicked()
     {
 
+    }
+    private void OnExitClicked()
+    {
+        // -> Exit (sequence)
+        EventAggregator.GetEvent(ExitApplicationEvent.class)
+                       .Publish(false);
     }
 
     public void Dispose()

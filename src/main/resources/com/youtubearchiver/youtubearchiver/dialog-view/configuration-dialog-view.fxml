@@ -68,7 +68,7 @@
         </Tab>
 
         <Tab fx:id="serviceRunnerTab" text="Service Runner (defaults)" closable="false">
-            <ServiceRunnerControl fx:id="serviceRunner" />
+            <ServiceRunnerControl fx:id="serviceRunnerControl" />
         </Tab>
     </TabPane>
 

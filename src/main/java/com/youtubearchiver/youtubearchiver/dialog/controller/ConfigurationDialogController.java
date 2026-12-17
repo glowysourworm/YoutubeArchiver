@@ -1,5 +1,6 @@
 package com.youtubearchiver.youtubearchiver.dialog.controller;
 
+import YoutubeArchiverDatabase.Service.YoutubeArchiverConfigurationService;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel;
@@ -9,16 +10,14 @@ import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerControl
 import com.youtubearchiver.youtubearchiver.ui.filter.IntegerFilter;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TextFormatter;
-import javafx.scene.control.ToggleButton;
+import javafx.scene.control.*;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
 
 public class ConfigurationDialogController extends DialogControllerBase<ConfigurationDialogModel>
 {
     private final YoutubeEntityService youtubeEntityService;
+    private final YoutubeArchiverConfigurationService youtubeArchiverConfigurationService;
 
     @FXML TextField databaseHost;
     @FXML TextField databasePort;
@@ -29,15 +28,16 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
     @FXML FolderPickerField dataDirectory;
     @FXML TextField googleApiKey;
 
-    @FXML ServiceRunnerControl serviceRunner;
+    @FXML ServiceRunnerControl serviceRunnerControl;
     @FXML Tab serviceRunnerTab;
 
     public ConfigurationDialogModel model;
 
     @IocConstructor
-    public ConfigurationDialogController(YoutubeEntityService youtubeEntityService)
+    public ConfigurationDialogController(YoutubeEntityService youtubeEntityService, YoutubeArchiverConfigurationService youtubeArchiverConfigurationService)
     {
         this.youtubeEntityService = youtubeEntityService;
+        this.youtubeArchiverConfigurationService = youtubeArchiverConfigurationService;
     }
 
     @FXML
@@ -48,7 +48,7 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
         this.showDatabasePasswordButton.setSelected(false);
 
         // Service Runner: ICustomControl -> LoadFXML
-        this.serviceRunner.LoadFXML();
+        this.serviceRunnerControl.LoadFXML();
     }
 
 
@@ -100,7 +100,7 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
                                                          });
 
         // Service Runner Control:  Model initialization
-        this.serviceRunner.Initialize(model.configuration.defaultVideoRunner);
+        this.serviceRunnerControl.Initialize(model.configuration.defaultVideoRunner);
     }
     public void OnShowDatabasePasswordClicked(ActionEvent actionEvent)
     {
@@ -116,8 +116,18 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
     }
 
     @Override
+    public void ProcessResult(ButtonType result)
+    {
+        // Save Configuration
+        if (result == ButtonType.OK)
+        {
+            this.youtubeArchiverConfigurationService.Save(this.model.configuration);
+        }
+    }
+
+    @Override
     public void Dispose()
     {
-        this.serviceRunner.Dispose();
+        this.serviceRunnerControl.Dispose();
     }
 }
