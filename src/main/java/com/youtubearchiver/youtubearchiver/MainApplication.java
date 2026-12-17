@@ -55,6 +55,7 @@ public class MainApplication extends Application
         //                    pattern will work here as well.
         //
         EventAggregator.RegisterEvent(new LoadChannelRequestEvent());
+        EventAggregator.RegisterEvent(new LoadChannelVideoDetailsRequestEvent());
         EventAggregator.RegisterEvent(new LoadEntityListEvent());
         EventAggregator.RegisterEvent(new LoadUserCommentsRequestEvent());
         EventAggregator.RegisterEvent(new LoadUserRequestEvent());

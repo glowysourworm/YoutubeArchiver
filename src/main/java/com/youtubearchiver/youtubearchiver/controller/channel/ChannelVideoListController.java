@@ -2,11 +2,14 @@ package com.youtubearchiver.youtubearchiver.controller.channel;
 
 import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
 import YoutubeArchiverDatabase.DatabaseModel.VideoView;
+import YoutubeArchiverDatabase.Event.EventAggregator;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
+import com.youtubearchiver.youtubearchiver.event.LoadChannelVideoDetailsRequestEvent;
+import com.youtubearchiver.youtubearchiver.event.eventModel.ChannelSelectedVideoModel;
 import com.youtubearchiver.youtubearchiver.model.ChannelModel;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.ui.VideoListCell;
-import javafx.application.Platform;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.ListView;
@@ -21,7 +24,7 @@ public class ChannelVideoListController implements IYoutubeArchiverController<Ch
 
     public ChannelVideoListController()
     {
-
+        this.videoListSource = FXCollections.observableArrayList();
     }
 
     @FXML
@@ -36,7 +39,9 @@ public class ChannelVideoListController implements IYoutubeArchiverController<Ch
                 .selectedItemProperty()
                 .addListener((observable, oldValue, newValue) ->
         {
-            Platform.runLater(() -> this.SetSelectedVideo(newValue));
+            // Event Aggregator:  Publishes to VideoDetailsController via MainUIService
+            EventAggregator.GetEvent(LoadChannelVideoDetailsRequestEvent.class)
+                           .Publish(new ChannelSelectedVideoModel(newValue, this.channelModel.id));
         });
 
         this.videoListView.setItems(this.videoListSource);

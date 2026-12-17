@@ -13,6 +13,8 @@ import org.kordamp.ikonli.javafx.FontIcon;
 
 public class FXHeaderFactory
 {
+    public static final int MaxHeaderLength = 30;
+
     public static MenuItem CreateMenuItem(String title, FontAwesome glyph)
     {
         var icon = new FontIcon(glyph);

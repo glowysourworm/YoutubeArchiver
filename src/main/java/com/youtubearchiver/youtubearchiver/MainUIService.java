@@ -2,11 +2,17 @@ package com.youtubearchiver.youtubearchiver;
 
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
-import com.youtubearchiver.youtubearchiver.controller.channel.ChannelController;
 import com.youtubearchiver.youtubearchiver.controller.MainController;
+import com.youtubearchiver.youtubearchiver.controller.channel.ChannelController;
+import com.youtubearchiver.youtubearchiver.controller.channel.ChannelVideoListController;
 import com.youtubearchiver.youtubearchiver.controller.video.VideoController;
+import com.youtubearchiver.youtubearchiver.controller.video.VideoDetailsController;
+import com.youtubearchiver.youtubearchiver.controller.video.VideoLiveChatController;
+import com.youtubearchiver.youtubearchiver.controller.video.VideoPlayerController;
 import com.youtubearchiver.youtubearchiver.event.LoadChannelRequestEvent;
+import com.youtubearchiver.youtubearchiver.event.LoadChannelVideoDetailsRequestEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadVideoRequestEvent;
+import com.youtubearchiver.youtubearchiver.event.eventModel.ChannelSelectedVideoModel;
 import com.youtubearchiver.youtubearchiver.model.ChannelModel;
 import com.youtubearchiver.youtubearchiver.model.MainModel;
 import com.youtubearchiver.youtubearchiver.model.VideoModel;
@@ -29,8 +35,15 @@ public class MainUIService
     private final Stage mainStage;
     private SnapFX mainSnapFX;
 
-    // Entity Controllers
+    // Entity Controllers:  There are relationships between controllers that must be
+    //                      maintained so that load messages can be passed during user
+    //                      interaction
+    //
+    // ChannelController:  VideoDetailsController (takes a VideoView)
+    //
     private final HashMap<String, ChannelController> channelControllers;
+    private final HashMap<String, VideoDetailsController> channelVideoDetailsControllers;           // by ChannelModel.id
+
     private final HashMap<String, VideoController> videoControllers;
 
     private final HashMap<String, ChannelModel> channelModels;
@@ -52,6 +65,7 @@ public class MainUIService
         this.mainStage = mainStage;
 
         this.channelControllers = new HashMap<>();
+        this.channelVideoDetailsControllers = new HashMap<>();
         this.videoControllers = new HashMap<>();
 
         this.channelModels = new HashMap<>();
@@ -72,6 +86,9 @@ public class MainUIService
 
         EventAggregator.GetEvent(LoadVideoRequestEvent.class)
                        .Subscribe(this::InitializeVideoStage);
+
+        EventAggregator.GetEvent(LoadChannelVideoDetailsRequestEvent.class)
+                       .Subscribe(this::OnLoadChannelVideoDetails);
     }
 
     public boolean InitializeMainStage()
@@ -91,7 +108,6 @@ public class MainUIService
 
             // Create Scene
             var mainScene = new Scene(parent, 800, 600);
-            mainStage.setTitle("Youtube Archiver");
             mainStage.setScene(mainScene);
             mainStage.setMinWidth(800);
             mainStage.setMinHeight(600);
@@ -141,7 +157,6 @@ public class MainUIService
             var stage = new Stage();
             var snapFX = new SnapFX();
 
-            stage.setTitle("Youtube Archiver Channel");
             stage.setScene(scene);
             stage.setMinWidth(800);
             stage.setMinHeight(600);
@@ -150,7 +165,7 @@ public class MainUIService
             stage.initStyle(StageStyle.EXTENDED);
 
             // -> Initialize Stage Menu (custom window header)
-            this.channelControllers.get(channelModel.id).InitializeStageMenu("Youtube Archiver Channel", this.HeaderBarHeight);
+            this.channelControllers.get(channelModel.id).InitializeStageMenu(channelModel.header, this.HeaderBarHeight);
 
             // -> Initialize SnapFX
             this.channelControllers.get(channelModel.id).InitializeSnapFX(snapFX);
@@ -202,7 +217,7 @@ public class MainUIService
             stage.initStyle(StageStyle.EXTENDED);
 
             // -> Initialize Stage Menu (custom window header)
-            this.videoControllers.get(videoModel.id).InitializeStageMenu("Youtube Archiver Video", this.HeaderBarHeight);
+            this.videoControllers.get(videoModel.id).InitializeStageMenu(videoModel.header, this.HeaderBarHeight);
 
             // IStageController -> InitializeSnapFX
             this.videoControllers.get(videoModel.id).InitializeSnapFX(snapFX);
@@ -261,8 +276,29 @@ public class MainUIService
             // Initialize Controller
             controller.Initialize(model);
 
-            // -> Set Controller Factory
-            fxmlLoader.setControllerFactory(type -> this.CreateControllerImpl(controller, type));
+            // -> Set Controller Factory:  (see controllers under ...controller.channel)
+            fxmlLoader.setControllerFactory(type ->
+            {
+                var nextController = this.CreateControllerImpl(controller, type);
+
+                // ChannelVideoListController:  (requires a ChannelView)
+                if (nextController.getClass() == ChannelVideoListController.class)
+                    ((ChannelVideoListController)nextController).Initialize(model);
+
+                // VideoDetailsController:  (requires a VideoView)
+                if (nextController.getClass() == VideoDetailsController.class)
+                    this.channelVideoDetailsControllers.put(model.id,(VideoDetailsController)nextController);
+
+                // ... (follow pattern for ChannelView controllers)
+
+                // For VideoView (sub-controllers) the primary will have to
+                // initialize them from its code by sending events. Or, we
+                // can revisit this pattern and see if this service might
+                // be the best intermediary
+
+                return nextController;
+            });
+
 
             // Load Control Tree (instantiates controllers)
             var view = (Parent)fxmlLoader.load();
@@ -292,8 +328,27 @@ public class MainUIService
             // Initialize Controller
             controller.Initialize(model);
 
-            // -> Set Controller Factory
-            fxmlLoader.setControllerFactory(type -> this.CreateControllerImpl(controller, type));
+            // -> Set Controller Factory:  (see controllers under ...controller.video)
+            fxmlLoader.setControllerFactory(type ->
+            {
+                var nextController = this.CreateControllerImpl(controller, type);
+
+                // VideoDetailsController:  (requires a VideoModel)
+                if (nextController.getClass() == VideoDetailsController.class)
+                    ((VideoDetailsController)nextController).Initialize(model);
+
+                // VideoLiveChatController
+                else if (nextController.getClass() == VideoLiveChatController.class)
+                    ((VideoLiveChatController)nextController).Initialize(model);
+
+                // VideoPlayerController
+                else if (nextController.getClass() == VideoPlayerController.class)
+                    ((VideoPlayerController)nextController).Initialize(model);
+
+                // ... (follow pattern for VideoModel controllers)
+
+                return nextController;
+            });
 
             // Load Control Tree (instantiates controllers)
             var view = (Parent)fxmlLoader.load();
@@ -326,5 +381,20 @@ public class MainUIService
         {
             throw new RuntimeException(e);
         }
+    }
+
+    /// Forwards requested selected video to the proper channel related controller via its model id.
+    /// @param selectedVideoModel Selected video model published by a channel related controller
+    private void OnLoadChannelVideoDetails(ChannelSelectedVideoModel selectedVideoModel)
+    {
+        if (!this.channelVideoDetailsControllers.containsKey(selectedVideoModel.channelModelId))
+            throw new IllegalArgumentException("VideoDetailsController not found for channel with model id: " +  selectedVideoModel.channelModelId);
+
+        var controller =  this.channelVideoDetailsControllers.get(selectedVideoModel.channelModelId);
+
+        // This may have been the Initialize method; but the rest of that pattern
+        // wasn't set up for handling other interactions. The model method has
+        // other parameters meant for setting up the title and model source data.
+        controller.SetSelectedVideo(selectedVideoModel.selectedVideo);
     }
 }

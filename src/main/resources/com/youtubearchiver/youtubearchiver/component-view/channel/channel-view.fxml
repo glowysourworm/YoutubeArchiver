@@ -21,21 +21,14 @@
 
     <rowConstraints>
         <RowConstraints />
-        <RowConstraints />
         <RowConstraints vgrow="ALWAYS" />
     </rowConstraints>
 
     <!-- Title, Menu (custom window header bar) -->
     <HeaderBar fx:id="headerBar" GridPane.hgrow="ALWAYS" />
 
-    <!-- Channel Banner -->
-    <HBox GridPane.rowIndex="1">
-        <ImageView fx:id="channelImageView" fitHeight="60" fitWidth="60" />
-        <Label fx:id="channelTitleLabel"  />
-    </HBox>
-
     <!-- Dock Pane -->
-    <AnchorPane fx:id="dockPane" GridPane.rowIndex="2">
+    <AnchorPane fx:id="dockPane" GridPane.rowIndex="1">
 
     </AnchorPane>
 

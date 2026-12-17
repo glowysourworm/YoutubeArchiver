@@ -5,6 +5,7 @@
 <?import org.kordamp.ikonli.javafx.*?>
 
 <?import com.sun.javafx.scene.control.ContextMenuContent.MenuBox?>
+<?import com.sun.javafx.scene.control.DoubleField?>
 <GridPane xmlns="http://javafx.com/javafx"
           xmlns:fx="http://javafx.com/fxml"
           stylesheets="@../../styles/style.css, @../../styles/control-panel.css, @../../styles/video-view.css"
@@ -20,7 +21,8 @@
     <fx:include source="video-player-view.fxml" fx:id="videoPlayerView" />
 
     <rowConstraints>
-        <RowConstraints />
+        <!-- See FXHeaderFactory:  This had to be set manually -->
+        <RowConstraints fx:id="headerBarRow" minHeight="30" maxHeight="30" />
         <RowConstraints vgrow="ALWAYS" />
     </rowConstraints>
 

@@ -16,6 +16,7 @@ import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HeaderBar;
+import javafx.scene.layout.RowConstraints;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.snapfx.SnapFX;
 import org.snapfx.dnd.DockDropVisualizationMode;
@@ -30,6 +31,7 @@ public class VideoController implements IYoutubeArchiverController<VideoView>, I
     @FXML AnchorPane dockPane;
     @FXML Node videoLiveChatView;
     @FXML Node videoPlayerView;
+    @FXML RowConstraints headerBarRow;
 
     // SnapFX
     DockNode liveChatNode;
@@ -48,7 +50,6 @@ public class VideoController implements IYoutubeArchiverController<VideoView>, I
 
     public void Initialize(DisplayDataModelBase<VideoView> model)
     {
-
     }
 
     public void InitializeStageMenu(String title, double headerBarHeight)

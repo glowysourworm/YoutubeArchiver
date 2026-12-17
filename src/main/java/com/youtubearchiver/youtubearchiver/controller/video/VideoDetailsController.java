@@ -57,7 +57,7 @@ public class VideoDetailsController implements IYoutubeArchiverController<VideoV
         this.videoPropertyScrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
     }
 
-    private void SetSelectedVideo(VideoView video)
+    public void SetSelectedVideo(VideoView video)
     {
         this.selectedVideo = video;
 

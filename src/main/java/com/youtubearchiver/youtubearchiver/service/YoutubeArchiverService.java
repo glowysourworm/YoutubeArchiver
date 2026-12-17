@@ -11,6 +11,7 @@ import YoutubeArchiverDatabase.Service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Service.YoutubeServiceRunner;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.Utility.StringUtility;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.event.ServiceRunnerChannelCompleteEvent;
 import com.youtubearchiver.youtubearchiver.event.ServiceRunnerVideoCompleteEvent;
@@ -18,6 +19,7 @@ import com.youtubearchiver.youtubearchiver.model.ChannelModel;
 import com.youtubearchiver.youtubearchiver.model.CommentThreadModel;
 import com.youtubearchiver.youtubearchiver.model.UserModel;
 import com.youtubearchiver.youtubearchiver.model.VideoModel;
+import com.youtubearchiver.youtubearchiver.utility.FXHeaderFactory;
 
 import java.util.HashMap;
 
@@ -160,7 +162,7 @@ public class YoutubeArchiverService
         try
         {
             var entity = this.youtubeEntityService.GetEntity(ChannelView.class, id);
-            var label = String.format("Channel (%1s)", entity.GetName());
+            var label = String.format("Youtube Archiver Channel (%1s)", StringUtility.Truncate(entity.GetName(), FXHeaderFactory.MaxHeaderLength));
             var videos = this.youtubeEntityService.GetChannelVideos(id);
             var model = new ChannelModel(entity, label, videos);
 
@@ -176,7 +178,7 @@ public class YoutubeArchiverService
         try
         {
             var entity = this.youtubeEntityService.GetEntity(VideoView.class, id);
-            var label = String.format("Video (%1s)", entity.GetName());
+            var label = String.format("Youtube Archiver Video (%1s)", StringUtility.Truncate(entity.GetName(), FXHeaderFactory.MaxHeaderLength));
             var comments = this.youtubeEntityService.GetVideoComments(id);
             var liveChat = this.youtubeEntityService.GetVideoLiveChat(id);
             var model = new VideoModel(entity, label, comments, liveChat);

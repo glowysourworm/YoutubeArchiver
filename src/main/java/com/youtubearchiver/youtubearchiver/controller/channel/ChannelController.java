@@ -7,16 +7,13 @@ import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverStageContr
 import com.youtubearchiver.youtubearchiver.model.ChannelModel;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.utility.FXHeaderFactory;
-import com.youtubearchiver.youtubearchiver.utility.FXImageFactory;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.SeparatorMenuItem;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.HeaderBar;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
@@ -31,8 +28,6 @@ public class ChannelController implements IYoutubeArchiverController<ChannelView
     @FXML private Node channelVideoListView;
     @FXML private Node videoDetailsView;
     @FXML private AnchorPane dockPane;
-    @FXML private ImageView channelImageView;
-    @FXML private Label channelTitleLabel;
 
     ObservableList<VideoView> videoListSource;
 
@@ -51,16 +46,6 @@ public class ChannelController implements IYoutubeArchiverController<ChannelView
     private void initialize()
     {
         var channel = this.channelModel.model;
-
-        // Channel Banner
-        if (channel.getImageURL() != null)
-        {
-            this.channelImageView.setFitWidth(80);
-            this.channelImageView.setFitHeight(80);
-            this.channelImageView.setImage(FXImageFactory.GetImage(channel.getImageURL(), false, true, 80, 80));
-        }
-
-        this.channelTitleLabel.setText(channel.getName());
     }
 
     public void Initialize(DisplayDataModelBase<ChannelView> dataModel)
