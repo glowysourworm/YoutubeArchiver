@@ -57,6 +57,37 @@ public class DialogSequenceService
         }
     }
 
+    public DialogSequenceResult<String> GetChannelNameDialogSequence()
+    {
+        try
+        {
+            // User Input:  Channel URL (or @ChannelName)
+            var channelName = GetChannelName();
+
+            if (channelName == null)
+                return new DialogSequenceResult<>(false, null);
+
+            // Check Existing Channel
+            var existingChannel = this.youtubeEntityService.GetChannelByName(channelName);
+
+            if (existingChannel != null)
+            {
+                // TODO: Navigate to video option
+                if (ShowConfirmation("Channel already exists", "Would you like to overwrite this channel?"))
+                    return new DialogSequenceResult<>(true, channelName);
+
+                else
+                    return new DialogSequenceResult<>(false, channelName);
+            }
+
+            return new DialogSequenceResult<>(true, channelName);
+        }
+        catch (Exception e)
+        {
+            throw new IllegalStateException("Unable to show modal dialog", e);
+        }
+    }
+
     /// Shows a confirmation dialog
     /// @param title Title of the dialog
     /// @param message Primary message
@@ -99,6 +130,37 @@ public class DialogSequenceService
 
             // -> Result
             if (model.getConfirm() && parser.ParseVideoId(model.GetText()))
+                return parser.GetResult();
+
+            return null;
+        }
+        catch (Exception e)
+        {
+            throw new IllegalStateException("Unable to show modal dialog", e);
+        }
+    }
+
+    /// Returns channel name (@ChannelName) from user input (either URL or raw channel name)
+    /// @return Channel name from a url parser
+    /// @throws IllegalStateException Related to illegal dialog events
+    private String GetChannelName() throws IllegalStateException
+    {
+        try
+        {
+            // Model
+            var model = new TextFieldDialogModel(ApplicationViewNames.TextFieldDialogView,
+                                                 "",
+                                                 "Channel URL",
+                                                 "Add Youtube Channel",
+                                                 "Copy the channel URL for the Youtube channel you wish to import here");
+            // Show Modal
+            this.dialogService.ShowModalDialog(model);
+
+            // Youtube Url Parser
+            var parser = new YoutubeUrlParser();
+
+            // -> Result
+            if (model.getConfirm() && parser.ParseChannelName(model.GetText()))
                 return parser.GetResult();
 
             return null;

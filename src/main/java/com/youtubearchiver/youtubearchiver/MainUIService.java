@@ -23,6 +23,7 @@ import javafx.scene.Scene;
 import javafx.scene.layout.HeaderBar;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.util.Subscription;
 import org.snapfx.SnapFX;
 
 import java.io.IOException;
@@ -50,6 +51,7 @@ public class MainUIService
     private final HashMap<String, VideoModel> videoModels;
 
     private final HashMap<String, Stage> entityStages;
+    private final HashMap<Stage, Subscription> stageSubscriptions;
 
     // Singleton Controllers
     private MainController mainController;
@@ -72,6 +74,7 @@ public class MainUIService
         this.videoModels = new HashMap<>();
 
         this.entityStages = new HashMap<>();
+        this.stageSubscriptions = new HashMap<>();
 
         // Custom Window (Stage) Header
         this.HeaderBarHeight = HeaderBar.getSystemButtonHeight(mainStage);
@@ -111,6 +114,8 @@ public class MainUIService
             mainStage.setScene(mainScene);
             mainStage.setMinWidth(800);
             mainStage.setMinHeight(600);
+
+            // TODO: Handle Close Sequence (Dispose for main controller)
 
             // Custom Header: Extended
             mainStage.initStyle(StageStyle.EXTENDED);
@@ -160,6 +165,12 @@ public class MainUIService
             stage.setScene(scene);
             stage.setMinWidth(800);
             stage.setMinHeight(600);
+
+            // Close Event Subscription
+            var subscription = stage.onCloseRequestProperty()
+                                    .subscribe(obs -> OnEntityStageCloseRequest(channelModel, stage));
+
+            this.stageSubscriptions.put(stage, subscription);
 
             // Custom Header: Extended
             stage.initStyle(StageStyle.EXTENDED);
@@ -213,6 +224,12 @@ public class MainUIService
             stage.setMinWidth(800);
             stage.setMinHeight(600);
 
+            // Close Event Subscription
+            var subscription = stage.onCloseRequestProperty()
+                                    .subscribe(obs -> OnEntityStageCloseRequest(videoModel, stage));
+
+            this.stageSubscriptions.put(stage, subscription);
+
             // Custom Header: Extended
             stage.initStyle(StageStyle.EXTENDED);
 
@@ -238,6 +255,73 @@ public class MainUIService
             ApplicationLog.System().Error("Error initializing main stage:  " + e.getMessage(), e);
             return false;
         }
+    }
+
+    public void DisableUI()
+    {
+        this.mainStage.getScene().getRoot().setDisable(true);
+
+        for (var stage : this.entityStages.values())
+        {
+            stage.getScene().getRoot().setDisable(true);
+        }
+    }
+    public void EnableUI()
+    {
+        this.mainStage.getScene().getRoot().setDisable(false);
+
+        for (var stage : this.entityStages.values())
+        {
+            stage.getScene().getRoot().setDisable(false);
+        }
+    }
+    private void OnEntityStageCloseRequest(VideoModel model,  Stage stage)
+    {
+        // Close Sequence
+        //
+        // 1) Remove from local collections
+        // 2) Call Controller Dispose
+        // 3) Unhook stage listener
+        //
+
+        // Model
+        this.videoModels.remove(model.id);
+
+        // Controller
+        var controller = this.videoControllers.remove(model.id);
+
+        // -> Dispose
+        controller.Dispose();
+
+        // Unhook
+        var subscription = this.stageSubscriptions.remove(stage);
+
+        // Lets memory go for the stage.
+        subscription.unsubscribe();
+    }
+    private void OnEntityStageCloseRequest(ChannelModel model,  Stage stage)
+    {
+        // Close Sequence
+        //
+        // 1) Remove from local collections
+        // 2) Call Controller Dispose
+        // 3) Unhook stage listener
+        //
+
+        // Model
+        this.channelModels.remove(model.id);
+
+        // Controller
+        var controller = this.channelControllers.remove(model.id);
+
+        // -> Dispose
+        controller.Dispose();
+
+        // Unhook
+        var subscription = this.stageSubscriptions.remove(stage);
+
+        // Lets memory go for the stage.
+        subscription.unsubscribe();
     }
 
     private Parent LoadMainView() throws IOException, IllegalStateException

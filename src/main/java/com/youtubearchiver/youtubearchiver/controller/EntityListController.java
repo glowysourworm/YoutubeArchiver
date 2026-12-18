@@ -1,9 +1,6 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
-import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
-import YoutubeArchiverDatabase.DatabaseModel.VideoView;
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverEntityBase;
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
+import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import com.youtubearchiver.youtubearchiver.event.LoadChannelRequestEvent;
@@ -11,10 +8,7 @@ import com.youtubearchiver.youtubearchiver.event.LoadEntityListEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadVideoRequestEvent;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
-import com.youtubearchiver.youtubearchiver.ui.EntityLinkTableCell;
-import com.youtubearchiver.youtubearchiver.ui.ReadonlyInstantTableCell;
-import com.youtubearchiver.youtubearchiver.ui.ReadonlyStringTableCell;
-import com.youtubearchiver.youtubearchiver.ui.YoutubeAutocompleteListCell;
+import com.youtubearchiver.youtubearchiver.ui.*;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -274,14 +268,106 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                                  });
     }
 
-    private void OnLoadEntityList(Class<? extends YoutubeArchiverViewBase> type)
+    private void OnLoadEntityList(EntityTreeType treeType)
     {
-        var entities = this.youtubeEntityService.GetEntities(type);
-
-        if (entities != null)
+        switch (treeType)
         {
-            this.tableViewListSource.clear();
-            this.tableViewListSource.addAll(entities);
+            case Root ->
+            {}
+            case Channels ->
+            {
+                var entities = this.youtubeEntityService.GetEntities(ChannelView.class);
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
+            case MyChannels ->
+            {
+                var entities = this.youtubeEntityService.GetMyChannels();
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
+            case SubscribedChannels ->
+            {
+                var entities = this.youtubeEntityService.GetSubscribedChannels();
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
+            case ChannelGroups ->
+            {
+            }
+            case Videos ->
+            {
+                var entities = this.youtubeEntityService.GetEntities(VideoView.class);
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
+            case MyVideos ->
+            {
+                var entities = this.youtubeEntityService.GetMyVideos();
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
+            case SubscribedVideos ->
+            {
+                var entities = this.youtubeEntityService.GetSubscribedVideos();
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
+            case Users ->
+            {
+                var entities = this.youtubeEntityService.GetEntities(UserView.class);
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
+            case MyUsers ->
+            {
+                var entities = this.youtubeEntityService.GetMyUsers();
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
+            case UserGroups ->
+            {
+                var entities = this.youtubeEntityService.GetEntities(UserGroupView.class);
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
+            case LiveChats ->
+            {
+                var entities = this.youtubeEntityService.GetEntities(LiveChatView.class);
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
+            case Comments ->
+            {
+                var entities = this.youtubeEntityService.GetEntities(CommentView.class);
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
+            case CommentsHistory ->
+            {
+                var entities = this.youtubeEntityService.GetEntities(CommentHistoricalView.class);
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
+            case CommentsLocal ->
+            {
+                var entities = this.youtubeEntityService.GetEntities(LocalCommentView.class);
+
+                this.tableViewListSource.clear();
+                this.tableViewListSource.addAll(entities);
+            }
         }
     }
 

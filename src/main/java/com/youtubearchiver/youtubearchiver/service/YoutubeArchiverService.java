@@ -62,11 +62,15 @@ public class YoutubeArchiverService
     public void ExecuteVideoServiceRunner(String videoId, boolean canUseDefault)
     {
         var serviceRunner = this.youtubeEntityService.GetServiceRunner(videoId);
+        var isDefault = serviceRunner == null;
 
         // Default Runner:  Clone and set targetId
-        if (serviceRunner == null)
+        if (isDefault)
         {
             serviceRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultVideoRunner, videoId);
+
+            // Persist Runner
+            this.youtubeEntityService.AddUpdateEntity(serviceRunner);
         }
 
         this.youtubeServiceRunner.RunAsync_Video(serviceRunner, videoId);
@@ -77,11 +81,23 @@ public class YoutubeArchiverService
     }
     public void ExecuteChannelServiceRunner(String channelId, boolean canUseDefault)
     {
+        var serviceRunner = this.youtubeEntityService.GetServiceRunner(channelId);
+        var isDefault = serviceRunner == null;
 
+        // Default Runner:  Clone and set targetId
+        if (isDefault)
+        {
+            serviceRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultChannelRunner, channelId);
+
+            // Persist Runner
+            this.youtubeEntityService.AddUpdateEntity(serviceRunner);
+        }
+
+        this.youtubeServiceRunner.RunAsync_Channel(serviceRunner, channelId);
     }
     public void ExecuteChannelServiceRunner(ChannelView channelView, boolean canUseDefault)
     {
-
+        ExecuteChannelServiceRunner(channelView.getId(), canUseDefault);
     }
 
     public ChannelModel GetChannelModel(String id)

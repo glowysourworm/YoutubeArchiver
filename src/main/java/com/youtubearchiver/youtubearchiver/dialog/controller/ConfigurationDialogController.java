@@ -4,6 +4,7 @@ import YoutubeArchiverDatabase.Service.YoutubeArchiverConfigurationService;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel;
+import com.youtubearchiver.youtubearchiver.ui.FilePickerField;
 import com.youtubearchiver.youtubearchiver.ui.FolderPickerField;
 import com.youtubearchiver.youtubearchiver.ui.RevealablePasswordField;
 import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerControl;
@@ -25,6 +26,7 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
     @FXML RevealablePasswordField databasePassword;
     @FXML ToggleButton showDatabasePasswordButton;
 
+    @FXML FilePickerField googleSecretsFile;
     @FXML FolderPickerField dataDirectory;
     @FXML TextField googleApiKey;
 
@@ -72,32 +74,37 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
 
         this.dataDirectory.setValue(this.model.configuration.youtubeDataDirectory);
         this.googleApiKey.setText(this.model.configuration.youtubeApiKey);
+        this.googleSecretsFile.setValue(this.model.configuration.googleClientSecretsFile);
 
         this.databaseUserName.textProperty().addListener((observable, oldValue, newValue) ->
-                                                         {
-                                                             this.model.configuration.databaseUser = newValue;
-                                                         });
+        {
+            this.model.configuration.databaseUser = newValue;
+        });
         this.databasePassword.textProperty().addListener((observable, oldValue, newValue) ->
-                                                         {
-                                                             this.model.configuration.databasePassword = newValue;
-                                                         });
+        {
+            this.model.configuration.databasePassword = newValue;
+        });
         this.databaseHost.textProperty().addListener((observable, oldValue, newValue) ->
-                                                         {
-                                                             this.model.configuration.databaseHost = newValue;
-                                                         });
+        {
+            this.model.configuration.databaseHost = newValue;
+        });
         this.databasePort.textProperty().addListener((observable, oldValue, newValue) ->
-                                                         {
-                                                             this.model.configuration.databasePort = ((IntegerFilter)portFormatter.getFilter()).getValue();
-                                                         });
+        {
+            this.model.configuration.databasePort = ((IntegerFilter)portFormatter.getFilter()).getValue();
+        });
 
         this.dataDirectory.getValueProperty().addListener((observable, oldValue, newValue) ->
-                                                         {
-                                                             this.model.configuration.youtubeDataDirectory = newValue;
-                                                         });
+        {
+            this.model.configuration.youtubeDataDirectory = newValue;
+        });
         this.googleApiKey.textProperty().addListener((observable, oldValue, newValue) ->
-                                                         {
-                                                             this.model.configuration.youtubeApiKey = newValue;
-                                                         });
+        {
+            this.model.configuration.youtubeApiKey = newValue;
+        });
+        this.googleSecretsFile.getValueProperty().addListener((observable, oldValue, newValue) ->
+        {
+            this.model.configuration.googleClientSecretsFile = newValue;
+        });
 
         // Service Runner Control:  Model initialization
         this.serviceRunnerControl.Initialize(model.configuration.defaultVideoRunner);

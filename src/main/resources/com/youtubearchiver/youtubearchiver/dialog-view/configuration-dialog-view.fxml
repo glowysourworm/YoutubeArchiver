@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerControl?>
+<?import com.youtubearchiver.youtubearchiver.ui.FilePickerField?>
 <?import com.youtubearchiver.youtubearchiver.ui.FolderPickerField?>
 <?import com.youtubearchiver.youtubearchiver.ui.RevealablePasswordField?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
-<?import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerControl?>
-
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.ConfigurationDialogController">
@@ -59,10 +59,28 @@
                 </rowConstraints>
 
                 <Label text="Youtube Data Directory" />
-                <Label text="Google API Key" GridPane.rowIndex="1" />
 
                 <FolderPickerField fx:id="dataDirectory" spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                <TextField fx:id="googleApiKey"  GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+            </GridPane>
+        </Tab>
+
+        <Tab text="Google API" closable="false">
+            <GridPane>
+                <columnConstraints>
+                    <ColumnConstraints />
+                    <ColumnConstraints hgrow="ALWAYS" />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                </rowConstraints>
+
+                <Label text="Google API Key" GridPane.rowIndex="0" />
+                <Label text="Google Secrets File" GridPane.rowIndex="1"  />
+
+                <TextField fx:id="googleApiKey"  GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                <FilePickerField fx:id="googleSecretsFile" spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
             </GridPane>
         </Tab>

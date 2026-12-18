@@ -116,7 +116,7 @@ public class MainApplication extends Application
         this.youtubeDownloaderService = new YoutubeDownloaderService();
         this.youtubeEntityService = new YoutubeEntityService();
         this.youtubeGoogleService = new YoutubeGoogleService();
-        this.youtubeServiceRunner = new YoutubeServiceRunner(this.youtubeDownloaderService, this.youtubeEntityService);
+        this.youtubeServiceRunner = new YoutubeServiceRunner(this.configuration, this.youtubeDownloaderService, this.youtubeEntityService);
         this.youtubeArchiverService = new YoutubeArchiverService(this.configuration, this.youtubeEntityService, this.youtubeServiceRunner);
 
         this.dialogSequenceService = new DialogSequenceService(this.youtubeEntityService, this.dialogService);
@@ -155,6 +155,7 @@ public class MainApplication extends Application
             System.exit(1);
         }
 
+        // Service Runner Defaults:  Type IDs Initialized
         this.configuration.defaultVideoRunner.setServiceRunnerTypeId(videoRunnerType.get().getId());
         this.configuration.defaultChannelRunner.setServiceRunnerTypeId(channelRunnerType.get().getId());
 

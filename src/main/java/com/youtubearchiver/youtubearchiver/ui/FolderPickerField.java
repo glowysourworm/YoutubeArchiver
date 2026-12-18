@@ -33,7 +33,7 @@ public class FolderPickerField extends HBox
             chooser.setTitle("Select Folder");
 
             // Optional: Open at the currently selected path if valid
-            if (!pathField.getText().isEmpty())
+            if (this.pathField.getText() != null && !pathField.getText().isEmpty())
             {
                 var current = new File(pathField.getText());
                 if (current.isDirectory())
