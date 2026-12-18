@@ -15,12 +15,12 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
+import javafx.scene.control.Button;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.paint.Color;
-import javafx.stage.Popup;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
 
@@ -34,21 +34,14 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
     // UI Elements
     @FXML TableView<YoutubeArchiverViewBase> entityTableView;
-    @FXML TextField searchInputField;
-    @FXML TextField searchGhostField;
+    @FXML SearchTextField searchField;
     @FXML Button searchButton;
-    @FXML TitledPane searchOptionsPane;
-    @FXML Popup searchAutocomplete;
-    @FXML ListView<YoutubeArchiverViewBase> searchAutocompleteList;
+
+    // Event Aggregator
+    String loadEntityListToken;
 
     // Data Source(s)
-    ObservableList<String> searchSuggestions;
-    ObservableList<YoutubeArchiverViewBase> searchAutocompleteListSource;
     ObservableList<YoutubeArchiverViewBase> tableViewListSource;
-
-    // Search Field
-    boolean searchKeywordFound;
-    String searchKeyword;
 
     @IocConstructor
     public EntityListController(YoutubeArchiverService youtubeArchiverService, YoutubeEntityService youtubeEntityService)
@@ -56,17 +49,9 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         this.youtubeEntityService = youtubeEntityService;
         this.youtubeArchiverService = youtubeArchiverService;
 
-        this.searchSuggestions = FXCollections.observableArrayList();
-        this.searchAutocompleteListSource = FXCollections.observableArrayList();
-
-        this.searchSuggestions.addAll("channel", "video", "user", "filter");
-
-        this.searchKeyword = "";
-        this.searchKeywordFound = false;
-
         // Event Aggregator:  LoadEntityListEvent
-        EventAggregator.GetEvent(LoadEntityListEvent.class)
-                       .Subscribe((event) ->
+        this.loadEntityListToken = EventAggregator.GetEvent(LoadEntityListEvent.class)
+                                                  .Subscribe((event) ->
         {
             Platform.runLater(() -> OnLoadEntityList(event));
         });
@@ -138,12 +123,12 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     {
         // Search Panel
         InitializeSearchControls();
-        InitializeAutocomplete();
-        InitializeSearchField();
     }
 
     public void InitializeSearchControls()
     {
+        // TODO: Handle SearchTextField's auto-complete, and filter suggestions
+
         var icon = new FontIcon();
         icon.setIconCode(FontAwesome.SEARCH);
         icon.setIconSize(18);
@@ -156,116 +141,6 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
         this.searchButton.setText("Search");
         this.searchButton.setGraphic(icon);
-    }
-
-    public void InitializeAutocomplete()
-    {
-        this.searchAutocompleteList = new ListView<>();
-        this.searchAutocomplete = new Popup();
-        this.searchAutocomplete
-                .getContent()
-                .add(this.searchAutocompleteList);
-
-        this.searchAutocomplete.setAutoHide(true);
-
-        this.searchAutocompleteList.setItems(this.searchAutocompleteListSource);
-        this.searchAutocompleteList.setCellFactory(callback -> new YoutubeAutocompleteListCell());
-    }
-
-    public void InitializeSearchField()
-    {
-        // Background field for the ghost hint
-        this.searchGhostField.setEditable(false);
-        this.searchGhostField.setFocusTraversable(false);
-        this.searchGhostField.setStyle("-fx-text-fill: lightgray;");
-
-        // Foreground field where the user actually types
-        this.searchInputField.setStyle("-fx-background-color: transparent;");
-
-        // Update ghost hint dynamically as user types
-        this.searchInputField.addEventFilter(KeyEvent.KEY_PRESSED, event ->
-        {
-            // Key Characters:  Apply ghost text for (tab, ...)
-            if (this.searchKeywordFound && event.getCode() == KeyCode.TAB)
-            {
-                this.searchInputField.setText(this.searchKeyword);
-                this.searchInputField.positionCaret(this.searchInputField.getText()
-                                                                         .length());
-                event.consume();
-            }
-        });
-        this.searchInputField
-                .setOnKeyTyped(event ->
-                               {
-                                   // Procedure:
-                                   //
-                                   // 0) Check for autocomplete (if showing, return)
-                                   // 1) Check for current ghost hint word:  filter, user, ...
-                                   // 2) Check for key character(s) for autocomplete
-                                   //
-                                   // Create autocomplete popup or just show ghost characters depending
-                                   // on what the user is doing.
-                                   //
-                                   var newValue = this.searchInputField.getText() + event.getText();
-
-                                   if (newValue.isEmpty())
-                                   {
-                                       this.searchGhostField.setText("");
-                                       return;
-                                   }
-
-                                   // Autocomplete (showing)
-                                   if (this.searchAutocomplete.isShowing())
-                                       return;
-
-                                   // Key Characters:  Apply ghost text for (tab, ...)
-//                if (event.getCharacter().equals(":"))
-//                {
-//                    var bounds = this.searchInputField.localToScreen(this.searchInputField.getBoundsInLocal());
-//
-//                    this.searchAutocomplete.setAnchorLocation(PopupWindow.AnchorLocation.CONTENT_BOTTOM_RIGHT);
-//                    this.searchAutocomplete.setAnchorX(bounds.getMinX());
-//                    this.searchAutocomplete.setAnchorY(bounds.getMaxY());
-//                    this.searchAutocomplete.show(Window.getWindows().getFirst());
-//                    return;
-//                }
-
-                                   String match = this.searchSuggestions
-                                           .stream()
-                                           .filter(s -> s.startsWith(newValue.toLowerCase()))
-                                           .findFirst()
-                                           .orElse("");
-
-                                   // Preserve user's casing for the typed portion
-                                   if (!match.isEmpty())
-                                   {
-                                       this.searchGhostField.setText(newValue + match.substring(newValue.length()));
-                                       this.searchKeyword = match;
-                                       this.searchKeywordFound = true;
-                                   }
-                                   else
-                                   {
-                                       this.searchGhostField.setText("");
-                                       this.searchKeywordFound = false;
-                                       this.searchKeyword = "";
-                                   }
-                               });
-
-        // Accept hint when pressing TAB or RIGHT arrow
-        this.searchInputField
-                .setOnKeyPressed(event ->
-                                 {
-                                     if ((event.getCode() == KeyCode.TAB ||
-                                             event.getCode() == KeyCode.RIGHT) &&
-                                             !this.searchGhostField.getText()
-                                                                   .isEmpty())
-                                     {
-                                         this.searchInputField.setText(this.searchGhostField.getText());
-                                         this.searchInputField.positionCaret(this.searchInputField.getText()
-                                                                                                  .length());
-                                         event.consume();
-                                     }
-                                 });
     }
 
     private void OnLoadEntityList(EntityTreeType treeType)
@@ -395,6 +270,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     @Override
     public void Dispose()
     {
-
+        // Event Aggregator:  LoadEntityListEvent
+        EventAggregator.GetEvent(LoadEntityListEvent.class)
+                       .UnSubscribe(this.loadEntityListToken);
     }
 }
