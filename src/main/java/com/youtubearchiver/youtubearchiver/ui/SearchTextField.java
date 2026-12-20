@@ -71,6 +71,11 @@ public class SearchTextField extends StackPane
         });
     }
 
+    public String GetText()
+    {
+        return this.searchInputField.getText();
+    }
+
     private void InitializeSearchField()
     {
         // Update ghost hint dynamically as user types
@@ -160,5 +165,8 @@ public class SearchTextField extends StackPane
             this.searchKeywordFound = false;
             this.searchKeyword = "";
         }
+
+        // -> Entity Search Event
+        fireEvent(new EntitySearchEvent(EntitySearchEvent.TextEntered, this.searchInputField.getText(), false));
     }
 }

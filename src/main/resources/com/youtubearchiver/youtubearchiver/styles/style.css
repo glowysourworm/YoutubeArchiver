@@ -6,13 +6,13 @@
 
 /* List cell selected override */
 .tree-cell:filled:hover,
-.list-cell:hover,
 .table-row-cell:hover {
     -fx-background-color: rgba(240, 240, 255, 0.75);
 }
 
 .tree-cell:selected,
-.list-cell:selected,
+.combo-box-popup .list-cell:hover,
+.combo-box-popup .list-cell:selected,
 .menu-item:hover,
 .table-row-cell:selected {
     -fx-background-color: dodgerblue !important;

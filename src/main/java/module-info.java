@@ -33,6 +33,7 @@ module com.youtubearchiver.youtubearchiver
     requires org.apache.commons.codec;
     requires org.snapfx;
     requires jdk.javadoc;
+    requires jdk.jfr;
 
     exports com.youtubearchiver.youtubearchiver;
     exports com.youtubearchiver.youtubearchiver.model;

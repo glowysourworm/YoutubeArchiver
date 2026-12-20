@@ -2,16 +2,17 @@ package com.youtubearchiver.youtubearchiver.controller;
 
 import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.EventAggregator;
+import YoutubeArchiverDatabase.Service.SearchFilterInputDeserializer;
+import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedRequest;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.event.LoadChannelRequestEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadEntityListEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadVideoRequestEvent;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import com.youtubearchiver.youtubearchiver.model.PagerModel;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
-import com.youtubearchiver.youtubearchiver.ui.EntityTreeType;
-import com.youtubearchiver.youtubearchiver.ui.SearchTextField;
-import com.youtubearchiver.youtubearchiver.ui.StyledTableRow;
-import com.youtubearchiver.youtubearchiver.ui.TableCellFactory;
+import com.youtubearchiver.youtubearchiver.ui.*;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -21,6 +22,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.input.MouseButton;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
@@ -36,6 +38,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     private final YoutubeArchiverService youtubeArchiverService;
 
     // UI Elements
+    @FXML AnchorPane layoutRoot;
     @FXML TableView<YoutubeArchiverViewBase> entityTableView;
     @FXML Label searchLabel;
     @FXML SearchTextField searchField;
@@ -49,12 +52,15 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     ObservableList<YoutubeArchiverViewBase> tableViewListSource;
 
     private EntityTreeType currentType;
+    private final PagerModel pagerModel;
 
     @IocConstructor
     public EntityListController(YoutubeArchiverService youtubeArchiverService, YoutubeEntityService youtubeEntityService)
     {
         this.youtubeEntityService = youtubeEntityService;
         this.youtubeArchiverService = youtubeArchiverService;
+
+        this.pagerModel = new PagerModel(50);
 
         // Event Aggregator:  LoadEntityListEvent
         this.loadEntityListToken = EventAggregator.GetEvent(LoadEntityListEvent.class)
@@ -71,6 +77,9 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     @FXML
     private void initialize()
     {
+        // Search Filter
+        this.layoutRoot.addEventHandler(EntitySearchEvent.TextEntered, this::OnSearchTextChanged);
+
         // Create ObservableList<> implementation from ArrayList<> (assuming their bindings are already implemented)
         this.tableViewListSource = FXCollections.observableList(new ArrayList<>());
 
@@ -97,6 +106,14 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         // Initialize Table
         CreateListColumns(EntityTreeType.MyChannels);
         LoadEntityList(EntityTreeType.MyChannels);
+    }
+
+    private void OnSearchTextChanged(EntitySearchEvent entitySearchEvent)
+    {
+        // Reset Pager
+        this.pagerModel.Reset();
+
+        LoadEntityList(this.currentType);
     }
 
     /// Sets data model into controller; and applies any code that is required for the
@@ -136,12 +153,18 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             {}
             case Channels ->
             {
-                var entities = this.youtubeEntityService.GetEntities(ChannelView.class);
+                var request = GetEntityPagedRequest(ChannelView.class);
 
-                this.tableViewListSource.clear();
-                this.tableViewListSource.addAll(entities);
+                if (request != null)
+                {
+                    var result = this.youtubeEntityService.GetEntities(request);
 
-                this.searchLabel.setText("Channels");
+                    this.tableViewListSource.clear();
+                    this.tableViewListSource.addAll(result.entities);
+                    this.pagerModel.Update(result);
+
+                    this.searchLabel.setText("Channels");
+                }
             }
             case MyChannels ->
             {
@@ -149,6 +172,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+                this.pagerModel.Update(this.pagerModel.GetPageNumber(), 1, entities.size(), entities.size());
 
                 this.searchLabel.setText("My Channels");
             }
@@ -158,6 +182,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+                this.pagerModel.Update(this.pagerModel.GetPageNumber(), 1, entities.size(), entities.size());
 
                 this.searchLabel.setText("Subscribed Channels");
             }
@@ -167,12 +192,18 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             }
             case Videos ->
             {
-                var entities = this.youtubeEntityService.GetEntities(VideoView.class);
+                var request = GetEntityPagedRequest(VideoView.class);
 
-                this.tableViewListSource.clear();
-                this.tableViewListSource.addAll(entities);
+                if (request != null)
+                {
+                    var result = this.youtubeEntityService.GetEntities(request);
 
-                this.searchLabel.setText("Videos");
+                    this.tableViewListSource.clear();
+                    this.tableViewListSource.addAll(result.entities);
+                    this.pagerModel.Update(result);
+
+                    this.searchLabel.setText("Videos");
+                }
             }
             case MyVideos ->
             {
@@ -180,6 +211,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+                this.pagerModel.Update(this.pagerModel.GetPageNumber(), 1, entities.size(), entities.size());
 
                 this.searchLabel.setText("My Videos");
             }
@@ -189,17 +221,24 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+                this.pagerModel.Update(this.pagerModel.GetPageNumber(), 1, entities.size(), entities.size());
 
                 this.searchLabel.setText("Subscribed Videos");
             }
             case Users ->
             {
-                var entities = this.youtubeEntityService.GetEntities(UserView.class);
+                var request = GetEntityPagedRequest(UserView.class);
 
-                this.tableViewListSource.clear();
-                this.tableViewListSource.addAll(entities);
+                if (request != null)
+                {
+                    var result = this.youtubeEntityService.GetEntities(request);
 
-                this.searchLabel.setText("Users");
+                    this.tableViewListSource.clear();
+                    this.tableViewListSource.addAll(result.entities);
+                    this.pagerModel.Update(result);
+
+                    this.searchLabel.setText("Users");
+                }
             }
             case MyUsers ->
             {
@@ -207,6 +246,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+                this.pagerModel.Update(this.pagerModel.GetPageNumber(), 1, entities.size(), entities.size());
 
                 this.searchLabel.setText("My Users");
             }
@@ -216,48 +256,90 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+                this.pagerModel.Update(this.pagerModel.GetPageNumber(), 1, entities.size(), entities.size());
 
                 this.searchLabel.setText("User Groups");
             }
             case LiveChats ->
             {
-                var entities = this.youtubeEntityService.GetEntities(LiveChatView.class);
+                var request = GetEntityPagedRequest(LiveChatView.class);
 
-                this.tableViewListSource.clear();
-                this.tableViewListSource.addAll(entities);
+                if (request != null)
+                {
+                    var result = this.youtubeEntityService.GetEntities(request);
 
-                this.searchLabel.setText("Live Chats");
+                    this.tableViewListSource.clear();
+                    this.tableViewListSource.addAll(result.entities);
+                    this.pagerModel.Update(result);
+
+                    this.searchLabel.setText("Live Chats");
+                }
             }
             case Comments ->
             {
-                var entities = this.youtubeEntityService.GetEntities(CommentView.class);
+                var request = GetEntityPagedRequest(CommentView.class);
 
-                this.tableViewListSource.clear();
-                this.tableViewListSource.addAll(entities);
+                if (request != null)
+                {
+                    var result = this.youtubeEntityService.GetEntities(request);
 
-                this.searchLabel.setText("Comments");
+                    this.tableViewListSource.clear();
+                    this.tableViewListSource.addAll(result.entities);
+                    this.pagerModel.Update(result);
+
+                    this.searchLabel.setText("Comments");
+                }
             }
             case CommentsHistory ->
             {
-                var entities = this.youtubeEntityService.GetEntities(CommentHistoricalView.class);
+                var request = GetEntityPagedRequest(CommentHistoricalView.class);
 
-                this.tableViewListSource.clear();
-                this.tableViewListSource.addAll(entities);
+                if (request != null)
+                {
+                    var result = this.youtubeEntityService.GetEntities(request);
 
-                this.searchLabel.setText("Comments (history)");
+                    this.tableViewListSource.clear();
+                    this.tableViewListSource.addAll(result.entities);
+                    this.pagerModel.Update(result);
+
+                    this.searchLabel.setText("Comments (history)");
+                }
             }
             case CommentsLocal ->
             {
-                var entities = this.youtubeEntityService.GetEntities(LocalCommentView.class);
+                var request = GetEntityPagedRequest(LocalCommentView.class);
 
-                this.tableViewListSource.clear();
-                this.tableViewListSource.addAll(entities);
+                if (request != null)
+                {
+                    var result = this.youtubeEntityService.GetEntities(request);
 
-                this.searchLabel.setText("Comments (local)");
+                    this.tableViewListSource.clear();
+                    this.tableViewListSource.addAll(result.entities);
+                    this.pagerModel.Update(result);
+
+                    this.searchLabel.setText("Comments (local)");
+                }
             }
         }
 
         //FXTableViewHelpers.AutoResizeColumns(this.entityTableView);
+    }
+
+    private <T extends YoutubeArchiverViewBase> EntityPagedRequest<T> GetEntityPagedRequest(Class<T> type)
+    {
+        try
+        {
+            var filterText = this.searchField.GetText();
+            var serializer = new SearchFilterInputDeserializer();
+            var searchModel = serializer.Deserialize(filterText, type);
+
+            return new EntityPagedRequest<T>(type, searchModel, this.pagerModel.GetPageNumber(), this.pagerModel.GetPageSize());
+        }
+        catch (Exception ex)
+        {
+            ApplicationLog.System().Trace("Error deserializing search filter text:  " + ex.getMessage()).Publish();
+            return null;
+        }
     }
 
     private void CreateListColumns(EntityTreeType treeType)
@@ -352,7 +434,6 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             }
         }
     }
-
 
     private <T> void CreateColumn(Class<T> type, Field field, String header, String styleClass)
     {
