@@ -21,6 +21,7 @@ import org.snapfx.SnapFX;
 import org.snapfx.dnd.DockDropVisualizationMode;
 import org.snapfx.model.DockNode;
 import org.snapfx.model.DockPosition;
+import org.snapfx.model.DockSplitPane;
 
 public class MainController implements IYoutubeArchiverController<Object>, IYoutubeArchiverStageController
 {
@@ -110,6 +111,13 @@ public class MainController implements IYoutubeArchiverController<Object>, IYout
 
         this.rootPane.getChildren().clear();
         this.rootPane.getChildren().add(layout);
+    }
+
+    public void StageResizeSnapFX(final SnapFX snapFX)
+    {
+        // TODO: Verify layout is correct!
+        var splitter = (DockSplitPane)snapFX.getDockGraph().getRoot();
+        splitter.setDividerPosition(0, 0.25);
     }
 
     public void Initialize(DisplayDataModelBase<Object> dataModel)

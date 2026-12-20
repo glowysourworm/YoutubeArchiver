@@ -15,4 +15,8 @@ public interface IYoutubeArchiverStageController
     /// controller must provide a layout for the window.
     /// @param snapFX Primary application SnapFX instance
     void InitializeSnapFX(final SnapFX snapFX);
+
+    /// Event that occurs when the stage resizes. This allows user code to adjust docking nodes
+    /// @param snapFX Stage's SnapFX instance
+    void StageResizeSnapFX(final SnapFX snapFX);
 }

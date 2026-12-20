@@ -98,7 +98,9 @@ public class VideoController implements IYoutubeArchiverController<VideoView>, I
         this.dockPane.getChildren().clear();
         this.dockPane.getChildren().add(layout);
     }
-
+    public void StageResizeSnapFX(final SnapFX snapFX)
+    {
+    }
     public void Dispose()
     {
         // Unhook Listeners

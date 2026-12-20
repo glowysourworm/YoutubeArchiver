@@ -262,6 +262,10 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
     private void OnTreeViewSingleClick(TreeItem<EntityTreeCellData> treeItem)
     {
+        // Some fidgety clicking will produce a null tree item
+        if (treeItem == null)
+            return;
+
         // -> Load Entity List
         EventAggregator.GetEvent(LoadEntityListEvent.class)
                        .Publish(treeItem.getValue().treeType);

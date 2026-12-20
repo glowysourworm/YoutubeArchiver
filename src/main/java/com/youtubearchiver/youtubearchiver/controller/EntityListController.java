@@ -17,6 +17,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.input.MouseButton;
@@ -36,8 +37,10 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
     // UI Elements
     @FXML TableView<YoutubeArchiverViewBase> entityTableView;
+    @FXML Label searchLabel;
     @FXML SearchTextField searchField;
     @FXML Button searchButton;
+    @FXML Button searchOptionsButton;
 
     // Event Aggregator
     String loadEntityListToken;
@@ -137,6 +140,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("Channels");
             }
             case MyChannels ->
             {
@@ -144,6 +149,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("My Channels");
             }
             case SubscribedChannels ->
             {
@@ -151,9 +158,12 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("Subscribed Channels");
             }
             case ChannelGroups ->
             {
+                this.searchLabel.setText("Channel Groups");
             }
             case Videos ->
             {
@@ -161,6 +171,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("Videos");
             }
             case MyVideos ->
             {
@@ -168,6 +180,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("My Videos");
             }
             case SubscribedVideos ->
             {
@@ -175,6 +189,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("Subscribed Videos");
             }
             case Users ->
             {
@@ -182,6 +198,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("Users");
             }
             case MyUsers ->
             {
@@ -189,6 +207,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("My Users");
             }
             case UserGroups ->
             {
@@ -196,6 +216,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("User Groups");
             }
             case LiveChats ->
             {
@@ -203,6 +225,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("Live Chats");
             }
             case Comments ->
             {
@@ -210,6 +234,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("Comments");
             }
             case CommentsHistory ->
             {
@@ -217,6 +243,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("Comments (history)");
             }
             case CommentsLocal ->
             {
@@ -224,6 +252,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 this.tableViewListSource.clear();
                 this.tableViewListSource.addAll(entities);
+
+                this.searchLabel.setText("Comments (local)");
             }
         }
 

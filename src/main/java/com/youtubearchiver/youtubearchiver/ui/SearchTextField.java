@@ -63,6 +63,12 @@ public class SearchTextField extends StackPane
         InitializeAutocomplete();
 
         getChildren().addAll(this.searchGhostField, this.searchInputField);
+
+        layoutBoundsProperty().addListener((observable, oldValue, newValue) ->
+        {
+            this.searchInputField.resize(newValue.getWidth(),  newValue.getHeight());
+            this.searchGhostField.resize(newValue.getWidth(),  newValue.getHeight());
+        });
     }
 
     private void InitializeSearchField()

@@ -17,6 +17,8 @@ import com.youtubearchiver.youtubearchiver.model.ChannelModel;
 import com.youtubearchiver.youtubearchiver.model.MainModel;
 import com.youtubearchiver.youtubearchiver.model.VideoModel;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
+import javafx.application.Platform;
+import javafx.beans.Observable;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -51,7 +53,10 @@ public class MainUIService
     private final HashMap<String, VideoModel> videoModels;
 
     private final HashMap<String, Stage> entityStages;
-    private final HashMap<Stage, Subscription> stageSubscriptions;
+    private final HashMap<String, SnapFX> entitySnapFX;
+    private final HashMap<Stage, Subscription> closeSubscriptions;
+    private final HashMap<Stage, Subscription> widthSubscriptions;
+    private final HashMap<Stage, Subscription> heightSubscriptions;
 
     // Singleton Controllers
     private MainController mainController;
@@ -74,7 +79,10 @@ public class MainUIService
         this.videoModels = new HashMap<>();
 
         this.entityStages = new HashMap<>();
-        this.stageSubscriptions = new HashMap<>();
+        this.entitySnapFX = new HashMap<>();
+        this.closeSubscriptions = new HashMap<>();
+        this.widthSubscriptions = new HashMap<>();
+        this.heightSubscriptions = new HashMap<>();
 
         // Custom Window (Stage) Header
         this.HeaderBarHeight = HeaderBar.getSystemButtonHeight(mainStage);
@@ -129,6 +137,10 @@ public class MainUIService
             // SnapFX -> Initialize
             this.mainSnapFX.initialize(this.mainStage);
 
+            // SnapFX -> Resize
+            this.mainStage.heightProperty().addListener(this::OnMainStageResize);
+            this.mainStage.widthProperty().addListener(this::OnMainStageResize);
+
             // -> Show() (main window)
             mainStage.show();
         }
@@ -170,8 +182,6 @@ public class MainUIService
             var subscription = stage.onCloseRequestProperty()
                                     .subscribe(obs -> OnEntityStageCloseRequest(channelModel, stage));
 
-            this.stageSubscriptions.put(stage, subscription);
-
             // Custom Header: Extended
             stage.initStyle(StageStyle.EXTENDED);
 
@@ -184,11 +194,16 @@ public class MainUIService
             // SnapFX -> Initialize
             snapFX.initialize(stage);
 
+            // SnapFX -> Resize
+            this.heightSubscriptions.put(stage, stage.heightProperty().subscribe(() -> OnChannelStageResize(channelModel.id)));
+            this.widthSubscriptions.put(stage, stage.widthProperty().subscribe(() -> OnChannelStageResize(channelModel.id)));
+
             // Show Channel Window!
             stage.show();
 
             // Cache Stage
             this.entityStages.put(channelModel.id, stage);
+            this.entitySnapFX.put(channelModel.id, snapFX);
 
             return true;
         }
@@ -228,7 +243,7 @@ public class MainUIService
             var subscription = stage.onCloseRequestProperty()
                                     .subscribe(obs -> OnEntityStageCloseRequest(videoModel, stage));
 
-            this.stageSubscriptions.put(stage, subscription);
+            this.closeSubscriptions.put(stage, subscription);
 
             // Custom Header: Extended
             stage.initStyle(StageStyle.EXTENDED);
@@ -242,11 +257,16 @@ public class MainUIService
             // SnapFX -> Initialize
             snapFX.initialize(stage);
 
+            // SnapFX -> Resize
+            this.heightSubscriptions.put(stage,stage.heightProperty().subscribe(() -> OnVideoStageResize(videoModel.id)));
+            this.widthSubscriptions.put(stage,stage.widthProperty().subscribe(() -> OnVideoStageResize(videoModel.id)));
+
             // Show Video Window!
             stage.show();
 
             // Cache Stage
             this.entityStages.put(videoModel.id, stage);
+            this.entitySnapFX.put(videoModel.id, snapFX);
 
             return true;
         }
@@ -275,10 +295,39 @@ public class MainUIService
             stage.getScene().getRoot().setDisable(false);
         }
     }
+    private void OnMainStageResize(Observable observable)
+    {
+        Platform.runLater(() ->
+        {
+            this.mainController.StageResizeSnapFX(this.mainSnapFX);
+        });
+    }
+    private void OnChannelStageResize(String modelId)
+    {
+        Platform.runLater(() ->
+        {
+            // Snap FX Instance
+            var snapFX = this.entitySnapFX.get(modelId);
+
+            // Channel Controller -> Resize Docker
+            this.channelControllers.get(modelId).StageResizeSnapFX(snapFX);
+        });
+    }
+    private void OnVideoStageResize(String modelId)
+    {
+        Platform.runLater(() ->
+        {
+            // Snap FX Instance
+            var snapFX = this.entitySnapFX.get(modelId);
+
+            // Channel Controller -> Resize Docker
+            this.videoControllers.get(modelId).StageResizeSnapFX(snapFX);
+        });
+    }
     private void OnEntityStageCloseRequest(VideoModel model,  Stage stage)
     {
         // This fires during subscription (not sure why.. probably related to creating the weak reference)
-        if (!this.stageSubscriptions.containsKey(stage))
+        if (!this.closeSubscriptions.containsKey(stage))
             return;
 
         // Close Sequence
@@ -298,15 +347,19 @@ public class MainUIService
         controller.Dispose();
 
         // Unhook
-        var subscription = this.stageSubscriptions.remove(stage);
+        var subscription = this.closeSubscriptions.remove(stage);
+        var height = this.heightSubscriptions.remove(stage);
+        var width = this.widthSubscriptions.remove(stage);
 
         // Lets memory go for the stage.
         subscription.unsubscribe();
+        height.unsubscribe();
+        width.unsubscribe();
     }
     private void OnEntityStageCloseRequest(ChannelModel model,  Stage stage)
     {
         // This fires during subscription (not sure why.. probably related to creating the weak reference)
-        if (!this.stageSubscriptions.containsKey(stage))
+        if (!this.closeSubscriptions.containsKey(stage))
             return;
 
         // Close Sequence
@@ -326,10 +379,14 @@ public class MainUIService
         controller.Dispose();
 
         // Unhook
-        var subscription = this.stageSubscriptions.remove(stage);
+        var subscription = this.closeSubscriptions.remove(stage);
+        var height = this.heightSubscriptions.remove(stage);
+        var width = this.widthSubscriptions.remove(stage);
 
         // Lets memory go for the stage.
         subscription.unsubscribe();
+        height.unsubscribe();
+        width.unsubscribe();
     }
 
     private Parent LoadMainView() throws IOException, IllegalStateException

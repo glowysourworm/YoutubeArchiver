@@ -1,3 +1,24 @@
+/* Focus ring override (blue halo removed) */
+.root {
+    -fx-focus-color: lightblue;             /* Solid inner focus ring */
+    -fx-faint-focus-color: white;           /* Soft outer glow (with alpha) */
+}
+
+/* List cell selected override */
+.tree-cell:filled:hover,
+.list-cell:hover,
+.table-row-cell:hover {
+    -fx-background-color: rgba(240, 240, 255, 0.75);
+}
+
+.tree-cell:selected,
+.list-cell:selected,
+.menu-item:hover,
+.table-row-cell:selected {
+    -fx-background-color: dodgerblue !important;
+    -fx-text-fill: white;
+}
+
 .header-bar .title {
     -fx-font-size: 12;
     -fx-effect: innershadow(one-pass-box, rgba(0, 0, 0, 0.75), 4, 0.2, 1, 2);
@@ -29,4 +50,68 @@
 
 .scroll-pane > .viewport {
     -fx-background-color: white;
+}
+
+/* SnapFX Docker */
+
+/* Tab bar strip background */
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: rgb(230, 230, 230);
+    -fx-border-color: transparent;
+    -fx-border-width: 0px;
+}
+
+/* Tab Header Area -> Header Region (holds the tabs) */
+.tab-pane > .tab-header-area > .headers-region {
+    -fx-background-color: rgb(230, 230, 230);
+}
+
+/* Individual unselected tabs */
+.tab-pane .tab {
+    -fx-background-color: rgb(242, 242, 242);
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 3px 8px;
+    -fx-border-color: rgb(242, 242, 242);
+    -fx-border-width: 2px;
+    -fx-border-radius: 3px;
+}
+
+/* Hover state */
+.tab-pane .tab:hover {
+    -fx-background-color: rgb(250, 250, 250);
+}
+
+/* Selected/active tab (e.g., an IDE top-border accent) */
+.tab-pane .tab:selected {
+    -fx-background-color: rgb(250, 250, 250);
+    -fx-border-color: #89b4fa #f2f2f2 #f2f2f2 #f2f2f2;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-width: 2px;
+    -fx-border-radius: 3px;
+}
+
+/* Remove the default Modena blue focus ring around selected tab text */
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+/* Tab title text */
+.tab-pane .tab .tab-label {
+    -fx-text-fill: #a6adc8;
+    -fx-font-size: 12px;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: black;
+}
+
+/* Tab close button */
+.tab-pane .tab .tab-close-button {
+    -fx-background-color: #a6adc8;
+}
+
+.tab-pane .tab .tab-close-button:hover {
+    -fx-background-color: rgb(250, 250, 250);
 }
