@@ -126,9 +126,9 @@ public class VideoPlayerController implements IYoutubeArchiverController<VideoVi
         var video = this.videoModel.model;
 
         // Video Media
-        if (video.getIsDownloaded())
+        if (video.isDownloaded)
         {
-            var path = Path.of(this.configuration.youtubeDataDirectory, video.getMediaFileName());
+            var path = Path.of(this.configuration.youtubeDataDirectory, video.mediaFileName);
 
             var mediaUrl = path.toFile().toURI().toString();
 

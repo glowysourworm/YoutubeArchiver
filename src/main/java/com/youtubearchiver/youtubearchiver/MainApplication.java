@@ -143,8 +143,8 @@ public class MainApplication extends Application
         // Service Runner Defaults
         var serviceRunnerTypes = this.youtubeEntityService.GetEntities(ServiceRunnerType.class);
 
-        var videoRunnerType = serviceRunnerTypes.stream().filter(item -> item.getName().equals(ServiceRunnerTypes.Video.getName())).findFirst();
-        var channelRunnerType = serviceRunnerTypes.stream().filter(item -> item.getName().equals(ServiceRunnerTypes.Channel.getName())).findFirst();
+        var videoRunnerType = serviceRunnerTypes.stream().filter(item -> item.name.equals(ServiceRunnerTypes.Video.getName())).findFirst();
+        var channelRunnerType = serviceRunnerTypes.stream().filter(item -> item.name.equals(ServiceRunnerTypes.Channel.getName())).findFirst();
 
         if (videoRunnerType.isEmpty() ||
             channelRunnerType.isEmpty())
@@ -156,8 +156,8 @@ public class MainApplication extends Application
         }
 
         // Service Runner Defaults:  Type IDs Initialized
-        this.configuration.defaultVideoRunner.setServiceRunnerTypeId(videoRunnerType.get().getId());
-        this.configuration.defaultChannelRunner.setServiceRunnerTypeId(channelRunnerType.get().getId());
+        this.configuration.defaultVideoRunner.serviceRunnerTypeId = videoRunnerType.get().id;
+        this.configuration.defaultChannelRunner.serviceRunnerTypeId = channelRunnerType.get().id;
 
         // Initialize Main Stage -> Show Main Stage
         if (!this.mainStageService.InitializeMainStage())

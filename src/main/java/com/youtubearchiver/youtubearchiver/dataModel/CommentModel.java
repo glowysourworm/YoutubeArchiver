@@ -33,10 +33,10 @@ public class CommentModel
         this.children = new ArrayList<>();
 
         this.id = new ReadOnlyStringWrapper(data.GetId());
-        this.text = new SimpleStringProperty(data.getText());
+        this.text = new SimpleStringProperty(data.text);
 
-        this.dateCreated = new ReadOnlyObjectWrapper<Instant>(trackedEntity.getDateCreated());
-        this.dateModified = new SimpleObjectProperty<Instant>(trackedEntity.getDateModified());
+        this.dateCreated = new ReadOnlyObjectWrapper<Instant>(trackedEntity.dateCreated);
+        this.dateModified = new SimpleObjectProperty<Instant>(trackedEntity.dateModified);
         //this.dateDeletedOnline = new ReadOnlyObjectWrapper<Instant>(null);
         //this.isSuspicious = new  SimpleBooleanProperty(data.getTrackedentity().getsus);
         //this.isMalicious = new  SimpleBooleanProperty(data.getMalicious());
@@ -52,7 +52,7 @@ public class CommentModel
         this.children = new ArrayList<>();
 
         this.id = new ReadOnlyStringWrapper(data.GetId());
-        this.text = new SimpleStringProperty(data.getText());
+        this.text = new SimpleStringProperty(data.text);
 
         this.dateCreated = new ReadOnlyObjectWrapper<Instant>(data.getDateCreated());
         this.dateModified = new SimpleObjectProperty<Instant>(data.getDateModified());

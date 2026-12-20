@@ -21,8 +21,6 @@ import javafx.scene.text.Text;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
 
-import java.time.ZoneOffset;
-
 public class VideoListCell extends ListCell<VideoView>
 {
     private final GridPane grid = new GridPane();
@@ -164,14 +162,14 @@ public class VideoListCell extends ListCell<VideoView>
             setText(null);
             setGraphic(grid);
 
-            this.titleText.setText(item.getTitle());
-            this.dateUploadedText.setText(DateTimeHelpers.FormatDate(item.getDateCreated(), DateTimeHelpers.EuropeanStandardFormat, ZoneOffset.UTC));
-            this.commentCountText.setText(item.getCommentCount() != null ? item.getCommentCount().toString() : "0");
-            this.likeCountText.setText(item.getLikeCount() != null ? item.getLikeCount().toString() : "0");
+            this.titleText.setText(item.title);
+            this.dateUploadedText.setText(DateTimeHelpers.FormatDate(item.getDateCreated()));
+            this.commentCountText.setText(item.commentCount != null ? item.commentCount.toString() : "0");
+            this.likeCountText.setText(item.likeCount != null ? item.likeCount.toString() : "0");
 
             var oldImageUrl = this.videoImageView.getImage() == null ? null : this.videoImageView.getImage()
                                                                                                  .getUrl();
-            var newImageUrl = item.getImageURL();
+            var newImageUrl = item.imageURL;
 
             var imageWidth = (int) this.videoImageView.getFitWidth();
             var imageHeight = (int) this.videoImageView.getFitHeight();

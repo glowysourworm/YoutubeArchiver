@@ -91,61 +91,61 @@ public class ServiceRunnerControl extends AnchorPane implements ICustomControl<S
 
         // Initialize to current language
         var currentLanguage = Locale.getDefault().getLanguage();
-        var languageMatch = languages.stream().filter(item -> item.getIso6391().equals(currentLanguage)).findFirst();
+        var languageMatch = languages.stream().filter(item -> item.iso6391.equals(currentLanguage)).findFirst();
 
         languageMatch.ifPresent(language -> this.subtitleLanguage.setValue(language.GetName()));
 
         this.subtitleFormat.setValue(subtitleFormats[0]);
 
-        this.attemptRetryLimit.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 5, this.model.getAttemptRetryCount()));
-        this.attemptFrequency.setValue(Duration.ofSeconds(this.model.getAttemptFrequencySeconds()));
+        this.attemptRetryLimit.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 5, this.model.attemptRetryCount));
+        this.attemptFrequency.setValue(Duration.ofSeconds(this.model.attemptFrequencySeconds));
 
 
-        this.includeComments.setSelected(this.model.getIncludeComments());
-        this.includeLiveChat.setSelected(this.model.getIncludeLiveChat());
-        this.includeFormatInfo.setSelected(this.model.getIncludeFormats());
-        this.includeSubtitleInfo.setSelected(this.model.getIncludeSubtitles());
-        this.downloadMedia.setSelected(this.model.getIncludeMediaFile());
-        this.downloadAsAudio.setSelected(this.model.getIncludeMediaFile());
-        this.embedSubtitles.setSelected(this.model.getEmbedSubtitles());
+        this.includeComments.setSelected(this.model.includeComments);
+        this.includeLiveChat.setSelected(this.model.includeLiveChat);
+        this.includeFormatInfo.setSelected(this.model.includeFormats);
+        this.includeSubtitleInfo.setSelected(this.model.includeSubtitles);
+        this.downloadMedia.setSelected(this.model.includeMediaFile);
+        this.downloadAsAudio.setSelected(this.model.audioOnly);
+        this.embedSubtitles.setSelected(this.model.embedSubtitles);
 
         // Listeners
 
         this.attemptRetryLimit.valueProperty().addListener((observable, oldValue, newValue) ->
                                                            {
-                                                               this.model.setAttemptFrequencySeconds(newValue);
+                                                               this.model.attemptRetryCount = newValue;
                                                            });
         this.attemptFrequency.getValueProperty().addListener((observable, oldValue, newValue) ->
                                                            {
-                                                               this.model.setAttemptFrequencySeconds((int)newValue.toSeconds());
+                                                               this.model.attemptFrequencySeconds = (int)newValue.toSeconds();
                                                            });
         this.includeComments.selectedProperty().addListener((observable, oldValue, newValue) ->
                                                             {
-                                                                this.model.setIncludeComments(newValue);
+                                                                this.model.includeComments = newValue;
                                                             });
         this.includeLiveChat.selectedProperty().addListener((observable, oldValue, newValue) ->
                                                             {
-                                                                this.model.setIncludeLiveChat(newValue);
+                                                                this.model.includeLiveChat = newValue;
                                                             });
         this.includeFormatInfo.selectedProperty().addListener((observable, oldValue, newValue) ->
                                                               {
-                                                                  this.model.setIncludeFormats(newValue);
+                                                                  this.model.includeFormats = newValue;
                                                               });
         this.includeSubtitleInfo.selectedProperty().addListener((observable, oldValue, newValue) ->
                                                                 {
-                                                                    this.model.setIncludeSubtitles(newValue);
+                                                                    this.model.includeSubtitles = newValue;
                                                                 });
         this.downloadMedia.selectedProperty().addListener((observable, oldValue, newValue) ->
                                                           {
-                                                              this.model.setIncludeMediaFile(newValue);
+                                                              this.model.includeMediaFile = newValue;
                                                           });
         this.downloadAsAudio.selectedProperty().addListener((observable, oldValue, newValue) ->
                                                             {
-                                                                this.model.setAudioOnly(newValue);
+                                                                this.model.audioOnly = newValue;
                                                             });
         this.embedSubtitles.selectedProperty().addListener((observable, oldValue, newValue) ->
                                                            {
-                                                               this.model.setEmbedSubtitles(newValue);
+                                                               this.model.embedSubtitles = newValue;
                                                            });
     }
 }

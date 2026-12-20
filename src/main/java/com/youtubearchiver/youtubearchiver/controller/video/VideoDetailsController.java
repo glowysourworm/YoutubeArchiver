@@ -16,8 +16,6 @@ import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
 
-import java.time.ZoneOffset;
-
 public class VideoDetailsController implements IYoutubeArchiverController<VideoView>
 {
     private final HostServices hostServices;
@@ -92,30 +90,30 @@ public class VideoDetailsController implements IYoutubeArchiverController<VideoV
         this.selectedVideoProperty.set(video);
 
         // Main Fields
-        this.videoIdText.setText(video.getId());
-        this.videoChannelIdText.setText(video.getChannelId());
-        this.videoTitleText.setText(video.getTitle());
-        this.videoFullTitleText.setText(video.getFullTitle());
-        this.videoImageUrlText.setText(video.getImageURL());
-        this.videoImageUrlText.setUserData(video.getImageURL());
-        this.videoDurationText.setText(DateTimeHelpers.FormatLocalTime(video.getDuration(), "HH:mm:ss", ZoneOffset.UTC));
-        this.videoLikeCountText.setText(video.getLikeCount() == null ? "(Unknown)" : video.getLikeCount().toString());
-        this.videoViewCountText.setText(video.getViewCount() == null ? "(Unknown)" : video.getViewCount().toString());
-        this.videoCommentCountText.setText(video.getCommentCount() == null ? "(Unknown)" : video.getCommentCount().toString());
-        this.videoIsLiveCB.setSelected(video.getIsLive());
-        this.videoWasLiveCB.setSelected(video.getWasLive());
-        this.videoCategories.setText(video.getId());
-        this.videoTags.setText(video.getId());
+        this.videoIdText.setText(video.id);
+        this.videoChannelIdText.setText(video.channelId);
+        this.videoTitleText.setText(video.title);
+        this.videoFullTitleText.setText(video.fullTitle);
+        this.videoImageUrlText.setText(video.imageURL);
+        this.videoImageUrlText.setUserData(video.imageURL);
+        this.videoDurationText.setText(DateTimeHelpers.FormatLocalTime(video.duration));
+        this.videoLikeCountText.setText(video.likeCount == null ? "(Unknown)" : video.likeCount.toString());
+        this.videoViewCountText.setText(video.viewCount == null ? "(Unknown)" : video.viewCount.toString());
+        this.videoCommentCountText.setText(video.commentCount == null ? "(Unknown)" : video.commentCount.toString());
+        this.videoIsLiveCB.setSelected(video.isLive);
+        this.videoWasLiveCB.setSelected(video.wasLive);
+        this.videoCategories.setText(video.categories == null ? "(Unknown)" : video.categories);
+        this.videoTags.setText(video.tags == null ? "(Unknown)" : video.tags);
 
         // Media Fields
-        this.videoMediaFile.setText(video.getMediaFileName());
-        this.videoMediaDownloadedAsAudio.setSelected(video.getIsAudioOnlyDownload());
-        this.videoDescriptionFile.setText(video.getDescriptionFileName());
-        this.videoSubtitlesFile.setText(video.getSubtitlesFileName());
-        this.videoFormatsFile.setText(video.getFormatsFileName());
-        this.videoFormatId.setText(video.getFormatId());
-        this.videoFormatName.setText(video.getFormatName());
-        this.videoFormatExtension.setText(video.getFormatExtension());
+        this.videoMediaFile.setText(video.mediaFileName);
+        this.videoMediaDownloadedAsAudio.setSelected(video.isAudioOnlyDownload);
+        this.videoDescriptionFile.setText(video.descriptionFileName);
+        this.videoSubtitlesFile.setText(video.subtitlesFileName);
+        this.videoFormatsFile.setText(video.formatsFileName);
+        this.videoFormatId.setText(video.formatId);
+        this.videoFormatName.setText(video.formatName);
+        this.videoFormatExtension.setText(video.formatExtension);
 
         // Record Fields
         this.videoApiCreatedCB.setSelected(video.getApiCreated());
@@ -124,10 +122,10 @@ public class VideoDetailsController implements IYoutubeArchiverController<VideoV
         this.videoMaliciousCB.setSelected(video.getMalicious());
         this.videoDeletedCB.setSelected(video.getDateDeleted() != null);
         this.videoDeletedOnlineCB.setSelected(video.getDateDeletedOnline() != null);
-        this.videoDateCreatedText.setText(DateTimeHelpers.FormatDate(video.getDateCreated(), DateTimeHelpers.EuropeanStandardFormat, ZoneOffset.UTC));
-        this.videoDateModifiedText.setText(DateTimeHelpers.FormatDate(video.getDateModified(), DateTimeHelpers.EuropeanStandardFormat, ZoneOffset.UTC));
-        this.videoDateDeletedText.setText(DateTimeHelpers.FormatDate(video.getDateDeleted(), DateTimeHelpers.EuropeanStandardFormat, ZoneOffset.UTC));
-        this.videoDateDeletedOnlineText.setText(DateTimeHelpers.FormatDate(video.getDateDeletedOnline(), DateTimeHelpers.EuropeanStandardFormat, ZoneOffset.UTC));
+        this.videoDateCreatedText.setText(DateTimeHelpers.FormatDate(video.getDateCreated()));
+        this.videoDateModifiedText.setText(DateTimeHelpers.FormatDate(video.getDateModified()));
+        this.videoDateDeletedText.setText(DateTimeHelpers.FormatDate(video.getDateDeleted()));
+        this.videoDateDeletedOnlineText.setText(DateTimeHelpers.FormatDate(video.getDateDeletedOnline()));
 
         SetVideoPropertyGridWidth();
         ReInitializePropertyGrid();

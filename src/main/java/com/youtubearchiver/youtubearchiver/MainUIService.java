@@ -277,6 +277,10 @@ public class MainUIService
     }
     private void OnEntityStageCloseRequest(VideoModel model,  Stage stage)
     {
+        // This fires during subscription (not sure why.. probably related to creating the weak reference)
+        if (!this.stageSubscriptions.containsKey(stage))
+            return;
+
         // Close Sequence
         //
         // 1) Remove from local collections
@@ -301,6 +305,10 @@ public class MainUIService
     }
     private void OnEntityStageCloseRequest(ChannelModel model,  Stage stage)
     {
+        // This fires during subscription (not sure why.. probably related to creating the weak reference)
+        if (!this.stageSubscriptions.containsKey(stage))
+            return;
+
         // Close Sequence
         //
         // 1) Remove from local collections

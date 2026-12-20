@@ -39,7 +39,7 @@ public class DialogSequenceService
             var existingVideo = this.youtubeEntityService.GetEntity(VideoView.class, videoId);
 
             // Check Is Downloaded
-            if (existingVideo != null && existingVideo.getIsDownloaded())
+            if (existingVideo != null && existingVideo.isDownloaded)
             {
                 // TODO: Navigate to video option
                 if (ShowConfirmation("Video media file already exists", "Would you like to re-download this video?"))

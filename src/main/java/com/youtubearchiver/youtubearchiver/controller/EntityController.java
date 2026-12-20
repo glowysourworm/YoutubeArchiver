@@ -178,14 +178,14 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
         for (var channel : channels)
         {
-            var youtubeChannel = YoutubeEntityMapper.CreateNew(channel.getId(),
-                                                               channel.getTitle(),
-                                                               channel.getDescription(),
-                                                               channel.getThumbnailURL(),
-                                                               channel.getBannerURL(),
-                                                               channel.getSubscribed(),
-                                                               channel.getVerified(),
-                                                               channel.getFollowerCount());
+            var youtubeChannel = YoutubeEntityMapper.CreateNew(channel.id,
+                                                               channel.title,
+                                                               channel.description,
+                                                               channel.thumbnailURL,
+                                                               channel.bannerURL,
+                                                               channel.subscribed,
+                                                               channel.verified,
+                                                               channel.followerCount);
 
             this.youtubeEntityService.AddUpdateEntity(youtubeChannel);
         }

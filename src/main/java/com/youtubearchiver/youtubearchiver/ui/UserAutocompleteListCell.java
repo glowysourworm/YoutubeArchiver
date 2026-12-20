@@ -27,9 +27,9 @@ public class UserAutocompleteListCell extends ListCell<UserView>
         else
         {
             if (this.userImage.getImage() == null)
-                this.userImage.setImage(FXImageFactory.GetImage(item.getUserIconURL(), false, false, 32, 32));
+                this.userImage.setImage(FXImageFactory.GetImage(item.userIconURL, false, false, 32, 32));
 
-            setText(item.getName());
+            setText(item.name);
             setGraphic(this.userImage);
         }
     }

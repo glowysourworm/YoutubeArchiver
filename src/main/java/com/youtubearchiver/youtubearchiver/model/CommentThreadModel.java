@@ -49,10 +49,10 @@ public class CommentThreadModel<T extends YoutubeArchiverEntityBase> extends Dis
             childNodes.put(comment.GetId(), new  ArrayList<>());
 
             // -> Children (if parent is present)
-            if (comment.getParentId() != null &&
-                allNodes.containsKey(comment.getParentId()))
+            if (comment.parentId != null &&
+                allNodes.containsKey(comment.parentId))
             {
-                var children = childNodes.get(comment.getParentId());
+                var children = childNodes.get(comment.parentId);
 
                 // -> Add (child node)
                 children.add(comment);
@@ -67,12 +67,12 @@ public class CommentThreadModel<T extends YoutubeArchiverEntityBase> extends Dis
         for (CommentView comment : comments)
         {
             // -> Children (if parent is present)
-            if (comment.getParentId() != null)
+            if (comment.parentId != null)
             {
-                if (!childNodes.containsKey(comment.getParentId()))
+                if (!childNodes.containsKey(comment.parentId))
                     throw new IllegalStateException("Comment collection has a missing parent node");
 
-                var children = childNodes.get(comment.getParentId());
+                var children = childNodes.get(comment.parentId);
 
                 // -> Add (child node)
                 if (!children.contains(comment))
@@ -88,7 +88,7 @@ public class CommentThreadModel<T extends YoutubeArchiverEntityBase> extends Dis
         for (String commentId : allNodes.keySet())
         {
             var comment = allNodes.get(commentId);
-            var parent = comment.getParentId() != null ? new CommentModel(comment) : null;
+            var parent = comment.parentId != null ? new CommentModel(comment) : null;
 
             // Parent:  Set just the parent because the child nodes will
             //          linked via the parent

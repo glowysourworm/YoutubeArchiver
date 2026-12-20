@@ -18,8 +18,6 @@ import javafx.scene.text.TextFlow;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
 
-import java.time.ZoneOffset;
-
 public class LiveChatCell extends ListCell<YoutubeChat>
 {
     private final GridPane layoutRoot = new GridPane();
@@ -114,12 +112,12 @@ public class LiveChatCell extends ListCell<YoutubeChat>
         }
         else
         {
-            var postedDate = DateTimeHelpers.FormatDate(item.getPostedTimestamp(), DateTimeHelpers.EuropeanStandardFormat, ZoneOffset.UTC);
-            var videoTimestamp = DateTimeHelpers.FormatDate(item.getVideoTimestamp(), "HH:mm:ss", ZoneOffset.UTC);
+            var postedDate = DateTimeHelpers.FormatTimestamp(item.postedTimestamp);
+            var videoTimestamp = DateTimeHelpers.FormatTimestamp(item.videoTimestamp);
 
             // Text
-            this.userText.setText(item.getUserSimpleName());
-            this.messageText.setText(item.getMessage());
+            this.userText.setText(item.userSimpleName);
+            this.messageText.setText(item.message);
             this.dateText.setText("(Posted:  " + postedDate + ")");
             this.timestampText.setText("@" + videoTimestamp);
             this.timestampText.setTextAlignment(TextAlignment.RIGHT);
@@ -127,12 +125,12 @@ public class LiveChatCell extends ListCell<YoutubeChat>
             // Image
             this.userIcon.getChildren().clear();
 
-            if (item.getUserImageUrl() != null &&
-               !item.getUserImageUrl().isBlank())
+            if (item.userImageUrl != null &&
+               !item.userImageUrl.isBlank())
             {
                 if (downloadedImage == null)
                 {
-                    downloadedImage = FXImageFactory.GetImage(item.getUserImageUrl(),false,true,imageSize,imageSize);
+                    downloadedImage = FXImageFactory.GetImage(item.userImageUrl,false,true,imageSize,imageSize);
                     this.imageView.setImage(downloadedImage);
                 }
 

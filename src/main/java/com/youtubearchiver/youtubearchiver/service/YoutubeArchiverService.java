@@ -77,7 +77,7 @@ public class YoutubeArchiverService
     }
     public void ExecuteVideoServiceRunner(VideoView video, boolean canUseDefault)
     {
-        ExecuteVideoServiceRunner(video.getId(), canUseDefault);
+        ExecuteVideoServiceRunner(video.id, canUseDefault);
     }
     public void ExecuteChannelServiceRunner(String channelId, boolean canUseDefault)
     {
@@ -97,7 +97,7 @@ public class YoutubeArchiverService
     }
     public void ExecuteChannelServiceRunner(ChannelView channelView, boolean canUseDefault)
     {
-        ExecuteChannelServiceRunner(channelView.getId(), canUseDefault);
+        ExecuteChannelServiceRunner(channelView.id, canUseDefault);
     }
 
     public ChannelModel GetChannelModel(String id)

@@ -8,24 +8,26 @@ import com.youtubearchiver.youtubearchiver.event.LoadEntityListEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadVideoRequestEvent;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
-import com.youtubearchiver.youtubearchiver.ui.*;
+import com.youtubearchiver.youtubearchiver.ui.EntityTreeType;
+import com.youtubearchiver.youtubearchiver.ui.SearchTextField;
+import com.youtubearchiver.youtubearchiver.ui.StyledTableRow;
+import com.youtubearchiver.youtubearchiver.ui.TableCellFactory;
 import javafx.application.Platform;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.paint.Color;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
 
-import java.time.Instant;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class EntityListController implements IYoutubeArchiverController<Object>
 {
@@ -43,6 +45,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     // Data Source(s)
     ObservableList<YoutubeArchiverViewBase> tableViewListSource;
 
+    private EntityTreeType currentType;
+
     @IocConstructor
     public EntityListController(YoutubeArchiverService youtubeArchiverService, YoutubeEntityService youtubeEntityService)
     {
@@ -51,9 +55,13 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
         // Event Aggregator:  LoadEntityListEvent
         this.loadEntityListToken = EventAggregator.GetEvent(LoadEntityListEvent.class)
-                                                  .Subscribe((event) ->
+                                                  .Subscribe((treeType) ->
         {
-            Platform.runLater(() -> OnLoadEntityList(event));
+            Platform.runLater(() ->
+            {
+                CreateListColumns(treeType);
+                LoadEntityList(treeType);
+            });
         });
     }
 
@@ -64,54 +72,28 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         this.tableViewListSource = FXCollections.observableList(new ArrayList<>());
 
         // Entity Table View
-        var idColumn = new TableColumn<YoutubeArchiverViewBase, String>("Id");
-        var titleColumn = new TableColumn<YoutubeArchiverViewBase, String>("Name");
-        var dateCreatedColumn = new TableColumn<YoutubeArchiverViewBase, Instant>("Date Created");
-        var dateModifiedColumn = new TableColumn<YoutubeArchiverViewBase, Instant>("Date Modified");
-        var dateDeletedColumn = new TableColumn<YoutubeArchiverViewBase, Instant>("Date Deleted");
-        var linkColumn = new TableColumn<YoutubeArchiverViewBase, YoutubeArchiverViewBase>("Origin");
-
-        idColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()
-                                                                          .GetId()));
-        titleColumn.setCellValueFactory(data -> new SimpleStringProperty(data.getValue()
-                                                                             .GetName()));
-        dateCreatedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue()
-                                                                                            .getDateCreated()));
-        dateModifiedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue()
-                                                                                             .getDateModified()));
-        dateDeletedColumn.setCellValueFactory(data -> new SimpleObjectProperty<Instant>(data.getValue()
-                                                                                            .getDateDeleted()));
-        linkColumn.setCellValueFactory(data -> new SimpleObjectProperty<YoutubeArchiverViewBase>(data.getValue()));
-
-        idColumn.setCellFactory(column -> new ReadonlyStringTableCell());
-        titleColumn.setCellFactory(column -> new ReadonlyStringTableCell());
-        dateCreatedColumn.setCellFactory(column -> new ReadonlyInstantTableCell());
-        dateModifiedColumn.setCellFactory(column -> new ReadonlyInstantTableCell());
-        dateDeletedColumn.setCellFactory(column -> new ReadonlyInstantTableCell());
-        linkColumn.setCellFactory(column -> new EntityLinkTableCell());
-
-        linkColumn.setId("linkColumn");
-
-        this.entityTableView.getColumns()
-                            .addAll(idColumn, titleColumn, dateCreatedColumn, dateModifiedColumn, linkColumn);
         this.entityTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         this.entityTableView.setItems(this.tableViewListSource);
 
         // Row Events:  Naviate to Entity Tab
         this.entityTableView
             .setRowFactory(data ->
-           {
-               var row = new TableRow<YoutubeArchiverViewBase>();
+            {
+                var row = new StyledTableRow();
 
-               row.setOnMouseClicked(event ->
-                                     {
-                                         // Double Click
-                                         if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2)
-                                             CreateEntityTab(row.getItem());
-                                     });
+                row.setOnMouseClicked(event ->
+                {
+                    // Double Click
+                    if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2)
+                        CreateEntityTab(row.getItem());
+                });
 
-               return row;
-           });
+                return row;
+            });
+
+        // Initialize Table
+        CreateListColumns(EntityTreeType.MyChannels);
+        LoadEntityList(EntityTreeType.MyChannels);
     }
 
     /// Sets data model into controller; and applies any code that is required for the
@@ -143,7 +125,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         this.searchButton.setGraphic(icon);
     }
 
-    private void OnLoadEntityList(EntityTreeType treeType)
+    private void LoadEntityList(EntityTreeType treeType)
     {
         switch (treeType)
         {
@@ -244,6 +226,115 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                 this.tableViewListSource.addAll(entities);
             }
         }
+
+        //FXTableViewHelpers.AutoResizeColumns(this.entityTableView);
+    }
+
+    private void CreateListColumns(EntityTreeType treeType)
+    {
+        if (this.currentType == treeType)
+            return;
+
+        // Update Current Type
+        this.currentType = treeType;
+
+        switch (treeType)
+        {
+            case Root:
+                return;
+
+            case Channels:
+            case MyChannels:
+            case SubscribedChannels:
+            case ChannelGroups:
+            {
+                CreateTableColumns(ChannelView.class);
+                break;
+            }
+            case Videos:
+            case MyVideos:
+            case SubscribedVideos:
+            {
+                CreateTableColumns(VideoView.class);
+                break;
+            }
+            case Users:
+            case MyUsers:
+            {
+                CreateTableColumns(UserView.class);
+                break;
+            }
+            case UserGroups:
+            {
+                CreateTableColumns(UserGroupView.class);
+                break;
+            }
+            case LiveChats:
+            {
+                CreateTableColumns(LiveChatView.class);
+                break;
+            }
+            case Comments:
+            {
+                CreateTableColumns(CommentView.class);
+                break;
+            }
+            case CommentsHistory:
+            {
+                CreateTableColumns(CommentHistoricalView.class);
+                break;
+            }
+            case CommentsLocal:
+            {
+                CreateTableColumns(LocalCommentView.class);
+                break;
+            }
+        }
+    }
+
+    private <S extends YoutubeArchiverViewBase> void CreateTableColumns(Class<S> type)
+    {
+        this.tableViewListSource.clear();
+        this.entityTableView.getColumns().clear();
+
+        List<Field> fields = new ArrayList<>(Arrays.stream(type.getDeclaredFields())
+                                                   .toList());
+
+        fields.sort((x, y) ->
+        {
+            var annotation1 = x.getAnnotation(DataColumn.class);
+            var annotation2 = y.getAnnotation(DataColumn.class);
+
+            if (annotation1 != null && annotation2 != null)
+                return Integer.compare(annotation1.order(), annotation2.order());
+
+            return 0;
+        });
+
+        for (var field : fields)
+        {
+            var annotation =  field.getAnnotation(DataColumn.class);
+
+            if (annotation != null && annotation.defaultColumn())
+            {
+                // Apply to entity table
+                CreateColumn(field.getType(), field, annotation.displayName(), annotation.rowStyle());
+            }
+        }
+    }
+
+
+    private <T> void CreateColumn(Class<T> type, Field field, String header, String styleClass)
+    {
+        var column = new TableColumn<YoutubeArchiverViewBase, T>(header);
+
+        column.getStyleClass().add(styleClass);
+
+        column.setCellValueFactory(data -> TableCellFactory.GetObservableValue(field, type, data.getValue()));
+        column.setCellFactory(tableColumn -> TableCellFactory.GetTableCell(type));
+
+        // Add here to
+        this.entityTableView.getColumns().add(column);
     }
 
     private void CreateEntityTab(YoutubeArchiverEntityBase entity)
