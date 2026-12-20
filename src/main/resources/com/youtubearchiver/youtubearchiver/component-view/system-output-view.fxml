@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import jfx.incubator.scene.control.richtext.CodeArea?>
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            stylesheets="@../styles/style.css"
+            fx:id="layoutRoot"
+            fx:controller="com.youtubearchiver.youtubearchiver.controller.SystemOutputController">
+
+    <!-- Log Output -->
+    <TabPane AnchorPane.bottomAnchor="0"
+             AnchorPane.topAnchor="0"
+             AnchorPane.leftAnchor="0"
+             AnchorPane.rightAnchor="0">
+
+        <Tab fx:id="outputTab" text="Output" closable="false">
+
+            <GridPane>
+
+                <columnConstraints>
+                    <ColumnConstraints />
+                    <ColumnConstraints />
+                    <ColumnConstraints />
+                    <ColumnConstraints />
+                    <ColumnConstraints hgrow="ALWAYS" />
+                </columnConstraints>
+
+                <rowConstraints>
+                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints vgrow="ALWAYS" />
+                </rowConstraints>
+
+                <Label text="Log">
+                    <GridPane.margin>
+                        <Insets left="5" right="5" top="0" bottom="0" />
+                    </GridPane.margin>
+                </Label>
+                <Label text="Severity" GridPane.columnIndex="2">
+                    <GridPane.margin>
+                        <Insets left="5" right="5" top="0" bottom="0" />
+                    </GridPane.margin>
+                </Label>
+
+                <ComboBox fx:id="outputTypeCB"  GridPane.columnIndex="1">
+                    <GridPane.margin>
+                        <Insets left="5" right="5" top="0" bottom="0" />
+                    </GridPane.margin>
+                </ComboBox>
+                <ComboBox fx:id="outputLevelCB"  GridPane.columnIndex="3">
+                    <GridPane.margin>
+                        <Insets left="5" right="5" top="0" bottom="0" />
+                    </GridPane.margin>
+                </ComboBox>
+
+                <CodeArea fx:id="output" editable="false" GridPane.rowIndex="1" GridPane.columnSpan="5" />
+
+            </GridPane>
+
+        </Tab>
+
+        <Tab text="Service Queue" closable="false">
+            <ListView fx:id="serviceRunnerLV" />
+        </Tab>
+        <Tab text="Service Log" closable="false">
+            <ListView fx:id="serviceRunnerLogLV" />
+        </Tab>
+
+        <Tab text="Youtube Downloader (yt-dlp)" closable="false">
+            <CodeArea fx:id="ytdlpOutput" editable="false" />
+        </Tab>
+
+    </TabPane>
+
+</AnchorPane>

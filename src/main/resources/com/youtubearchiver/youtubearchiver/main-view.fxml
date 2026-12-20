@@ -19,8 +19,7 @@
     <fx:define>
         <fx:include fx:id="entityView" source="component-view/entity-view.fxml" />
         <fx:include fx:id="entityListView" source="component-view/entity-list-view.fxml" />
-        <fx:include fx:id="primaryOutputView" source="component-view/primary-output-view.fxml" />
-        <fx:include fx:id="serviceOutputView" source="component-view/service-output-view.fxml" />
+        <fx:include fx:id="systemOutputView" source="component-view/system-output-view.fxml" />
     </fx:define>
 
     <!-- Header Bar + Menu -->

@@ -32,15 +32,13 @@ public class MainController implements IYoutubeArchiverController<Object>, IYout
     @FXML private HeaderBar headerBar;
     @FXML private Node entityView;
     @FXML private Node entityListView;
-    @FXML private Node primaryOutputView;
-    @FXML private Node serviceOutputView;
+    @FXML private Node systemOutputView;
     @FXML private AnchorPane rootPane;
 
     // SnapFX
     private DockNode entityNode;
     private DockNode entityListNode;
-    private DockNode primaryOutputNode;
-    private DockNode serviceOutputNode;
+    private DockNode systemOutputNode;
 
     @IocConstructor
     public MainController(YoutubeArchiverConfiguration configuration,
@@ -91,12 +89,10 @@ public class MainController implements IYoutubeArchiverController<Object>, IYout
         // SnapFX Docking
         this.entityNode = new DockNode(this.entityView, "Database (local)");
         this.entityListNode = new DockNode(this.entityListView, "Search");
-        this.primaryOutputNode = new DockNode(this.primaryOutputView, "System Output");
-        this.serviceOutputNode = new DockNode(this.serviceOutputView, "Service Runners");
+        this.systemOutputNode = new DockNode(this.systemOutputView, "System");
 
         snapFX.getDockGraph().setRoot(this.entityNode);
-        snapFX.getDockGraph().dock(this.primaryOutputNode, this.entityNode, DockPosition.BOTTOM);
-        snapFX.getDockGraph().dock(this.serviceOutputNode, this.primaryOutputNode, DockPosition.CENTER);
+        snapFX.getDockGraph().dock(this.systemOutputNode, this.entityNode, DockPosition.BOTTOM);
         snapFX.getDockGraph().dock(this.entityListNode, this.entityNode, DockPosition.RIGHT);
 
         snapFX.setDropVisualizationMode(DockDropVisualizationMode.DEFAULT);

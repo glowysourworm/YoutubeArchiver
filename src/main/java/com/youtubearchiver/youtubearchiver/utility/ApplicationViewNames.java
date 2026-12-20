@@ -4,7 +4,7 @@ public class ApplicationViewNames
 {
     public static final String MainView = "main-view.fxml";
     public static final String EntityView = "component-view/entity-view.fxml";
-    public static final String OutputView = "component-view/primary-output-view.fxml";
+    public static final String OutputView = "component-view/system-output-view.fxml";
     public static final String ServiceOutputView = "component-view/service-output-view.fxml";
 
     public static final String ServiceRunnerControlView = "control-view/service-runner-control-view.fxml";

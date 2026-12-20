@@ -1,7 +1,10 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerLog;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
+import YoutubeArchiverDatabase.Logging.LogLevel;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Logging.LogOutputType;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
@@ -9,15 +12,23 @@ import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ListView;
+import javafx.scene.control.Tab;
+import javafx.scene.layout.AnchorPane;
 import jfx.incubator.scene.control.richtext.CodeArea;
 
-public class PrimaryOutputController implements IYoutubeArchiverController<Object>
+public class SystemOutputController implements IYoutubeArchiverController<Object>
 {
+    @FXML private AnchorPane layoutRoot;
+    @FXML private Tab outputTab;
     @FXML private CodeArea output;
     @FXML private CodeArea ytdlpOutput;
+    @FXML private ListView<ServiceRunner> serviceRunnerLV;
+    @FXML private ListView<ServiceRunnerLog> serviceRunnerLogLV;
     @FXML private ComboBox<LogOutputType> outputTypeCB;
+    @FXML private ComboBox<LogLevel> outputLevelCB;
 
-    public PrimaryOutputController()
+    public SystemOutputController()
     {
         // Output Log: Append text messages from the log
         EventAggregator.GetEvent(LogMessageEvent.class)
@@ -66,12 +77,28 @@ public class PrimaryOutputController implements IYoutubeArchiverController<Objec
         this.outputTypeCB.getItems().remove(LogOutputType.YoutubeDownloader);
         this.outputTypeCB.getSelectionModel().select(LogOutputType.System);
 
+        this.outputLevelCB.getItems().addAll(LogLevel.values());
+        this.outputLevelCB.getSelectionModel().select(LogLevel.Info);
+
         this.outputTypeCB
             .getSelectionModel()
             .selectedItemProperty()
             .addListener((observable, oldValue, newValue) ->
         {
             LoadLog(newValue);
+        });
+
+        this.outputLevelCB
+            .getSelectionModel()
+            .selectedItemProperty()
+            .addListener((observable, oldValue, newValue) ->
+        {
+            LoadLog(outputTypeCB.getValue());
+        });
+
+        this.outputTab.onSelectionChangedProperty().addListener((observable, oldValue, newValue) ->
+        {
+            LoadLog(outputTypeCB.getValue());
         });
 
         // Initialize Log:  There are already log messages on the output
@@ -91,7 +118,7 @@ public class PrimaryOutputController implements IYoutubeArchiverController<Objec
 
         ApplicationLog
                 .Get(outputType)
-                .GetMessages()
+                .GetMessages(this.outputLevelCB.getValue())
                 .forEach(this::AppendLogMessage);
 
         log.moveDocumentEnd();
