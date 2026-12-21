@@ -4,11 +4,17 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import jfx.incubator.scene.control.richtext.CodeArea?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
-            stylesheets="@../styles/style.css"
+            stylesheets="@../styles/style.css, @../styles/system-output.css"
             fx:id="layoutRoot"
             fx:controller="com.youtubearchiver.youtubearchiver.controller.SystemOutputController">
+
+    <fx:define>
+        <ToggleGroup fx:id="logLevelGroup" />
+    </fx:define>
 
     <!-- Log Output -->
     <TabPane AnchorPane.bottomAnchor="0"
@@ -18,7 +24,7 @@
 
         <Tab fx:id="outputTab" text="Output" closable="false">
 
-            <GridPane>
+            <GridPane styleClass="output-background">
 
                 <columnConstraints>
                     <ColumnConstraints />
@@ -33,12 +39,13 @@
                     <RowConstraints vgrow="ALWAYS" />
                 </rowConstraints>
 
-                <Label text="Log">
+                <Label text="Source">
                     <GridPane.margin>
                         <Insets left="5" right="5" top="0" bottom="0" />
                     </GridPane.margin>
                 </Label>
-                <Label text="Severity" GridPane.columnIndex="2">
+
+                <Label fx:id="logLevelLabel" GridPane.columnIndex="3">
                     <GridPane.margin>
                         <Insets left="5" right="5" top="0" bottom="0" />
                     </GridPane.margin>
@@ -49,11 +56,39 @@
                         <Insets left="5" right="5" top="0" bottom="0" />
                     </GridPane.margin>
                 </ComboBox>
-                <ComboBox fx:id="outputLevelCB"  GridPane.columnIndex="3">
+
+                <HBox styleClass="log-severity" alignment="CENTER_LEFT" GridPane.columnIndex="2" GridPane.valignment="CENTER" GridPane.vgrow="ALWAYS" spacing="3">
                     <GridPane.margin>
-                        <Insets left="5" right="5" top="0" bottom="0" />
+                        <Insets top="3" bottom="3" left="3" right="3" />
                     </GridPane.margin>
-                </ComboBox>
+
+                    <ToggleButton fx:id="traceButton" toggleGroup="$logLevelGroup" minWidth="20" maxWidth="20" minHeight="20" maxHeight="20">
+                        <graphic>
+                            <FontIcon iconLiteral="fa-file" />
+                        </graphic>
+                    </ToggleButton>
+                    <ToggleButton fx:id="infoButton" toggleGroup="$logLevelGroup" minWidth="20" maxWidth="20" minHeight="20" maxHeight="20" selected="true">
+                        <graphic>
+                            <FontIcon iconLiteral="fa-info-circle" />
+                        </graphic>
+                    </ToggleButton>
+                    <ToggleButton fx:id="warningButton" toggleGroup="$logLevelGroup" minWidth="20" maxWidth="20" minHeight="20" maxHeight="20">
+                        <graphic>
+                            <FontIcon iconLiteral="fa-exclamation-triangle" />
+                        </graphic>
+                    </ToggleButton>
+                    <ToggleButton fx:id="errorButton" toggleGroup="$logLevelGroup" minWidth="20" maxWidth="20" minHeight="20" maxHeight="20">
+                        <graphic>
+                            <FontIcon iconLiteral="fa-bug" />
+                        </graphic>
+                    </ToggleButton>
+                    <ToggleButton fx:id="criticalButton" toggleGroup="$logLevelGroup" minWidth="20" maxWidth="20" minHeight="20" maxHeight="20">
+                        <graphic>
+                            <FontIcon iconLiteral="fa-close" />
+                        </graphic>
+                    </ToggleButton>
+
+                </HBox>
 
                 <CodeArea fx:id="output" editable="false" GridPane.rowIndex="1" GridPane.columnSpan="5" />
 

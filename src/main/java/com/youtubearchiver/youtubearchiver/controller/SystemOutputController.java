@@ -9,11 +9,11 @@ import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Logging.LogOutputType;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import com.youtubearchiver.youtubearchiver.utility.FXTooltipFactory;
 import javafx.application.Platform;
+import javafx.beans.Observable;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.ListView;
-import javafx.scene.control.Tab;
+import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
 import jfx.incubator.scene.control.richtext.CodeArea;
 
@@ -26,7 +26,15 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
     @FXML private ListView<ServiceRunner> serviceRunnerLV;
     @FXML private ListView<ServiceRunnerLog> serviceRunnerLogLV;
     @FXML private ComboBox<LogOutputType> outputTypeCB;
-    @FXML private ComboBox<LogLevel> outputLevelCB;
+    @FXML private ToggleButton traceButton;
+    @FXML private ToggleButton infoButton;
+    @FXML private ToggleButton warningButton;
+    @FXML private ToggleButton errorButton;
+    @FXML private ToggleButton criticalButton;
+    @FXML private Label logLevelLabel;
+
+    // FX Constants
+    @FXML ToggleGroup logLevelGroup;
 
     public SystemOutputController()
     {
@@ -77,9 +85,7 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
         this.outputTypeCB.getItems().remove(LogOutputType.YoutubeDownloader);
         this.outputTypeCB.getSelectionModel().select(LogOutputType.System);
 
-        this.outputLevelCB.getItems().addAll(LogLevel.values());
-        this.outputLevelCB.getSelectionModel().select(LogLevel.Info);
-
+        // Log Type (listener)
         this.outputTypeCB
             .getSelectionModel()
             .selectedItemProperty()
@@ -88,13 +94,26 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
             LoadLog(newValue);
         });
 
-        this.outputLevelCB
-            .getSelectionModel()
-            .selectedItemProperty()
-            .addListener((observable, oldValue, newValue) ->
-        {
-            LoadLog(outputTypeCB.getValue());
-        });
+        // Log Level (listener)
+
+        // NOTE*** These enums could not be loaded in FXML (class not found). After trying to
+        //         "open it to javafx", I gave up and just decided to set them here.
+        //
+        this.traceButton.setUserData(LogLevel.Trace);
+        this.infoButton.setUserData(LogLevel.Info);
+        this.warningButton.setUserData(LogLevel.Warning);
+        this.errorButton.setUserData(LogLevel.Error);
+        this.criticalButton.setUserData(LogLevel.Critical);
+
+        this.traceButton.setTooltip(FXTooltipFactory.CreateTooltip("Trace (most detailed)"));
+        this.infoButton.setTooltip(FXTooltipFactory.CreateTooltip("Info (normal detail)"));
+        this.warningButton.setTooltip(FXTooltipFactory.CreateTooltip("Warning"));
+        this.errorButton.setTooltip(FXTooltipFactory.CreateTooltip("Error"));
+        this.criticalButton.setTooltip(FXTooltipFactory.CreateTooltip("Critical (contact administrator)"));
+
+        this.logLevelLabel.setText(LogLevel.Info.toString());
+
+        this.logLevelGroup.selectedToggleProperty().addListener(this::OnLogLevelChanged);
 
         this.outputTab.onSelectionChangedProperty().addListener((observable, oldValue, newValue) ->
         {
@@ -105,6 +124,17 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
         LoadLog(LogOutputType.System);
     }
 
+    private void OnLogLevelChanged(Observable observable)
+    {
+        if (this.logLevelGroup.getSelectedToggle() == null)
+            return;
+
+        // Set Label
+        this.logLevelLabel.setText("(" + this.logLevelGroup.getSelectedToggle().getUserData().toString() + ")");
+
+        LoadLog(this.outputTypeCB.getValue());
+    }
+
     public void Initialize(DisplayDataModelBase<Object> dataModel)
     {
 
@@ -113,12 +143,13 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
     private void LoadLog(LogOutputType outputType)
     {
         var log = SelectLog(outputType);
+        var level = SelectLevel();
 
         log.clear();
 
         ApplicationLog
                 .Get(outputType)
-                .GetMessages(this.outputLevelCB.getValue())
+                .GetMessages(level)
                 .forEach(this::AppendLogMessage);
 
         log.moveDocumentEnd();
@@ -143,6 +174,13 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
     private CodeArea SelectLog(LogOutputType outputType)
     {
         return outputType == LogOutputType.YoutubeDownloader ? this.ytdlpOutput : this.output;
+    }
+
+    private LogLevel SelectLevel()
+    {
+        var toggle = this.logLevelGroup.getSelectedToggle();
+
+        return (LogLevel)toggle.getUserData();
     }
 
     public void Dispose()

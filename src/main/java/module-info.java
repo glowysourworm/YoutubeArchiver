@@ -47,14 +47,16 @@ module com.youtubearchiver.youtubearchiver
     exports com.youtubearchiver.youtubearchiver.dialog.model;
     exports com.youtubearchiver.youtubearchiver.dialog.controller;
 
-    opens com.youtubearchiver.youtubearchiver to javafx.fxml;
-    opens com.youtubearchiver.youtubearchiver.controller to javafx.fxml;
-    opens com.youtubearchiver.youtubearchiver.dialog.controller to javafx.fxml;
-    opens com.youtubearchiver.youtubearchiver.ui to javafx.fxml;
     exports com.youtubearchiver.youtubearchiver.ui.customControl;
-    opens com.youtubearchiver.youtubearchiver.ui.customControl to javafx.fxml;
     exports com.youtubearchiver.youtubearchiver.controller.video;
-    opens com.youtubearchiver.youtubearchiver.controller.video to javafx.fxml;
     exports com.youtubearchiver.youtubearchiver.controller.channel;
+
+    opens com.youtubearchiver.youtubearchiver to javafx.fxml;
+    opens com.youtubearchiver.youtubearchiver.ui to javafx.fxml;
+    opens com.youtubearchiver.youtubearchiver.ui.customControl to javafx.fxml;
+    opens com.youtubearchiver.youtubearchiver.controller to javafx.fxml;
+    opens com.youtubearchiver.youtubearchiver.controller.video to javafx.fxml;
     opens com.youtubearchiver.youtubearchiver.controller.channel to javafx.fxml;
+    opens com.youtubearchiver.youtubearchiver.dialog.controller to javafx.fxml;
+
 }

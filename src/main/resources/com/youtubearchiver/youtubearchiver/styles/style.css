@@ -1,7 +1,7 @@
 /* Focus ring override (blue halo removed) */
 .root {
     -fx-focus-color: lightblue;             /* Solid inner focus ring */
-    -fx-faint-focus-color: white;           /* Soft outer glow (with alpha) */
+    -fx-faint-focus-color: transparent;           /* Soft outer glow (with alpha) */
 }
 
 /* List cell selected override */
