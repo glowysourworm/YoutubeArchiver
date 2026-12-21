@@ -10,6 +10,7 @@ public class ApplicationViewNames
     public static final String ServiceRunnerControlView = "control-view/service-runner-control-view.fxml";
 
     public static final String DialogViewBase = "dialog-view/dialog-view-base.fxml";
+    public static final String DiskUsageDialogView = "dialog-view/disk-usage-dialog-view.fxml";
     public static final String LoadingDialogView = "dialog-view/loading-dialog-view.fxml";
     public static final String ConfigurationDialogView = "dialog-view/configuration-dialog-view.fxml";
     public static final String ConfirmationDialogView = "dialog-view/confirmation-dialog-view.fxml";

@@ -16,9 +16,6 @@ public enum EntityTreeType
     /// Subscribed Channels:  Mark Read, Total Data Usage (disk space)
     SubscribedChannels,
 
-    /// Channel Groups:  Mark Read, Total Data Usage (disk space)
-    ChannelGroups,
-
     /// Videos: Mark Read, Total Data Usage (disk space)
     Videos,
 
@@ -33,9 +30,6 @@ public enum EntityTreeType
 
     /// My Users: Total Data Usage (disk space)
     MyUsers,
-
-    /// User Groups: Total Data Usage (disk space)
-    UserGroups,
 
     /// Live Chats: Mark As Read, Total Data Usage (disk space)
     LiveChats,

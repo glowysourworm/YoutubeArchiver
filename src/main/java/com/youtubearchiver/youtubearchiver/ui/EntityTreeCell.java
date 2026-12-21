@@ -1,8 +1,7 @@
 package com.youtubearchiver.youtubearchiver.ui;
 
 import javafx.geometry.Insets;
-import javafx.scene.control.Label;
-import javafx.scene.control.TreeCell;
+import javafx.scene.control.*;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -13,8 +12,13 @@ import org.kordamp.ikonli.javafx.FontIcon;
 
 public class EntityTreeCell extends TreeCell<EntityTreeCellData>
 {
+    private final EntityTreeContextMenuProvider contextMenuProvider;
+
     private final HBox closedIcon;
     private final HBox openIcon;
+
+    private final FontIcon openGlyph;
+    private final FontIcon closedGlyph;
 
     private final Color closedFill = Color.color(0, 0, 0, 0.75);
     private final Color openFill = Color.color(0, 0, 0, 0.50);
@@ -28,8 +32,10 @@ public class EntityTreeCell extends TreeCell<EntityTreeCellData>
     private final Label unreadLabel;
     private final GridPane container;
 
-    public EntityTreeCell()
+    public EntityTreeCell(final EntityTreeContextMenuProvider contextMenuProvider)
     {
+        this.contextMenuProvider = contextMenuProvider;
+
         this.closedIcon = new HBox();
         this.openIcon = new HBox();
 
@@ -37,8 +43,8 @@ public class EntityTreeCell extends TreeCell<EntityTreeCellData>
         this.closedIcon.setPadding(new Insets(2));
         this.openIcon.setPadding(new Insets(2));
 
-        var closedGlyph = new FontIcon(FontAwesome.DATABASE);
-        var openGlyph = new FontIcon(FontAwesome.DATABASE);
+        this.closedGlyph = new FontIcon(FontAwesome.DATABASE);
+        this.openGlyph = new FontIcon(FontAwesome.DATABASE);
 
         closedGlyph.setIconSize(14);
         openGlyph.setIconSize(14);
@@ -110,6 +116,12 @@ public class EntityTreeCell extends TreeCell<EntityTreeCellData>
         }
         else
         {
+            this.setContextMenu(null);
+            this.setContextMenu(contextMenuProvider.CreateContextMenu(item.treeType));
+
+            this.openGlyph.setIconCode(item.openIcon);
+            this.closedGlyph.setIconCode(item.closedIcon);
+
             this.textLabel.setText(item.name);
             this.unreadLabel.setText(item.countUnread > 0 ? String.format("(%1s)", item.countUnread) : "");
             this.totalLabel.setText(String.format("[%1s]", item.countTotal));

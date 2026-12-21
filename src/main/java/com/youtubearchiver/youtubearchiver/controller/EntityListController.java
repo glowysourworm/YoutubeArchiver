@@ -253,10 +253,6 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
                 }
             }
-            case ChannelGroups ->
-            {
-                this.searchLabel.setText("Channel Groups");
-            }
             case Videos ->
             {
                 var request = GetEntityPagedRequest(VideoView.class);
@@ -347,24 +343,6 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
                 }
             }
-            case UserGroups ->
-            {
-                var request =  GetEntityPagedRequest(UserGroupView.class);
-
-                if (request != null)
-                {
-                    var response = this.youtubeEntityService.GetEntities(request);
-
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(response.entities);
-                    this.pagerModel.Update(response);
-
-                    this.searchLabel.setText("User Groups");
-                    this.searchStatusLabel.setText(FormatSearchResult(response));
-                    this.textFilter.setLimits(1,response.pageSize);
-                    this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
-                }
-            }
             case LiveChats ->
             {
                 var request = GetEntityPagedRequest(LiveChatView.class);
@@ -450,6 +428,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         var searchResults = "Search Results (" + firstResult + " - " +  lastResult + " of " +  result.totalSearchEntityCount + " of " + result.totalEntityCount + ")";
         var pageText = "Page (" + (result.pageIndex + 1) + " of " + result.totalSearchPageCount + ")";
 
+        // TODO:  TEXT FORMATTING ISSUE!~!!!  JAVA's TEXT FORMATTER LEAVES SPACES IN THE RESULT!!!!  %% LEAVES A SPACE, FOR EXAMPLE
+        // TODO:  A REPLACEMENT UTILITY FOR TEXT FORMATTING SHOULD BE AVAILAble. IF NOT, WE'LL MAKE ONE AND SEND IT TO THEM!!!!!
 //        return String.format("Search Results (%1d - %2d of %3d of %4d) Page (%5d of %6d)",
 //                             firstResult, lastResult, result.totalSearchEntityCount, result.totalEntityCount,
 //                             result.pageIndex + 1, result.totalSearchPageCount);
@@ -490,7 +470,6 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             case Channels:
             case MyChannels:
             case SubscribedChannels:
-            case ChannelGroups:
             {
                 CreateTableColumns(ChannelView.class);
                 break;
@@ -506,11 +485,6 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             case MyUsers:
             {
                 CreateTableColumns(UserView.class);
-                break;
-            }
-            case UserGroups:
-            {
-                CreateTableColumns(UserGroupView.class);
                 break;
             }
             case LiveChats:

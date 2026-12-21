@@ -96,7 +96,7 @@ public class DialogSequenceService
     {
         try
         {
-            var model = new ConfirmationDialogModel(ApplicationViewNames.ConfirmationDialogView, message, title, "Select OK to confirm");
+            var model = new ConfirmationDialogModel(message, title, "Select OK to confirm");
 
             this.dialogService.ShowModalDialog(model);
 
