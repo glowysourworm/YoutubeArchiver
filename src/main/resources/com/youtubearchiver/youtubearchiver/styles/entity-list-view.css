@@ -1,0 +1,65 @@
+.status-bar .inset-label {
+    -fx-font-weight: bold;
+    -fx-font-family: "ui-monospace";
+    -fx-font-smoothing-type: lcd;
+
+    /* Make text slightly darker than the parent background */
+    -fx-text-fill: #7D7D7D;
+}
+
+.status-bar .inset-label .text {
+
+    /* innershadow(blur-type, color, radius, choke, offsetX, offsetY) */
+    -fx-effect: innershadow(gaussian, rgba(50, 50, 50, 0.75), 4, 0.0, 1, 2);
+}
+
+.status-bar .hbox,
+.status-bar .pager {
+    -fx-alignment: center-right;
+}
+
+.status-bar .pager {
+    -fx-border-color: dodgerblue;
+    -fx-border-width: 1px;
+    -fx-border-radius:4px;
+    -fx-background-color: lightblue;
+    -fx-spacing: 2px;
+    -fx-padding: 0px 5px;
+}
+.status-bar .pager .pageText {
+    -fx-background-color: white;
+    -fx-border-color: darkgray;
+    -fx-border-width: 1px;
+    -fx-max-height:20px;
+    -fx-max-width:32px;
+    -fx-min-height:20px;
+    -fx-min-width:32px;
+    -fx-alignment: center;
+}
+.status-bar .pager .icon-button {
+    -fx-min-height: 20;
+    -fx-min-width: 20;
+    -fx-max-height: 20;
+    -fx-max-width: 20;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+    -fx-border-color: darkgray;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-background-color: rgb(230, 230, 230);
+}
+.status-bar .pager .icon-button .ikonli-font-icon {
+    -fx-icon-color: #7D7D7D;
+    -fx-icon-size: 12px;
+}
+.status-bar .pager .icon-button:hover .ikonli-font-icon {
+    -fx-icon-color: dodgerblue;
+}
+.status-bar .pager .icon-button:hover {
+    -fx-background-color: rgb(255, 255, 255);
+}
+.status-bar .pager .icon-button:pressed {
+    -fx-background-color: rgb(245, 245, 245);
+}
+

@@ -68,4 +68,9 @@ public class PagerModel
     {
         return this.entityTotal;
     }
+
+    public void SetPageNumber(int pageNumber)
+    {
+        this.pageNumber = Math.clamp(pageNumber, 1, this.pageTotal);
+    }
 }

@@ -7,10 +7,19 @@ import java.util.function.UnaryOperator;
 public class IntegerFilter implements UnaryOperator<TextFormatter.Change>
 {
     private final String regex;
+    private int maxValue;
+    private int minValue;
     private int value;
 
-    public IntegerFilter(boolean allowNegatives)
+
+    public IntegerFilter(boolean allowNegatives, int minValue, int maxValue)
     {
+        if (maxValue < minValue)
+            throw new IllegalArgumentException("Invalid integer filter limits");
+
+        this.maxValue = maxValue;
+        this.minValue = minValue;
+
         // Use "\\d*" if negative numbers aren't allowed
         if (allowNegatives)
             this.regex = "-?\\d*";
@@ -40,11 +49,11 @@ public class IntegerFilter implements UnaryOperator<TextFormatter.Change>
             // Parse Value
             try
             {
-                this.value = Integer.parseInt(newText);
+                this.value = Math.clamp(Integer.parseInt(newText), this.minValue, this.maxValue);
             }
             catch (NumberFormatException ex)
             {
-                this.value = 0;
+                this.value = Math.clamp(0, this.minValue, this.maxValue);
             }
 
             return change;
@@ -52,5 +61,14 @@ public class IntegerFilter implements UnaryOperator<TextFormatter.Change>
 
         // Rejects change
         return null;
+    }
+
+    public void setLimits(int minValue, int maxValue)
+    {
+        if (maxValue < minValue)
+            throw new IllegalArgumentException("Invalid integer filter limits");
+
+        this.minValue = minValue;
+        this.maxValue = maxValue;
     }
 }

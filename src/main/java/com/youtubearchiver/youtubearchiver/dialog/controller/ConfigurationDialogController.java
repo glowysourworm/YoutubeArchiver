@@ -63,7 +63,7 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
         // Our model is now ready
         this.model = this.GetModel();
 
-        var portFormatter = new TextFormatter<>(new IntegerFilter(false));
+        var portFormatter = new TextFormatter<>(new IntegerFilter(false, 0, 65535));
 
         // Database
         this.databaseUserName.setText(this.model.configuration.databaseUser);

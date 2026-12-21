@@ -1,11 +1,10 @@
 package com.youtubearchiver.youtubearchiver.service;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
-import YoutubeArchiverDatabase.DatabaseModel.VideoView;
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeUser;
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeVideo;
+import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.EventAggregator;
+import YoutubeArchiverDatabase.Model.SearchFilterModel;
+import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedRequest;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
 import YoutubeArchiverDatabase.Service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
@@ -179,8 +178,9 @@ public class YoutubeArchiverService
         {
             var entity = this.youtubeEntityService.GetEntity(ChannelView.class, id);
             var label = String.format("Youtube Archiver Channel (%1s)", StringUtility.Truncate(entity.GetName(), FXHeaderFactory.MaxHeaderLength));
-            var videos = this.youtubeEntityService.GetChannelVideos(id);
-            var model = new ChannelModel(entity, label, videos);
+            var request = new EntityPagedRequest<>(VideoView.class, SearchFilterModel.Default(),1,Integer.MAX_VALUE);
+            var result = this.youtubeEntityService.GetChannelVideos(request, id);
+            var model = new ChannelModel(entity, label, result.entities);
 
             this.loadedChannels.put(id, model);
         }
@@ -195,9 +195,10 @@ public class YoutubeArchiverService
         {
             var entity = this.youtubeEntityService.GetEntity(VideoView.class, id);
             var label = String.format("Youtube Archiver Video (%1s)", StringUtility.Truncate(entity.GetName(), FXHeaderFactory.MaxHeaderLength));
-            var comments = this.youtubeEntityService.GetVideoComments(id);
+            var request = new EntityPagedRequest<>(CommentView.class, SearchFilterModel.Default(), 1, Integer.MAX_VALUE);
+            var response = this.youtubeEntityService.GetVideoComments(request, id);
             var liveChat = this.youtubeEntityService.GetVideoLiveChat(id);
-            var model = new VideoModel(entity, label, comments, liveChat);
+            var model = new VideoModel(entity, label, response.entities, liveChat);
 
             this.loadedVideos.put(id, model);
         }

@@ -14,7 +14,7 @@ public class NumberSpinner extends Spinner<Integer>
         getEditor().setTextFormatter(new TextFormatter<Integer>(
                 new IntegerStringConverter(),
                 0,
-                new IntegerFilter(false)
+                new IntegerFilter(false, 0, Integer.MAX_VALUE)
         ));
     }
 }

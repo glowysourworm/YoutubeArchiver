@@ -127,6 +127,10 @@ public class SearchTextField extends StackPane
         if (newValue.isEmpty())
         {
             this.searchGhostField.setText("");
+
+            // -> Entity Search Event (empty text)
+            fireEvent(new EntitySearchEvent(EntitySearchEvent.TextEntered, this.searchInputField.getText(), false));
+
             return;
         }
 

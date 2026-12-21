@@ -36,6 +36,9 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
     // FX Constants
     @FXML ToggleGroup logLevelGroup;
 
+    LogOutputType currentLogType;
+    LogLevel currentLogLevel;
+
     public SystemOutputController()
     {
         // Output Log: Append text messages from the log
@@ -45,8 +48,7 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
             if (this.outputTypeCB == null)
                 return;
 
-            if (message.OutputType != LogOutputType.YoutubeDownloader &&
-                message.OutputType != this.outputTypeCB.getSelectionModel().getSelectedItem())
+            if (message.OutputType != this.currentLogType)
                 return;
 
             // o(@.^)@  <-- Java Psycho..  When you "send" a delegate to the main thread it is common
@@ -91,7 +93,7 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
             .selectedItemProperty()
             .addListener((observable, oldValue, newValue) ->
         {
-            LoadLog(newValue);
+            LoadLog(newValue, GetLogLevel());
         });
 
         // Log Level (listener)
@@ -117,11 +119,11 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
 
         this.outputTab.onSelectionChangedProperty().addListener((observable, oldValue, newValue) ->
         {
-            LoadLog(outputTypeCB.getValue());
+            LoadLog(outputTypeCB.getValue(), GetLogLevel());
         });
 
         // Initialize Log:  There are already log messages on the output
-        LoadLog(LogOutputType.System);
+        LoadLog(LogOutputType.System, LogLevel.Info);
     }
 
     private void OnLogLevelChanged(Observable observable)
@@ -132,7 +134,7 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
         // Set Label
         this.logLevelLabel.setText("(" + this.logLevelGroup.getSelectedToggle().getUserData().toString() + ")");
 
-        LoadLog(this.outputTypeCB.getValue());
+        LoadLog(this.outputTypeCB.getValue(), GetLogLevel());
     }
 
     public void Initialize(DisplayDataModelBase<Object> dataModel)
@@ -140,16 +142,22 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
 
     }
 
-    private void LoadLog(LogOutputType outputType)
+    private void LoadLog(LogOutputType outputType, LogLevel logLevel)
     {
+        if (this.currentLogType == outputType &&
+            this.currentLogLevel == logLevel)
+            return;
+
+        this.currentLogType = outputType;
+        this.currentLogLevel = logLevel;
+
         var log = SelectLog(outputType);
-        var level = SelectLevel();
 
         log.clear();
 
         ApplicationLog
                 .Get(outputType)
-                .GetMessages(level)
+                .GetMessages(logLevel)
                 .forEach(this::AppendLogMessage);
 
         log.moveDocumentEnd();
@@ -157,6 +165,10 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
 
     private void AppendLogMessage(LogMessage message)
     {
+        if (this.currentLogType != message.OutputType ||
+            this.currentLogLevel.getValue() > message.Level.getValue())
+            return;
+
         var log = SelectLog(message.OutputType);
 
         log.moveDocumentEnd();
@@ -176,8 +188,9 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
         return outputType == LogOutputType.YoutubeDownloader ? this.ytdlpOutput : this.output;
     }
 
-    private LogLevel SelectLevel()
+    private LogLevel GetLogLevel()
     {
+        // Selected Toggle
         var toggle = this.logLevelGroup.getSelectedToggle();
 
         return (LogLevel)toggle.getUserData();

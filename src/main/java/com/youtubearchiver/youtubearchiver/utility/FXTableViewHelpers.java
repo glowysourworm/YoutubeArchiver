@@ -11,10 +11,18 @@ public class FXTableViewHelpers
     /// @param table Table (modifies resize policy)
     public static void AutoResizeColumns(TableView<?> table)
     {
-        table.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+        //table.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+
+        // First Column:  The default column will likely be the first. So, favor
+        //                the extra space into the first column.
+
+        var columnIndex = 0;
 
         for (TableColumn<?, ?> column : table.getColumns())
         {
+            if (columnIndex++ == 0)
+                continue;
+
             // Measure header text
             var text = new Text(column.getText());
             var maxWidth = text.getLayoutBounds().getWidth();

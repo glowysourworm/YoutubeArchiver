@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.youtubearchiver.youtubearchiver.ui.IconButton?>
 <?import com.youtubearchiver.youtubearchiver.ui.SearchTextField?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TableView?>
-<?import javafx.scene.control.TitledPane?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.geometry.Insets?>
+<?import org.controlsfx.control.StatusBar?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
+            stylesheets="@../styles/style.css, @../styles/entity-list-view.css"
             fx:id="layoutRoot"
             fx:controller="com.youtubearchiver.youtubearchiver.controller.EntityListController">
 
@@ -34,8 +34,7 @@
             </columnConstraints>
 
             <rowConstraints>
-                <RowConstraints minHeight="32" maxHeight="48" />
-                <RowConstraints vgrow="ALWAYS" />
+                <RowConstraints minHeight="32" maxHeight="32" />
             </rowConstraints>
 
             <Label fx:id="searchLabel" text="Search">
@@ -72,6 +71,31 @@
                 <Insets left="5" right="5" top="0" bottom="0" />
             </GridPane.margin>
         </TableView>
+
+        <!-- Status Bar (shows search results) -->
+        <StatusBar fx:id="searchStatusBar" GridPane.rowIndex="2" text="" minHeight="32" maxHeight="32">
+            <GridPane.margin>
+                <Insets left="5" top="0" right="5" bottom="5" />
+            </GridPane.margin>
+            <rightItems>
+                <HBox minHeight="32" maxHeight="32" styleClass="hbox" alignment="CENTER_RIGHT">
+
+                    <Label fx:id="searchStatusLabel" styleClass="inset-label" />
+
+                    <HBox styleClass="pager" minHeight="32" maxHeight="32" >
+                        <HBox.margin>
+                            <Insets left="10" top="1" right="1" bottom="1" />
+                        </HBox.margin>
+                        <IconButton fx:id="backMoreButton" iconLiteral="fa-fast-backward" />
+                        <IconButton fx:id="backButton" iconLiteral="fa-step-backward" />
+                        <TextField fx:id="currentPageText" styleClass="pageText" />
+                        <IconButton fx:id="forwardButton" iconLiteral="fa-step-forward" />
+                        <IconButton fx:id="forwardMoreButton" iconLiteral="fa-fast-forward" />
+                    </HBox>
+                </HBox>
+
+            </rightItems>
+        </StatusBar>
 
     </GridPane>
 </AnchorPane>
