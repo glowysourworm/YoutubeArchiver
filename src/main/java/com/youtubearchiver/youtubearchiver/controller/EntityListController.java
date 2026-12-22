@@ -62,7 +62,9 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     // Data Source(s)
     ObservableList<YoutubeArchiverViewBase> tableViewListSource;
 
+    private ContextMenu entityContextMenu;
     private EntityTreeType currentType;
+    private Class<? extends YoutubeArchiverViewBase> currentEntityType;
     private final PagerModel pagerModel;
 
     @IocConstructor
@@ -98,7 +100,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         this.entityTableView.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_NEXT_COLUMN);
         this.entityTableView.setItems(this.tableViewListSource);
 
-        // Row Events:  Naviate to Entity Tab
+        // Row Events:  Naviate to Entity Tab, Entity Actions:  (Delete, Comment)
         this.entityTableView
             .setRowFactory(data ->
             {
@@ -113,6 +115,22 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
                 return row;
             });
+
+        // Multiple Select
+        this.entityTableView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+
+        // Context Menu:  Needs at least one row to trigger
+        this.entityContextMenu = new  ContextMenu();
+        this.entityContextMenu.getItems().add(new SeparatorMenuItem());
+        this.entityTableView.setContextMenu(this.entityContextMenu);
+        this.entityTableView.getContextMenu().setOnShowing(event ->
+        {
+            // Rebuild Menu
+            this.entityContextMenu.getItems().clear();
+
+            // Create Context Menu Items (dynamically)
+            CreateContextMenu(this.entityContextMenu, this.currentEntityType);
+        });
 
         // Pager
         this.backButton.setOnMouseClicked(this::OnBackButtonClicked);
@@ -215,6 +233,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.searchStatusLabel.setText(FormatSearchResult(result));
                     this.textFilter.setLimits(1,result.pageSize);
                     this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
+                    this.currentEntityType = ChannelView.class;
                 }
             }
             case MyChannels ->
@@ -233,6 +252,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.searchStatusLabel.setText(FormatSearchResult(response));
                     this.textFilter.setLimits(1,response.pageSize);
                     this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
+                    this.currentEntityType = ChannelView.class;
                 }
             }
             case SubscribedChannels ->
@@ -251,6 +271,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.searchStatusLabel.setText(FormatSearchResult(response));
                     this.textFilter.setLimits(1,response.pageSize);
                     this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
+                    this.currentEntityType = ChannelView.class;
                 }
             }
             case Videos ->
@@ -269,6 +290,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.searchStatusLabel.setText(FormatSearchResult(result));
                     this.textFilter.setLimits(1,result.pageSize);
                     this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
+                    this.currentEntityType = VideoView.class;
                 }
             }
             case MyVideos ->
@@ -287,6 +309,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.searchStatusLabel.setText(FormatSearchResult(response));
                     this.textFilter.setLimits(1,response.pageSize);
                     this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
+                    this.currentEntityType = VideoView.class;
                 }
             }
             case SubscribedVideos ->
@@ -305,6 +328,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.searchStatusLabel.setText(FormatSearchResult(response));
                     this.textFilter.setLimits(1,response.pageSize);
                     this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
+                    this.currentEntityType = VideoView.class;
                 }
             }
             case Users ->
@@ -323,6 +347,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.searchStatusLabel.setText(FormatSearchResult(result));
                     this.textFilter.setLimits(1,result.pageSize);
                     this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
+                    this.currentEntityType = UserView.class;
                 }
             }
             case MyUsers ->
@@ -341,6 +366,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.searchStatusLabel.setText(FormatSearchResult(response));
                     this.textFilter.setLimits(1,response.pageSize);
                     this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
+                    this.currentEntityType = UserView.class;
                 }
             }
             case LiveChats ->
@@ -359,6 +385,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.searchStatusLabel.setText(FormatSearchResult(result));
                     this.textFilter.setLimits(1,result.pageSize);
                     this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
+                    this.currentEntityType = LiveChatView.class;
                 }
             }
             case Comments ->
@@ -377,6 +404,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.searchStatusLabel.setText(FormatSearchResult(result));
                     this.textFilter.setLimits(1,result.pageSize);
                     this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
+                    this.currentEntityType = CommentView.class;
                 }
             }
             case CommentsHistory ->
@@ -395,6 +423,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.searchStatusLabel.setText(FormatSearchResult(result));
                     this.textFilter.setLimits(1,result.pageSize);
                     this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
+                    this.currentEntityType = CommentHistoricalView.class;
                 }
             }
             case CommentsLocal ->
@@ -413,6 +442,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                     this.searchStatusLabel.setText(FormatSearchResult(result));
                     this.textFilter.setLimits(1,result.pageSize);
                     this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
+                    this.currentEntityType = LocalCommentView.class;
                 }
             }
         }
@@ -422,19 +452,26 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
     private <T extends YoutubeArchiverEntityBase> String FormatSearchResult(EntityPagedResult<T> result)
     {
-        var firstResult = (result.pageIndex * result.pageSize) + 1;
-        var lastResult = Math.clamp(firstResult + result.pageSize - 1, firstResult, result.totalSearchEntityCount);
+        var firstResult = 0;
+        var lastResult = 0;
 
-        var searchResults = "Search Results (" + firstResult + " - " +  lastResult + " of " +  result.totalSearchEntityCount + " of " + result.totalEntityCount + ")";
-        var pageText = "Page (" + (result.pageIndex + 1) + " of " + result.totalSearchPageCount + ")";
+        // Results
+        if (result.totalSearchEntityCount > 0)
+        {
+            firstResult = (result.pageIndex * result.pageSize) + 1;
+            lastResult = Math.clamp(firstResult + result.pageSize - 1, firstResult, result.totalSearchEntityCount);
 
-        // TODO:  TEXT FORMATTING ISSUE!~!!!  JAVA's TEXT FORMATTER LEAVES SPACES IN THE RESULT!!!!  %% LEAVES A SPACE, FOR EXAMPLE
-        // TODO:  A REPLACEMENT UTILITY FOR TEXT FORMATTING SHOULD BE AVAILAble. IF NOT, WE'LL MAKE ONE AND SEND IT TO THEM!!!!!
-//        return String.format("Search Results (%1d - %2d of %3d of %4d) Page (%5d of %6d)",
-//                             firstResult, lastResult, result.totalSearchEntityCount, result.totalEntityCount,
-//                             result.pageIndex + 1, result.totalSearchPageCount);
+            var searchResults = "Search Results (" + firstResult + " - " +  lastResult + " of " +  result.totalSearchEntityCount + " of " + result.totalEntityCount + ")";
+            var pageText = "Page (" + (result.pageIndex + 1) + " of " + result.totalSearchPageCount + ")";
 
-        return searchResults + " " + pageText;
+            return searchResults + " " + pageText;
+        }
+
+        // Empty
+        else
+        {
+            return "Search Results (Empty)";
+        }
     }
 
     private <T extends YoutubeArchiverViewBase> EntityPagedRequest<T> GetEntityPagedRequest(Class<T> type)
@@ -576,6 +613,197 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
         // Add here to
         this.entityTableView.getColumns().add(column);
+    }
+
+    private <T extends YoutubeArchiverViewBase> void CreateContextMenu(ContextMenu menu, Class<T> entityType)
+    {
+        // Create Menu Items (dynamically)
+        menu.getItems().clear();
+
+        // Context Menu:  Intended for the table view; can have group or single actions
+        //
+        if (entityType == ChannelView.class)
+        {
+            // Single Channel Only
+            var viewLocalItem = new MenuItem("View Channel (local)", new FontIcon(FontAwesome.TELEVISION));
+            var viewOnlineItem = new MenuItem("View Channel (online)", new FontIcon(FontAwesome.TELEVISION));
+
+            // Single Channel Only
+            var localComments = new  Menu("Comments (local)");
+            var viewLocalComments = new MenuItem("View Local Comments", new FontIcon(FontAwesome.FILE));
+            var addLocalComment = new MenuItem("Add Local Comment", new FontIcon(FontAwesome.FILE));
+
+            // Multiple Channel(s)
+            var groups = new  Menu("Groups");
+            var addToGroup = new Menu("Add To Group", new FontIcon(FontAwesome.OBJECT_GROUP));
+            var removeFromGroup = new Menu("Remove From Group", new FontIcon(FontAwesome.OBJECT_UNGROUP));
+
+            // Multiple Channel(s)
+            var mark = new Menu("Mark");
+            var important = new MenuItem("Important", new FontIcon(FontAwesome.EXCLAMATION_TRIANGLE));
+            var suspicious = new MenuItem("Suspicious", new FontIcon(FontAwesome.USER_SECRET));
+            var malicious = new MenuItem("Malicious", new FontIcon(FontAwesome.FLAG));
+
+            // Multiple Channel(s)
+            var update = new MenuItem("Update", new FontIcon(FontAwesome.REFRESH));
+            var delete = new MenuItem("Delete", new FontIcon(FontAwesome.TRASH));
+
+            localComments.getItems().addAll(viewLocalComments, addLocalComment);
+            groups.getItems().addAll(addToGroup, removeFromGroup);
+            mark.getItems().addAll(important, suspicious, malicious);
+
+            menu.getItems().addAll(viewLocalItem, viewOnlineItem, new SeparatorMenuItem(), localComments, groups, mark, new SeparatorMenuItem(), update, delete);
+        }
+        else if (entityType == VideoView.class)
+        {
+            // Single Video Only
+            var viewLocalItem = new MenuItem("View Video (local)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
+            var viewOnlineItem = new MenuItem("View Video (online)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
+
+            // Single Video Only
+            var localComments = new  Menu("Comments (local)");
+            var viewLocalComments = new MenuItem("View Local Comments", new FontIcon(FontAwesome.FILE));
+            var addLocalComment = new MenuItem("Add Local Comment", new FontIcon(FontAwesome.FILE));
+
+            // Multiple Video(s)
+            var groups = new  Menu("Groups");
+            var addToGroup = new Menu("Add To Group", new FontIcon(FontAwesome.OBJECT_GROUP));
+            var removeFromGroup = new Menu("Remove From Group", new FontIcon(FontAwesome.OBJECT_UNGROUP));
+
+            // Multiple Video(s)
+            var mark = new Menu("Mark");
+            var important = new MenuItem("Important", new FontIcon(FontAwesome.EXCLAMATION_TRIANGLE));
+            var suspicious = new MenuItem("Suspicious", new FontIcon(FontAwesome.USER_SECRET));
+            var malicious = new MenuItem("Malicious", new FontIcon(FontAwesome.FLAG));
+
+            // Multiple Video(s)
+            var update = new MenuItem("Update", new FontIcon(FontAwesome.REFRESH));
+            var delete = new MenuItem("Delete", new FontIcon(FontAwesome.TRASH));
+
+            localComments.getItems().addAll(viewLocalComments, addLocalComment);
+            groups.getItems().addAll(addToGroup, removeFromGroup);
+            mark.getItems().addAll(important, suspicious, malicious);
+
+            menu.getItems().addAll(viewLocalItem, viewOnlineItem, new SeparatorMenuItem(), localComments, groups, mark, new SeparatorMenuItem(), update, delete);
+        }
+        else if (entityType == UserView.class)
+        {
+            // Single User Only
+            var viewLocalItem = new MenuItem("View User", new FontIcon(FontAwesome.USER));
+
+            // Single User Only
+            var localComments = new  Menu("Comments (local)");
+            var viewLocalComments = new MenuItem("View Local Comments", new FontIcon(FontAwesome.FILE));
+            var addLocalComment = new MenuItem("Add Local Comment", new FontIcon(FontAwesome.FILE));
+
+            // Multiple User(s)
+            var groups = new  Menu("Groups");
+            var addToGroup = new Menu("Add To Group", new FontIcon(FontAwesome.OBJECT_GROUP));
+            var removeFromGroup = new Menu("Remove From Group", new FontIcon(FontAwesome.OBJECT_UNGROUP));
+
+            // Multiple User(s)
+            var mark = new Menu("Mark");
+            var important = new MenuItem("Important", new FontIcon(FontAwesome.EXCLAMATION_TRIANGLE));
+            var suspicious = new MenuItem("Suspicious", new FontIcon(FontAwesome.USER_SECRET));
+            var malicious = new MenuItem("Malicious", new FontIcon(FontAwesome.FLAG));
+
+            // Multiple User(s)
+            var delete = new MenuItem("Delete", new FontIcon(FontAwesome.TRASH));
+
+            localComments.getItems().addAll(viewLocalComments, addLocalComment);
+            groups.getItems().addAll(addToGroup, removeFromGroup);
+            mark.getItems().addAll(important, suspicious, malicious);
+
+            menu.getItems().addAll(viewLocalItem, new SeparatorMenuItem(), localComments, groups, mark, new SeparatorMenuItem(), delete);
+        }
+        else if (entityType == LiveChatView.class)
+        {
+            // Single User Only
+            var viewLocalItem = new MenuItem("View Live Chat (local)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
+            var viewOnlineItem = new MenuItem("View Live Chat (online)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
+
+            // Single User Only
+            var localComments = new  Menu("Comments (local)");
+            var viewLocalComments = new MenuItem("View Local Comments", new FontIcon(FontAwesome.FILE));
+            var addLocalComment = new MenuItem("Add Local Comment", new FontIcon(FontAwesome.FILE));
+
+            // Multiple User(s)
+            var mark = new Menu("Mark");
+            var important = new MenuItem("Important", new FontIcon(FontAwesome.EXCLAMATION_TRIANGLE));
+            var suspicious = new MenuItem("Suspicious", new FontIcon(FontAwesome.USER_SECRET));
+            var malicious = new MenuItem("Malicious", new FontIcon(FontAwesome.FLAG));
+
+            // Multiple User(s)
+            var update = new MenuItem("Update", new FontIcon(FontAwesome.REFRESH));
+            var delete = new MenuItem("Delete", new FontIcon(FontAwesome.TRASH));
+
+            localComments.getItems().addAll(viewLocalComments, addLocalComment);
+            mark.getItems().addAll(important, suspicious, malicious);
+
+            menu.getItems().addAll(viewLocalItem, viewOnlineItem, new SeparatorMenuItem(), localComments, mark, new SeparatorMenuItem(), update, delete);
+        }
+        else if (entityType == CommentView.class)
+        {
+            // Single Comment Only
+            var view = new Menu("View");
+            var viewLocalItem = new MenuItem("View Thread (local)", new FontIcon(FontAwesome.COMMENT));
+            var viewOnlineItem = new MenuItem("View Thread (online)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
+            var viewHistoryItem = new MenuItem("View Comment History", new FontIcon(FontAwesome.COMMENT));
+            var viewLocalUserItem = new MenuItem("View User's Comments", new FontIcon(FontAwesome.YOUTUBE_PLAY));
+            var viewLocalVideoItem = new MenuItem("View Related Video (local)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
+            var viewLocalChannelItem = new MenuItem("View Related Channel (local)", new FontIcon(FontAwesome.TELEVISION));
+
+            // Single Comment Only
+            var localComments = new  Menu("Comments (local)");
+            var viewLocalComments = new MenuItem("View Local Comments", new FontIcon(FontAwesome.FILE));
+            var addLocalComment = new MenuItem("Add Local Comment", new FontIcon(FontAwesome.FILE));
+
+            // Multiple Comment(s)
+            var groups = new  Menu("Groups");
+            var addToGroup = new Menu("Add To Group", new FontIcon(FontAwesome.OBJECT_GROUP));
+            var removeFromGroup = new Menu("Remove From Group", new FontIcon(FontAwesome.OBJECT_UNGROUP));
+
+            // Multiple Comment(s)
+            var mark = new Menu("Mark");
+            var important = new MenuItem("Important", new FontIcon(FontAwesome.EXCLAMATION_TRIANGLE));
+            var suspicious = new MenuItem("Suspicious", new FontIcon(FontAwesome.USER_SECRET));
+            var malicious = new MenuItem("Malicious", new FontIcon(FontAwesome.FLAG));
+
+            // Multiple Comment(s)
+            var update = new MenuItem("Update", new FontIcon(FontAwesome.REFRESH));
+            var delete = new MenuItem("Delete", new FontIcon(FontAwesome.TRASH));
+
+            view.getItems().addAll(viewLocalItem, viewOnlineItem, new SeparatorMenuItem(), viewHistoryItem, viewLocalUserItem, viewLocalVideoItem, viewLocalChannelItem);
+            localComments.getItems().addAll(viewLocalComments, addLocalComment);
+            groups.getItems().addAll(addToGroup, removeFromGroup);
+            mark.getItems().addAll(important, suspicious, malicious);
+
+            menu.getItems().addAll(view, localComments, groups, mark, new SeparatorMenuItem(), update, delete);
+        }
+        else if (entityType == CommentHistoricalView.class)
+        {
+            // Single Historical Comment Only
+            var viewHistoryItem = new MenuItem("View Comment Timeline", new FontIcon(FontAwesome.CALENDAR_TIMES_O));
+            var viewLocalItem = new MenuItem("View Original Comment (local)", new FontIcon(FontAwesome.COMMENT));
+            var viewOnlineItem = new MenuItem("View Original Comment (online)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
+
+            menu.getItems().addAll(viewHistoryItem, viewLocalItem, viewOnlineItem);
+        }
+        else if (entityType == LocalCommentView.class)
+        {
+            // Single Local Comment Only
+            var viewItem = new MenuItem("View Local Comment", new FontIcon(FontAwesome.FILE));
+            var viewChannelItem = new MenuItem("View Channel", new FontIcon(FontAwesome.TELEVISION));
+            var viewVideoItem = new MenuItem("View Video", new FontIcon(FontAwesome.YOUTUBE_PLAY));
+            var viewUserItem = new MenuItem("View User", new FontIcon(FontAwesome.USER));
+
+            // Multiple Local Comment(s)
+            var delete = new MenuItem("Delete", new FontIcon(FontAwesome.TRASH));
+
+            menu.getItems().addAll(viewItem,  viewChannelItem, viewUserItem, viewVideoItem, new SeparatorMenuItem(), delete);
+        }
+        else
+            throw new IllegalArgumentException("Unhandled entity type: " + entityType);
     }
 
     private void CreateEntityTab(YoutubeArchiverEntityBase entity)

@@ -1,11 +1,12 @@
 package com.youtubearchiver.youtubearchiver.ui;
 
 import javafx.event.ActionEvent;
+import javafx.geometry.Pos;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.layout.HBox;
-import javafx.scene.text.Text;
+import javafx.scene.paint.Color;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
 
@@ -18,6 +19,10 @@ public class EntityTreeContextMenuProvider
 {
     private final List<BiConsumer<EntityTreeType, EntityTreeContextMenuAction>> listeners;
     private final HashMap<EntityTreeType, MenuItem> menuItems;
+
+    private final Color videoColor = Color.RED;
+    private final Color defaultColor = Color.LIGHTGRAY;
+    private final Color googleColor = Color.CORNFLOWERBLUE;
 
     public EntityTreeContextMenuProvider()
     {
@@ -48,41 +53,38 @@ public class EntityTreeContextMenuProvider
             case Channels:
             case MyChannels:
             case SubscribedChannels:
-                menu.getItems().addAll(CreateMenuItem("Disk Usage (database)",entityTreeType,  FontAwesome.TELEVISION, EntityTreeContextMenuAction.DatabaseDiskUsage),
-                                       CreateMenuItem("Add Channel",entityTreeType,  FontAwesome.TELEVISION, EntityTreeContextMenuAction.AddChannel),
+                menu.getItems().addAll(CreateMenuItem("Add Channel",entityTreeType, FontAwesome.TELEVISION, EntityTreeContextMenuAction.AddChannel),
                                        CreateMenuItem("Add Channel Group",entityTreeType,  FontAwesome.TAG, EntityTreeContextMenuAction.AddChannelGroup),
                                        CreateMenuItem("Add Subscribed Channels", entityTreeType, FontAwesome.TELEVISION, EntityTreeContextMenuAction.AddSubscribedChannels),
                                        new SeparatorMenuItem(),
-                                       CreateMenuItem("Update Channels",entityTreeType,  FontAwesome.TELEVISION, EntityTreeContextMenuAction.UpdateChannels));
+                                       CreateMenuItem("Update Channels",entityTreeType,  FontAwesome.REFRESH, EntityTreeContextMenuAction.UpdateChannels));
                 break;
 
             case Videos:
             case MyVideos:
             case SubscribedVideos:
-                menu.getItems().addAll(CreateMenuItem("Disk Usage (database)", entityTreeType, FontAwesome.YOUTUBE_PLAY, EntityTreeContextMenuAction.DatabaseDiskUsage),
-                                       CreateMenuItem("Disk Usage (media files)", entityTreeType, FontAwesome.FLOPPY_O, EntityTreeContextMenuAction.SystemDiskUsage),
-                                       CreateMenuItem("Add Video", entityTreeType, FontAwesome.YOUTUBE_PLAY, EntityTreeContextMenuAction.AddVideo),
+                menu.getItems().addAll(CreateMenuItem("Add Video", entityTreeType, FontAwesome.YOUTUBE_PLAY, EntityTreeContextMenuAction.AddVideo),
                                        CreateMenuItem("Add Video Group", entityTreeType, FontAwesome.TAG, EntityTreeContextMenuAction.AddVideoGroup),
                                        new SeparatorMenuItem(),
-                                       CreateMenuItem("Update Videos", entityTreeType, FontAwesome.YOUTUBE_PLAY, EntityTreeContextMenuAction.UpdateVideos));
+                                       CreateMenuItem("Update Videos", entityTreeType, FontAwesome.REFRESH, EntityTreeContextMenuAction.UpdateVideos));
                 break;
 
             case Users:
             case MyUsers:
-                menu.getItems().addAll(CreateMenuItem("Disk Usage (database)",entityTreeType,  FontAwesome.USER, EntityTreeContextMenuAction.DatabaseDiskUsage));
+                //menu.getItems().addAll(CreateMenuItem("Disk Usage (database)",entityTreeType,  FontAwesome.USER, EntityTreeContextMenuAction.DatabaseDiskUsage));
                 break;
 
             case LiveChats:
-                menu.getItems().addAll(CreateMenuItem("Disk Usage (database)", entityTreeType, FontAwesome.COMMENTS, EntityTreeContextMenuAction.DatabaseDiskUsage));
+                //menu.getItems().addAll(CreateMenuItem("Disk Usage (database)", entityTreeType, FontAwesome.COMMENTS, EntityTreeContextMenuAction.DatabaseDiskUsage));
                 break;
             case Comments:
-                menu.getItems().addAll(CreateMenuItem("Disk Usage (database)",entityTreeType,  FontAwesome.COMMENT, EntityTreeContextMenuAction.DatabaseDiskUsage));
+                //menu.getItems().addAll(CreateMenuItem("Disk Usage (database)",entityTreeType,  FontAwesome.COMMENT, EntityTreeContextMenuAction.DatabaseDiskUsage));
                 break;
             case CommentsHistory:
-                menu.getItems().addAll(CreateMenuItem("Disk Usage (database)",entityTreeType,  FontAwesome.COMMENT_O, EntityTreeContextMenuAction.DatabaseDiskUsage));
+                //menu.getItems().addAll(CreateMenuItem("Disk Usage (database)",entityTreeType,  FontAwesome.COMMENT_O, EntityTreeContextMenuAction.DatabaseDiskUsage));
                 break;
             case CommentsLocal:
-                menu.getItems().addAll(CreateMenuItem("Disk Usage (database)", entityTreeType, FontAwesome.FILE, EntityTreeContextMenuAction.DatabaseDiskUsage));
+                //menu.getItems().addAll(CreateMenuItem("Disk Usage (database)", entityTreeType, FontAwesome.FILE, EntityTreeContextMenuAction.DatabaseDiskUsage));
                 break;
 
             default:
@@ -100,20 +102,25 @@ public class EntityTreeContextMenuProvider
         var icon = new FontIcon(glyph);
         icon.setIconSize(12);
 
-        container.getChildren()
-                 .addAll(icon, new Text(text));
+        icon.setIconColor(glyph == FontAwesome.YOUTUBE_PLAY ? this.videoColor : this.defaultColor);
+
+        container.getChildren().add(icon);
+        container.setAlignment(Pos.CENTER_LEFT);
+        container.setPickOnBounds(true);
+        container.setSpacing(3);
 
         // Google API
         if (action == EntityTreeContextMenuAction.AddSubscribedChannels)
         {
             var googleIcon = new FontIcon(FontAwesome.GOOGLE);
             googleIcon.setIconSize(12);
+            googleIcon.setIconColor(this.googleColor);
 
             container.getChildren().add(googleIcon);
         }
 
         var result = new MenuItem();
-        result.setText(null);
+        result.setText(text);
         result.setGraphic(container);
         result.setUserData(new Object[]{entityTreeType, action});   // User Data: for the listeners
 
