@@ -26,7 +26,7 @@ public class MainApplication extends Application
 
     // Application Components:  (IOC components)
     private ControllerFactory controllerFactory;
-    private MainUIService mainStageService;
+    private MainUIService mainUIService;
     private DialogService dialogService;
     private DialogSequenceService dialogSequenceService;
     private YoutubeGoogleService youtubeGoogleService;
@@ -110,21 +110,25 @@ public class MainApplication extends Application
         //
 
         this.controllerFactory = new ControllerFactory(this.configuration);
-        this.mainStageService = new MainUIService(mainStage, this.controllerFactory);
+        this.mainUIService = new MainUIService(mainStage, this.controllerFactory);
         this.dialogService = new DialogService(this.controllerFactory, mainStage);
 
         this.youtubeDownloaderService = new YoutubeDownloaderService();
         this.youtubeEntityService = new YoutubeEntityService();
         this.youtubeGoogleService = new YoutubeGoogleService();
         this.youtubeServiceRunner = new YoutubeServiceRunner(this.configuration, this.youtubeDownloaderService, this.youtubeEntityService);
-        this.youtubeArchiverService = new YoutubeArchiverService(this.configuration, this.youtubeEntityService, this.youtubeServiceRunner);
-
         this.dialogSequenceService = new DialogSequenceService(this.youtubeEntityService, this.dialogService);
+        this.youtubeArchiverService = new YoutubeArchiverService(this.configuration,
+                                                                 this.youtubeEntityService,
+                                                                 this.youtubeServiceRunner,
+                                                                 this.youtubeDownloaderService,
+                                                                 this.dialogSequenceService,
+                                                                 this.mainUIService);
 
         IocContainer.Set(HostServices.class, getHostServices());
         IocContainer.Set(YoutubeArchiverConfiguration.class, this.configuration);
         IocContainer.Set(ControllerFactory.class, this.controllerFactory);
-        IocContainer.Set(MainUIService.class, this.mainStageService);
+        IocContainer.Set(MainUIService.class, this.mainUIService);
         IocContainer.Set(DialogService.class, this.dialogService);
         IocContainer.Set(DialogSequenceService.class, this.dialogSequenceService);
         IocContainer.Set(YoutubeDownloaderService.class, this.youtubeDownloaderService);
@@ -160,7 +164,7 @@ public class MainApplication extends Application
         this.configuration.defaultChannelRunner.serviceRunnerTypeId = channelRunnerType.get().id;
 
         // Initialize Main Stage -> Show Main Stage
-        if (!this.mainStageService.InitializeMainStage())
+        if (!this.mainUIService.InitializeMainStage())
             System.exit(1);
     }
 }

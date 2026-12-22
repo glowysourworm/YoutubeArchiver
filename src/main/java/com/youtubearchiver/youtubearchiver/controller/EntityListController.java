@@ -7,14 +7,20 @@ import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedRequest;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
-import com.youtubearchiver.youtubearchiver.event.LoadChannelRequestEvent;
-import com.youtubearchiver.youtubearchiver.event.LoadEntityListEvent;
-import com.youtubearchiver.youtubearchiver.event.LoadVideoRequestEvent;
+import YoutubeArchiverDatabase.Utility.YoutubeUrlFormatter;
+import com.youtubearchiver.youtubearchiver.MainUIService;
+import com.youtubearchiver.youtubearchiver.dialog.model.AddLocalCommentDialogModel;
+import com.youtubearchiver.youtubearchiver.dialog.model.DialogModelBase;
+import com.youtubearchiver.youtubearchiver.dialog.model.GroupDialogModel;
+import com.youtubearchiver.youtubearchiver.dialog.model.LocalCommentDialogModel;
+import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
+import com.youtubearchiver.youtubearchiver.event.*;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.model.PagerModel;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.ui.*;
 import com.youtubearchiver.youtubearchiver.ui.filter.IntegerFilter;
+import javafx.application.HostServices;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -38,6 +44,9 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 {
     private final YoutubeEntityService youtubeEntityService;
     private final YoutubeArchiverService youtubeArchiverService;
+    private final DialogService dialogService;
+    private final HostServices hostServices;
+    private final MainUIService mainUIService;
 
     // UI Elements
     @FXML AnchorPane layoutRoot;
@@ -58,33 +67,45 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
     // Event Aggregator
     String loadEntityListToken;
+    String serviceRunnerVideoToken;
+    String serviceRunnerChannelToken;
 
     // Data Source(s)
     ObservableList<YoutubeArchiverViewBase> tableViewListSource;
 
+    private EntityContextMenuProvider contextMenuProvider;
     private ContextMenu entityContextMenu;
     private EntityTreeType currentType;
+    private String currentEntityShortName;
     private Class<? extends YoutubeArchiverViewBase> currentEntityType;
     private final PagerModel pagerModel;
 
     @IocConstructor
-    public EntityListController(YoutubeArchiverService youtubeArchiverService, YoutubeEntityService youtubeEntityService)
+    public EntityListController(YoutubeArchiverService youtubeArchiverService,
+                                YoutubeEntityService youtubeEntityService,
+                                DialogService dialogService,
+                                HostServices hostServices,
+                                MainUIService mainUIService)
     {
         this.youtubeEntityService = youtubeEntityService;
         this.youtubeArchiverService = youtubeArchiverService;
+        this.dialogService = dialogService;
+        this.hostServices = hostServices;
+        this.mainUIService = mainUIService;
 
         this.pagerModel = new PagerModel(50);
+        this.contextMenuProvider = new EntityContextMenuProvider();
 
         // Event Aggregator:  LoadEntityListEvent
         this.loadEntityListToken = EventAggregator.GetEvent(LoadEntityListEvent.class)
                                                   .Subscribe((treeType) ->
-        {
-            Platform.runLater(() ->
-            {
-                CreateListColumns(treeType);
-                LoadEntityList(treeType);
-            });
-        });
+                                                             {
+                                                                 Platform.runLater(() ->
+                                                                                   {
+                                                                                       CreateListColumns(treeType);
+                                                                                       LoadEntityList(treeType);
+                                                                                   });
+                                                             });
     }
 
     @FXML
@@ -110,7 +131,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
                 {
                     // Double Click
                     if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2)
-                        CreateEntityTab(row.getItem());
+                        CreateEntityWindow(row.getItem());
                 });
 
                 return row;
@@ -121,16 +142,22 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
         // Context Menu:  Needs at least one row to trigger
         this.entityContextMenu = new  ContextMenu();
-        this.entityContextMenu.getItems().add(new SeparatorMenuItem());
         this.entityTableView.setContextMenu(this.entityContextMenu);
         this.entityTableView.getContextMenu().setOnShowing(event ->
         {
+            // Single / Multiple ?
+            var singleSelection = (long) this.entityTableView.getSelectionModel()
+                                                             .getSelectedItems()
+                                                             .size() > 1;
             // Rebuild Menu
             this.entityContextMenu.getItems().clear();
 
             // Create Context Menu Items (dynamically)
-            CreateContextMenu(this.entityContextMenu, this.currentEntityType);
+            this.contextMenuProvider.CreateContextMenu(this.entityContextMenu, this.currentEntityType, singleSelection);
         });
+
+        // Context Menu Listener
+        this.contextMenuProvider.AddListener(this::OnContextMenuAction);
 
         // Pager
         this.backButton.setOnMouseClicked(this::OnBackButtonClicked);
@@ -143,6 +170,323 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         // Initialize Table
         CreateListColumns(EntityTreeType.MyChannels);
         LoadEntityList(EntityTreeType.MyChannels);
+    }
+
+    private void OnContextMenuAction(EntityContextMenuAction action)
+    {
+        switch (action)
+        {
+            case ViewLocal: ProcessViewLocal(); break;
+            case ViewOnline: ProcessViewOnline(); break;
+
+            // Local Comments
+            case ViewLocalComments: ProcessViewLocalComments(); break;
+            case AddLocalComments: ProcessAddLocalComments(); break;
+
+            // Groups
+            case AddToGroup: ProcessAddToGroup(); break;
+            case RemoveFromGroup: ProcessRemoveFromGroup(); break;
+
+            // Tracking
+            case MarkSuspicious: ProcessMarkSuspicious(); break;
+            case MarkMalicious: ProcessMarkMalicious(); break;
+            case MarkImportant: ProcessMarkImportant(); break;
+
+            // Update / Delete
+            case Delete: ProcessDelete(); break;
+            case Update: ProcessUpdate(); break;
+
+            // Comments
+            case ViewThreadLocal: ProcessViewThreadLocal(); break;
+            case ViewThreadOnline: ProcessViewThreadOnline(); break;
+            case ViewCommentHistory: ProcessViewCommentHistory(); break;
+            case ViewUsersComments: ProcessViewUserComments(); break;
+            case ViewRelatedVideo: ProcessViewRelatedVideo(); break;
+            default:
+                throw new IllegalArgumentException("Unhandled entity context menu action type:  " + action.toString());
+        }
+    }
+
+    private void ProcessViewOnline()
+    {
+        // Single Selection
+        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+
+        if (selectedItem != null)
+        {
+            if (this.currentEntityType == ChannelView.class)
+            {
+                // Host Services:  Navigate to URL (opens a browser)
+                this.hostServices.showDocument(YoutubeUrlFormatter.GetYoutubeChannelUrl(selectedItem.GetId()));
+            }
+            else if (this.currentEntityType == VideoView.class)
+            {
+                // Host Services:  Navigate to URL (opens a browser)
+                this.hostServices.showDocument(YoutubeUrlFormatter.GetYoutubeVideoUrl(selectedItem.GetId()));
+            }
+            else if (this.currentEntityType == CommentView.class)
+            {
+                var comment = (CommentView)selectedItem;
+
+                // Host Services:  Navigate to URL (opens a browser)
+                this.hostServices.showDocument(YoutubeUrlFormatter.GetYoutubeCommentUrl(comment.videoId, comment.id));
+            }
+            else
+                throw new IllegalArgumentException("Unhandled entity (context menu):  " + this.currentEntityType.toString());
+        }
+    }
+    private void ProcessViewLocal()
+    {
+        // Single Selection
+        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+
+        if (selectedItem != null)
+        {
+            if (this.currentEntityType == ChannelView.class)
+            {
+                CreateEntityWindow(selectedItem);
+            }
+            else if (this.currentEntityType == VideoView.class)
+            {
+                CreateEntityWindow(selectedItem);
+            }
+            else if (this.currentEntityType == UserView.class)
+            {
+                CreateEntityWindow(selectedItem);
+            }
+            else if (this.currentEntityType == LiveChatView.class)
+            {
+                CreateEntityWindow(selectedItem);
+            }
+            else if (this.currentEntityType == CommentView.class)
+            {
+                // Default
+                CreateVideoCommentsWindow((CommentView)selectedItem);
+            }
+            else if (this.currentEntityType == LocalCommentView.class)
+            {
+                // Dialog: Local Comment Dialog
+                ShowModal(new LocalCommentDialogModel((LocalCommentView)selectedItem));
+            }
+            else if (this.currentEntityType == CommentHistoricalView.class)
+            {
+                CreateEntityWindow(selectedItem);
+            }
+            else
+                throw new IllegalArgumentException("Unhandled entity (context menu):  " + this.currentEntityType.toString());
+        }
+    }
+
+    private void ProcessAddLocalComments()
+    {
+        // Single Selection
+        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+
+        if (selectedItem != null)
+        {
+            var model = new AddLocalCommentDialogModel<>(selectedItem);
+
+            ShowModal(model);
+
+            if (model.Confirm.get())
+            {
+                // Add Local Comment
+            }
+        }
+    }
+    private void ProcessViewLocalComments()
+    {
+        // Single Selection
+        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+
+        if (selectedItem != null)
+        {
+            CreateLocalCommentsWindow(selectedItem);
+        }
+    }
+
+    private void ProcessAddToGroup()
+    {
+        // Single Selection
+        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+
+        if (selectedItem != null)
+        {
+            var model = new GroupDialogModel(String.format("%1s Groups", this.currentEntityShortName), "");
+
+            ShowModal(model);
+
+            if (model.Confirm.get())
+            {
+                // Add / Modify Group
+            }
+        }
+    }
+    private void ProcessRemoveFromGroup()
+    {
+        // Single Selection
+        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+
+        if (selectedItem != null)
+        {
+            var model = new GroupDialogModel(String.format("%1s Groups", this.currentEntityShortName), "");
+
+            ShowModal(model);
+
+            if (model.Confirm.get())
+            {
+                // Add / Modify Group
+            }
+        }
+    }
+
+    private void ProcessMarkImportant()
+    {
+        // Single Selection
+        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+
+        if (selectedItem != null)
+        {
+            // Online Entity (for selected item)
+            var onlineEntity = this.youtubeEntityService.GetEntity(OnlineEntity.class,selectedItem.GetId());
+
+            // Mark Important
+            onlineEntity.important = true;
+
+            // Add Update
+            this.youtubeEntityService.AddUpdateEntity(onlineEntity);
+
+            ApplicationLog.System()
+                          .Info("%1s %2s marked as important")
+                          .FormatWith(this.currentEntityShortName, selectedItem.GetName())
+                          .Publish();
+        }
+    }
+
+    private void ProcessMarkMalicious()
+    {
+        // Single Selection
+        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+
+        if (selectedItem != null)
+        {
+            // Online Entity (for selected item)
+            var onlineEntity = this.youtubeEntityService.GetEntity(OnlineEntity.class,selectedItem.GetId());
+
+            // Mark Malicious
+            onlineEntity.malicious = true;
+
+            // Add Update
+            this.youtubeEntityService.AddUpdateEntity(onlineEntity);
+
+            ApplicationLog.System()
+                          .Info("%1s %2s marked as malicious")
+                          .FormatWith(this.currentEntityShortName, selectedItem.GetName())
+                          .Publish();
+        }
+    }
+
+    private void ProcessMarkSuspicious()
+    {
+        // Single Selection
+        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+
+        if (selectedItem != null)
+        {
+            // Online Entity (for selected item)
+            var onlineEntity = this.youtubeEntityService.GetEntity(OnlineEntity.class,selectedItem.GetId());
+
+            // Mark Suspicious
+            onlineEntity.suspicious = true;
+
+            // Add Update
+            this.youtubeEntityService.AddUpdateEntity(onlineEntity);
+
+            ApplicationLog.System()
+                          .Info("%1s %2s marked as suspicious")
+                          .FormatWith(this.currentEntityShortName, selectedItem.GetName())
+                          .Publish();
+        }
+    }
+
+    private void ProcessUpdate()
+    {
+        // TODO: Service Runner Queue
+        for (var item : this.entityTableView.getSelectionModel().getSelectedItems())
+        {
+            // Channel
+            if (item.getClass() == ChannelView.class)
+            {
+
+            }
+
+            // Video
+            else if (item.getClass() == VideoView.class)
+            {
+
+            }
+
+            // Comment
+            else if (item.getClass() == CommentView.class)
+            {
+
+            }
+
+            else
+                throw new  IllegalArgumentException("Unhandled entity type (context menu):  " + this.currentEntityType.toString());
+        }
+    }
+
+    private void ProcessDelete()
+    {
+        for (var item : this.entityTableView.getSelectionModel().getSelectedItems())
+        {
+            // Channel
+            if (item.getClass() == ChannelView.class)
+            {
+
+            }
+
+            // Video
+            else if (item.getClass() == VideoView.class)
+            {
+
+            }
+
+            // Comment
+            else if (item.getClass() == CommentView.class)
+            {
+
+            }
+
+            else
+                throw new  IllegalArgumentException("Unhandled entity type (context menu):  " + this.currentEntityType.toString());
+        }
+    }
+
+    private void ProcessViewRelatedVideo()
+    {
+
+    }
+
+    private void ProcessViewUserComments()
+    {
+
+    }
+
+    private void ProcessViewCommentHistory()
+    {
+
+    }
+
+    private void ProcessViewThreadOnline()
+    {
+
+    }
+
+    private void ProcessViewThreadLocal()
+    {
+
     }
 
     private void OnForwardMoreButtonClicked(MouseEvent mouseEvent)
@@ -215,239 +559,89 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     {
         switch (treeType)
         {
-            case Root ->
-            {}
-            case Channels ->
-            {
-                var request = GetEntityPagedRequest(ChannelView.class);
+            case Root: break;
+            case Channels:
+                ProcessPagedRequest("Channels", ChannelView.class);
+                this.currentEntityShortName = "Channel";
+                break;
 
-                if (request != null)
-                {
-                    var result = this.youtubeEntityService.GetEntities(request);
+            case MyChannels:
+                ProcessPagedRequest("My Channels", ChannelView.class);
+                this.currentEntityShortName = "Channel";
+                break;
 
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(result.entities);
-                    this.pagerModel.Update(result);
+            case SubscribedChannels:
+                ProcessPagedRequest("Subscribed Channels", ChannelView.class);
+                this.currentEntityShortName = "Channel";
+                break;
 
-                    this.searchLabel.setText("Channels");
-                    this.searchStatusLabel.setText(FormatSearchResult(result));
-                    this.textFilter.setLimits(1,result.pageSize);
-                    this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
-                    this.currentEntityType = ChannelView.class;
-                }
-            }
-            case MyChannels ->
-            {
-                var request = GetEntityPagedRequest(ChannelView.class);
+            case Videos:
+                ProcessPagedRequest("Videos", VideoView.class);
+                this.currentEntityShortName = "Video";
+                break;
 
-                if (request != null)
-                {
-                    var response = this.youtubeEntityService.GetMyChannels(request);
+            case MyVideos:
+                ProcessPagedRequest("My Videos", VideoView.class);
+                this.currentEntityShortName = "Video";
+                break;
 
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(response.entities);
-                    this.pagerModel.Update(response);
+            case SubscribedVideos:
+                ProcessPagedRequest("Subscribed Videos", VideoView.class);
+                this.currentEntityShortName = "Video";
+                break;
 
-                    this.searchLabel.setText("My Channels");
-                    this.searchStatusLabel.setText(FormatSearchResult(response));
-                    this.textFilter.setLimits(1,response.pageSize);
-                    this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
-                    this.currentEntityType = ChannelView.class;
-                }
-            }
-            case SubscribedChannels ->
-            {
-                var request = GetEntityPagedRequest(ChannelView.class);
+            case Users:
+                ProcessPagedRequest("Users", UserView.class);
+                this.currentEntityShortName = "User";
+                break;
 
-                if (request != null)
-                {
-                    var response = this.youtubeEntityService.GetSubscribedChannels(request);
+            case MyUsers:
+                ProcessPagedRequest("My Users", VideoView.class);
+                this.currentEntityShortName = "User";
+                break;
 
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(response.entities);
-                    this.pagerModel.Update(response);
+            case LiveChats:
+                ProcessPagedRequest("Live Chats", LiveChatView.class);
+                this.currentEntityShortName = "LiveChat";
+                break;
 
-                    this.searchLabel.setText("Subscribed Channels");
-                    this.searchStatusLabel.setText(FormatSearchResult(response));
-                    this.textFilter.setLimits(1,response.pageSize);
-                    this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
-                    this.currentEntityType = ChannelView.class;
-                }
-            }
-            case Videos ->
-            {
-                var request = GetEntityPagedRequest(VideoView.class);
+            case Comments:
+                ProcessPagedRequest("Comments", CommentView.class);
+                this.currentEntityShortName = "Comment";
+                break;
 
-                if (request != null)
-                {
-                    var result = this.youtubeEntityService.GetEntities(request);
+            case CommentsHistory:
+                ProcessPagedRequest("Comments (history)", CommentHistoricalView.class);
+                this.currentEntityShortName = "Comment (history)";
+                break;
 
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(result.entities);
-                    this.pagerModel.Update(result);
-
-                    this.searchLabel.setText("Videos");
-                    this.searchStatusLabel.setText(FormatSearchResult(result));
-                    this.textFilter.setLimits(1,result.pageSize);
-                    this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
-                    this.currentEntityType = VideoView.class;
-                }
-            }
-            case MyVideos ->
-            {
-                var request = GetEntityPagedRequest(VideoView.class);
-
-                if (request != null)
-                {
-                    var response = this.youtubeEntityService.GetMyVideos(request);
-
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(response.entities);
-                    this.pagerModel.Update(response);
-
-                    this.searchLabel.setText("My Videos");
-                    this.searchStatusLabel.setText(FormatSearchResult(response));
-                    this.textFilter.setLimits(1,response.pageSize);
-                    this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
-                    this.currentEntityType = VideoView.class;
-                }
-            }
-            case SubscribedVideos ->
-            {
-                var request = GetEntityPagedRequest(VideoView.class);
-
-                if (request != null)
-                {
-                    var response = this.youtubeEntityService.GetSubscribedVideos(request);
-
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(response.entities);
-                    this.pagerModel.Update(response);
-
-                    this.searchLabel.setText("Subscribed Videos");
-                    this.searchStatusLabel.setText(FormatSearchResult(response));
-                    this.textFilter.setLimits(1,response.pageSize);
-                    this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
-                    this.currentEntityType = VideoView.class;
-                }
-            }
-            case Users ->
-            {
-                var request = GetEntityPagedRequest(UserView.class);
-
-                if (request != null)
-                {
-                    var result = this.youtubeEntityService.GetEntities(request);
-
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(result.entities);
-                    this.pagerModel.Update(result);
-
-                    this.searchLabel.setText("Users");
-                    this.searchStatusLabel.setText(FormatSearchResult(result));
-                    this.textFilter.setLimits(1,result.pageSize);
-                    this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
-                    this.currentEntityType = UserView.class;
-                }
-            }
-            case MyUsers ->
-            {
-                var request = GetEntityPagedRequest(UserView.class);
-
-                if (request != null)
-                {
-                    var response = this.youtubeEntityService.GetMyUsers(request);
-
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(response.entities);
-                    this.pagerModel.Update(response);
-
-                    this.searchLabel.setText("My Users");
-                    this.searchStatusLabel.setText(FormatSearchResult(response));
-                    this.textFilter.setLimits(1,response.pageSize);
-                    this.currentPageText.setText(String.format("%d", response.pageIndex + 1));
-                    this.currentEntityType = UserView.class;
-                }
-            }
-            case LiveChats ->
-            {
-                var request = GetEntityPagedRequest(LiveChatView.class);
-
-                if (request != null)
-                {
-                    var result = this.youtubeEntityService.GetEntities(request);
-
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(result.entities);
-                    this.pagerModel.Update(result);
-
-                    this.searchLabel.setText("Live Chats");
-                    this.searchStatusLabel.setText(FormatSearchResult(result));
-                    this.textFilter.setLimits(1,result.pageSize);
-                    this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
-                    this.currentEntityType = LiveChatView.class;
-                }
-            }
-            case Comments ->
-            {
-                var request = GetEntityPagedRequest(CommentView.class);
-
-                if (request != null)
-                {
-                    var result = this.youtubeEntityService.GetEntities(request);
-
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(result.entities);
-                    this.pagerModel.Update(result);
-
-                    this.searchLabel.setText("Comments");
-                    this.searchStatusLabel.setText(FormatSearchResult(result));
-                    this.textFilter.setLimits(1,result.pageSize);
-                    this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
-                    this.currentEntityType = CommentView.class;
-                }
-            }
-            case CommentsHistory ->
-            {
-                var request = GetEntityPagedRequest(CommentHistoricalView.class);
-
-                if (request != null)
-                {
-                    var result = this.youtubeEntityService.GetEntities(request);
-
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(result.entities);
-                    this.pagerModel.Update(result);
-
-                    this.searchLabel.setText("Comments (history)");
-                    this.searchStatusLabel.setText(FormatSearchResult(result));
-                    this.textFilter.setLimits(1,result.pageSize);
-                    this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
-                    this.currentEntityType = CommentHistoricalView.class;
-                }
-            }
-            case CommentsLocal ->
-            {
-                var request = GetEntityPagedRequest(LocalCommentView.class);
-
-                if (request != null)
-                {
-                    var result = this.youtubeEntityService.GetEntities(request);
-
-                    this.tableViewListSource.clear();
-                    this.tableViewListSource.addAll(result.entities);
-                    this.pagerModel.Update(result);
-
-                    this.searchLabel.setText("Comments (local)");
-                    this.searchStatusLabel.setText(FormatSearchResult(result));
-                    this.textFilter.setLimits(1,result.pageSize);
-                    this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
-                    this.currentEntityType = LocalCommentView.class;
-                }
-            }
+            case CommentsLocal:
+                ProcessPagedRequest("Comments (local)", LocalCommentView.class);
+                this.currentEntityShortName = "Comment (local)";
+                break;
         }
 
-        //FXTableViewHelpers.AutoResizeColumns(this.entityTableView);
+
+    }
+
+    private <T extends YoutubeArchiverViewBase> void ProcessPagedRequest(String searchHeader, Class<T> entityType)
+    {
+        var request = GetEntityPagedRequest(entityType);
+
+        if (request != null)
+        {
+            var result = this.youtubeEntityService.GetEntities(request);
+
+            this.tableViewListSource.clear();
+            this.tableViewListSource.addAll(result.entities);
+            this.pagerModel.Update(result);
+
+            this.searchLabel.setText(searchHeader);
+            this.searchStatusLabel.setText(FormatSearchResult(result));
+            this.textFilter.setLimits(1,result.pageSize);
+            this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
+            this.currentEntityType = entityType;
+        }
     }
 
     private <T extends YoutubeArchiverEntityBase> String FormatSearchResult(EntityPagedResult<T> result)
@@ -615,199 +809,33 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         this.entityTableView.getColumns().add(column);
     }
 
-    private <T extends YoutubeArchiverViewBase> void CreateContextMenu(ContextMenu menu, Class<T> entityType)
+    private void ExecuteServiceRunner(YoutubeArchiverViewBase entity)
     {
-        // Create Menu Items (dynamically)
-        menu.getItems().clear();
-
-        // Context Menu:  Intended for the table view; can have group or single actions
-        //
-        if (entityType == ChannelView.class)
+        if (entity.getClass() == ChannelView.class)
         {
-            // Single Channel Only
-            var viewLocalItem = new MenuItem("View Channel (local)", new FontIcon(FontAwesome.TELEVISION));
-            var viewOnlineItem = new MenuItem("View Channel (online)", new FontIcon(FontAwesome.TELEVISION));
-
-            // Single Channel Only
-            var localComments = new  Menu("Comments (local)");
-            var viewLocalComments = new MenuItem("View Local Comments", new FontIcon(FontAwesome.FILE));
-            var addLocalComment = new MenuItem("Add Local Comment", new FontIcon(FontAwesome.FILE));
-
-            // Multiple Channel(s)
-            var groups = new  Menu("Groups");
-            var addToGroup = new Menu("Add To Group", new FontIcon(FontAwesome.OBJECT_GROUP));
-            var removeFromGroup = new Menu("Remove From Group", new FontIcon(FontAwesome.OBJECT_UNGROUP));
-
-            // Multiple Channel(s)
-            var mark = new Menu("Mark");
-            var important = new MenuItem("Important", new FontIcon(FontAwesome.EXCLAMATION_TRIANGLE));
-            var suspicious = new MenuItem("Suspicious", new FontIcon(FontAwesome.USER_SECRET));
-            var malicious = new MenuItem("Malicious", new FontIcon(FontAwesome.FLAG));
-
-            // Multiple Channel(s)
-            var update = new MenuItem("Update", new FontIcon(FontAwesome.REFRESH));
-            var delete = new MenuItem("Delete", new FontIcon(FontAwesome.TRASH));
-
-            localComments.getItems().addAll(viewLocalComments, addLocalComment);
-            groups.getItems().addAll(addToGroup, removeFromGroup);
-            mark.getItems().addAll(important, suspicious, malicious);
-
-            menu.getItems().addAll(viewLocalItem, viewOnlineItem, new SeparatorMenuItem(), localComments, groups, mark, new SeparatorMenuItem(), update, delete);
+            // Service Runner + UI Handling
+            this.youtubeArchiverService.AddUpdateChannel(entity.GetId());
         }
-        else if (entityType == VideoView.class)
+        else if (entity.getClass() == VideoView.class)
         {
-            // Single Video Only
-            var viewLocalItem = new MenuItem("View Video (local)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
-            var viewOnlineItem = new MenuItem("View Video (online)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
-
-            // Single Video Only
-            var localComments = new  Menu("Comments (local)");
-            var viewLocalComments = new MenuItem("View Local Comments", new FontIcon(FontAwesome.FILE));
-            var addLocalComment = new MenuItem("Add Local Comment", new FontIcon(FontAwesome.FILE));
-
-            // Multiple Video(s)
-            var groups = new  Menu("Groups");
-            var addToGroup = new Menu("Add To Group", new FontIcon(FontAwesome.OBJECT_GROUP));
-            var removeFromGroup = new Menu("Remove From Group", new FontIcon(FontAwesome.OBJECT_UNGROUP));
-
-            // Multiple Video(s)
-            var mark = new Menu("Mark");
-            var important = new MenuItem("Important", new FontIcon(FontAwesome.EXCLAMATION_TRIANGLE));
-            var suspicious = new MenuItem("Suspicious", new FontIcon(FontAwesome.USER_SECRET));
-            var malicious = new MenuItem("Malicious", new FontIcon(FontAwesome.FLAG));
-
-            // Multiple Video(s)
-            var update = new MenuItem("Update", new FontIcon(FontAwesome.REFRESH));
-            var delete = new MenuItem("Delete", new FontIcon(FontAwesome.TRASH));
-
-            localComments.getItems().addAll(viewLocalComments, addLocalComment);
-            groups.getItems().addAll(addToGroup, removeFromGroup);
-            mark.getItems().addAll(important, suspicious, malicious);
-
-            menu.getItems().addAll(viewLocalItem, viewOnlineItem, new SeparatorMenuItem(), localComments, groups, mark, new SeparatorMenuItem(), update, delete);
+            // Service Runner + UI Handling
+            this.youtubeArchiverService.AddUpdateVideo(entity.GetId());
         }
-        else if (entityType == UserView.class)
+        else if (entity.getClass() == CommentView.class)
         {
-            // Single User Only
-            var viewLocalItem = new MenuItem("View User", new FontIcon(FontAwesome.USER));
+            var comment = (CommentView) entity;
+            var video = this.youtubeEntityService.GetEntity(VideoView.class, comment.videoId);
 
-            // Single User Only
-            var localComments = new  Menu("Comments (local)");
-            var viewLocalComments = new MenuItem("View Local Comments", new FontIcon(FontAwesome.FILE));
-            var addLocalComment = new MenuItem("Add Local Comment", new FontIcon(FontAwesome.FILE));
-
-            // Multiple User(s)
-            var groups = new  Menu("Groups");
-            var addToGroup = new Menu("Add To Group", new FontIcon(FontAwesome.OBJECT_GROUP));
-            var removeFromGroup = new Menu("Remove From Group", new FontIcon(FontAwesome.OBJECT_UNGROUP));
-
-            // Multiple User(s)
-            var mark = new Menu("Mark");
-            var important = new MenuItem("Important", new FontIcon(FontAwesome.EXCLAMATION_TRIANGLE));
-            var suspicious = new MenuItem("Suspicious", new FontIcon(FontAwesome.USER_SECRET));
-            var malicious = new MenuItem("Malicious", new FontIcon(FontAwesome.FLAG));
-
-            // Multiple User(s)
-            var delete = new MenuItem("Delete", new FontIcon(FontAwesome.TRASH));
-
-            localComments.getItems().addAll(viewLocalComments, addLocalComment);
-            groups.getItems().addAll(addToGroup, removeFromGroup);
-            mark.getItems().addAll(important, suspicious, malicious);
-
-            menu.getItems().addAll(viewLocalItem, new SeparatorMenuItem(), localComments, groups, mark, new SeparatorMenuItem(), delete);
-        }
-        else if (entityType == LiveChatView.class)
-        {
-            // Single User Only
-            var viewLocalItem = new MenuItem("View Live Chat (local)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
-            var viewOnlineItem = new MenuItem("View Live Chat (online)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
-
-            // Single User Only
-            var localComments = new  Menu("Comments (local)");
-            var viewLocalComments = new MenuItem("View Local Comments", new FontIcon(FontAwesome.FILE));
-            var addLocalComment = new MenuItem("Add Local Comment", new FontIcon(FontAwesome.FILE));
-
-            // Multiple User(s)
-            var mark = new Menu("Mark");
-            var important = new MenuItem("Important", new FontIcon(FontAwesome.EXCLAMATION_TRIANGLE));
-            var suspicious = new MenuItem("Suspicious", new FontIcon(FontAwesome.USER_SECRET));
-            var malicious = new MenuItem("Malicious", new FontIcon(FontAwesome.FLAG));
-
-            // Multiple User(s)
-            var update = new MenuItem("Update", new FontIcon(FontAwesome.REFRESH));
-            var delete = new MenuItem("Delete", new FontIcon(FontAwesome.TRASH));
-
-            localComments.getItems().addAll(viewLocalComments, addLocalComment);
-            mark.getItems().addAll(important, suspicious, malicious);
-
-            menu.getItems().addAll(viewLocalItem, viewOnlineItem, new SeparatorMenuItem(), localComments, mark, new SeparatorMenuItem(), update, delete);
-        }
-        else if (entityType == CommentView.class)
-        {
-            // Single Comment Only
-            var view = new Menu("View");
-            var viewLocalItem = new MenuItem("View Thread (local)", new FontIcon(FontAwesome.COMMENT));
-            var viewOnlineItem = new MenuItem("View Thread (online)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
-            var viewHistoryItem = new MenuItem("View Comment History", new FontIcon(FontAwesome.COMMENT));
-            var viewLocalUserItem = new MenuItem("View User's Comments", new FontIcon(FontAwesome.YOUTUBE_PLAY));
-            var viewLocalVideoItem = new MenuItem("View Related Video (local)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
-            var viewLocalChannelItem = new MenuItem("View Related Channel (local)", new FontIcon(FontAwesome.TELEVISION));
-
-            // Single Comment Only
-            var localComments = new  Menu("Comments (local)");
-            var viewLocalComments = new MenuItem("View Local Comments", new FontIcon(FontAwesome.FILE));
-            var addLocalComment = new MenuItem("Add Local Comment", new FontIcon(FontAwesome.FILE));
-
-            // Multiple Comment(s)
-            var groups = new  Menu("Groups");
-            var addToGroup = new Menu("Add To Group", new FontIcon(FontAwesome.OBJECT_GROUP));
-            var removeFromGroup = new Menu("Remove From Group", new FontIcon(FontAwesome.OBJECT_UNGROUP));
-
-            // Multiple Comment(s)
-            var mark = new Menu("Mark");
-            var important = new MenuItem("Important", new FontIcon(FontAwesome.EXCLAMATION_TRIANGLE));
-            var suspicious = new MenuItem("Suspicious", new FontIcon(FontAwesome.USER_SECRET));
-            var malicious = new MenuItem("Malicious", new FontIcon(FontAwesome.FLAG));
-
-            // Multiple Comment(s)
-            var update = new MenuItem("Update", new FontIcon(FontAwesome.REFRESH));
-            var delete = new MenuItem("Delete", new FontIcon(FontAwesome.TRASH));
-
-            view.getItems().addAll(viewLocalItem, viewOnlineItem, new SeparatorMenuItem(), viewHistoryItem, viewLocalUserItem, viewLocalVideoItem, viewLocalChannelItem);
-            localComments.getItems().addAll(viewLocalComments, addLocalComment);
-            groups.getItems().addAll(addToGroup, removeFromGroup);
-            mark.getItems().addAll(important, suspicious, malicious);
-
-            menu.getItems().addAll(view, localComments, groups, mark, new SeparatorMenuItem(), update, delete);
-        }
-        else if (entityType == CommentHistoricalView.class)
-        {
-            // Single Historical Comment Only
-            var viewHistoryItem = new MenuItem("View Comment Timeline", new FontIcon(FontAwesome.CALENDAR_TIMES_O));
-            var viewLocalItem = new MenuItem("View Original Comment (local)", new FontIcon(FontAwesome.COMMENT));
-            var viewOnlineItem = new MenuItem("View Original Comment (online)", new FontIcon(FontAwesome.YOUTUBE_PLAY));
-
-            menu.getItems().addAll(viewHistoryItem, viewLocalItem, viewOnlineItem);
-        }
-        else if (entityType == LocalCommentView.class)
-        {
-            // Single Local Comment Only
-            var viewItem = new MenuItem("View Local Comment", new FontIcon(FontAwesome.FILE));
-            var viewChannelItem = new MenuItem("View Channel", new FontIcon(FontAwesome.TELEVISION));
-            var viewVideoItem = new MenuItem("View Video", new FontIcon(FontAwesome.YOUTUBE_PLAY));
-            var viewUserItem = new MenuItem("View User", new FontIcon(FontAwesome.USER));
-
-            // Multiple Local Comment(s)
-            var delete = new MenuItem("Delete", new FontIcon(FontAwesome.TRASH));
-
-            menu.getItems().addAll(viewItem,  viewChannelItem, viewUserItem, viewVideoItem, new SeparatorMenuItem(), delete);
+            // Service Runner + UI Handling
+            this.youtubeArchiverService.AddUpdateVideo(video.GetId());
         }
         else
-            throw new IllegalArgumentException("Unhandled entity type: " + entityType);
+            throw new IllegalArgumentException("Unhandled entity type: " + entity.getClass().getSimpleName());
     }
 
-    private void CreateEntityTab(YoutubeArchiverEntityBase entity)
+    private void CreateEntityWindow(YoutubeArchiverEntityBase entity)
     {
+        // Channel
         if (entity.getClass() == ChannelView.class)
         {
             var payload = this.youtubeArchiverService.GetChannelModel(entity.GetId());
@@ -816,13 +844,74 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             EventAggregator.GetEvent(LoadChannelRequestEvent.class)
                            .Publish(payload);
         }
-        if (entity.getClass() == VideoView.class)
+
+        // Video
+        else if (entity.getClass() == VideoView.class)
         {
             var payload = this.youtubeArchiverService.GetVideoModel(entity.GetId());
 
             // -> Publish
             EventAggregator.GetEvent(LoadVideoRequestEvent.class)
                            .Publish(payload);
+        }
+
+        // User
+        else if (entity.getClass() == UserView.class)
+        {
+            var payload = this.youtubeArchiverService.GetUserModel(entity.GetId());
+
+            // -> Publish
+            EventAggregator.GetEvent(LoadUserRequestEvent.class)
+                           .Publish(payload);
+        }
+
+        // Live Chat (should open up a video window + load live chat session)
+        else if (entity.getClass() == LiveChatView.class)
+        {
+//            var payload = this.youtubeArchiverService.GetUserModel(entity.GetId());
+//
+//            // -> Publish
+//            EventAggregator.GetEvent(LoadUserRequestEvent.class)
+//                           .Publish(payload);
+        }
+
+        // Comment Historical (timeline)
+        else if (entity.getClass() == CommentHistoricalView.class)
+        {
+
+        }
+        else
+            throw new IllegalArgumentException("Unhandled entity type: " + entity.getClass());
+    }
+
+    private void CreateUserCommentsWindow(CommentView selectedComment)
+    {
+        var model = this.youtubeArchiverService.GetCommentsForUserModel(selectedComment.GetId());
+
+        EventAggregator.GetEvent(LoadUserCommentsRequestEvent.class)
+                       .Publish(model);
+    }
+    private void CreateVideoCommentsWindow(CommentView selectedComment)
+    {
+        var model = this.youtubeArchiverService.GetCommentsForVideoModel(selectedComment.GetId());
+
+        EventAggregator.GetEvent(LoadVideoCommentsRequestEvent.class)
+                       .Publish(model);
+    }
+    private void CreateLocalCommentsWindow(YoutubeArchiverEntityBase entity)
+    {
+        // Create window for all comments related to this entity
+    }
+
+    private void ShowModal(DialogModelBase model)
+    {
+        try
+        {
+            this.dialogService.ShowModalDialog(model);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error showing modal window", e).Publish();
         }
     }
 

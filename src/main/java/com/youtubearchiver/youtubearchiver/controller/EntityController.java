@@ -3,20 +3,13 @@ package com.youtubearchiver.youtubearchiver.controller;
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Service.EventModel.YoutubeChannelIdCompleteEvent;
-import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
-import YoutubeArchiverDatabase.Service.YoutubeDownloaderService;
 import YoutubeArchiverDatabase.Service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Service.YoutubeGoogleService;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderBrowserType;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
-import com.youtubearchiver.youtubearchiver.MainUIService;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfirmationDialogModel;
-import com.youtubearchiver.youtubearchiver.dialog.model.DialogLoadingModel;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogModelBase;
 import com.youtubearchiver.youtubearchiver.dialog.model.DiskUsageDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
@@ -45,10 +38,8 @@ public class EntityController implements IYoutubeArchiverController<Object>
     private final YoutubeArchiverService youtubeArchiverService;
     private final YoutubeEntityService youtubeEntityService;
     private final YoutubeGoogleService youtubeGoogleService;
-    private final YoutubeDownloaderService youtubeDownloaderService;
     private final DialogService dialogService;
     private final DialogSequenceService dialogSequenceService;
-    private final MainUIService mainUIService;
 
     // Context Menu Provider
     private final EntityTreeContextMenuProvider contextMenuProvider;
@@ -83,9 +74,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
                             DialogSequenceService dialogSequenceService,
                             YoutubeArchiverService youtubeArchiverService,
                             YoutubeGoogleService youtubeGoogleService,
-                            YoutubeEntityService youtubeEntityService,
-                            YoutubeDownloaderService youtubeDownloaderService,
-                            MainUIService mainUIService)
+                            YoutubeEntityService youtubeEntityService)
     {
         this.configuration = configuration;
         this.dialogService = dialogService;
@@ -93,8 +82,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
         this.youtubeArchiverService = youtubeArchiverService;
         this.youtubeGoogleService = youtubeGoogleService;
         this.youtubeEntityService = youtubeEntityService;
-        this.youtubeDownloaderService = youtubeDownloaderService;
-        this.mainUIService = mainUIService;
 
         // Context Menu Provider
         this.contextMenuProvider = new EntityTreeContextMenuProvider();
@@ -114,9 +101,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
         this.commentsItem = new TreeItem<>(new EntityTreeCellData("Comments", EntityTreeType.Comments, FontAwesome.COMMENT, FontAwesome.COMMENT));
         this.commentHistoryItem = new TreeItem<>(new EntityTreeCellData("Comments (history)", EntityTreeType.CommentsHistory, FontAwesome.COMMENT_O, FontAwesome.COMMENT_O));
         this.localCommentsItem = new TreeItem<>(new EntityTreeCellData("Comments (local)", EntityTreeType.CommentsLocal, FontAwesome.FILE, FontAwesome.FILE));
-
-        // Hook
-        this.youtubeDownloaderService.AddListener_ChannelIdComplete(this::OnChannelIdComplete);
 
         // Event Aggregator
         this.videoCompleteToken = EventAggregator.GetEvent(ServiceRunnerVideoCompleteEvent.class)
@@ -367,14 +351,8 @@ public class EntityController implements IYoutubeArchiverController<Object>
             // -> Result
             if (dialogResult.result)
             {
-                // *** Block UI
-                this.mainUIService.DisableUI();
-
-                // We need to fetch the channel ID using the yt-dlp service
-                var request = YoutubeDownloaderRequest.ChannelName(YoutubeDownloaderRunType.ChannelId, YoutubeDownloaderBrowserType.Firefox, dialogResult.userData);
-
-                // -> YoutubeChannelIdRunner (sync) (see OnChannelIdComplete)
-                this.youtubeDownloaderService.ExecuteRequestAsync(request);
+                // -> Youtube Archiver Service (Channel Service Runner) (Event Aggregator reports)
+                this.youtubeArchiverService.AddUpdateChannel_Name(dialogResult.userData);
             }
         }
         catch (Exception e)
@@ -392,11 +370,8 @@ public class EntityController implements IYoutubeArchiverController<Object>
             // Confirm Get Video
             if (dialogResult.result)
             {
-                // *** Block UI
-                this.mainUIService.DisableUI();
-
-                this.dialogService.ShowDialog(new DialogLoadingModel("Executing Service Runner"));
-                this.youtubeArchiverService.ExecuteVideoServiceRunner(dialogResult.userData, true);
+                // -> Youtube Archiver Service (Update Video) (Event Aggregator Reports)
+                this.youtubeArchiverService.AddUpdateVideo(dialogResult.userData);
             }
         }
         catch (Exception e)
@@ -424,12 +399,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
     // -> Service Runner Channel
     private void OnServiceRunnerChannelComplete(ServiceRunnerResult<ChannelView> result)
     {
-        if (this.dialogService.IsShowingDialogAsync())
-            this.dialogService.CloseDialog();
-
-        // *** Un-Block UI
-        this.mainUIService.EnableUI();
-
         // -> Re-Initialize
         InitializeEntityData();
     }
@@ -437,12 +406,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
     // -> Service Runner Video
     private void OnServiceRunnerVideoComplete(ServiceRunnerResult<VideoView> result)
     {
-        if (this.dialogService.IsShowingDialogAsync())
-            this.dialogService.CloseDialog();
-
-        // *** Un-Block UI
-        this.mainUIService.EnableUI();
-
         // -> Re-Initialize
         InitializeEntityData();
     }
@@ -500,28 +463,8 @@ public class EntityController implements IYoutubeArchiverController<Object>
         this.entityTreeView.refresh();
     }
 
-    // <- YoutubeChannelIdRunner (sync)
-    private void OnChannelIdComplete(YoutubeChannelIdCompleteEvent event)
-    {
-        // Complete:  Get Channel (request)
-        //
-        if (event.result)
-        {
-            this.youtubeArchiverService.ExecuteChannelServiceRunner(event.payload, true);
-        }
-        else
-        {
-            // *** Un-Block UI
-            this.mainUIService.EnableUI();
-
-            ApplicationLog.System().Info("Failed to fetch channel ID - could not continue with channel metadata download").Publish();
-        }
-    }
-
     public void Dispose()
     {
-        this.youtubeDownloaderService.RemoveListener_ChannelIdComplete(this::OnChannelIdComplete);
-
         // Event Aggregator
         EventAggregator.GetEvent(ServiceRunnerVideoCompleteEvent.class).UnSubscribe(this.videoCompleteToken);
         EventAggregator.GetEvent(ServiceRunnerChannelCompleteEvent.class).UnSubscribe(this.channelCompleteToken);
