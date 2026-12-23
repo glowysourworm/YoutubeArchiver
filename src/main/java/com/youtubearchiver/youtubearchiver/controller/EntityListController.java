@@ -12,7 +12,6 @@ import com.youtubearchiver.youtubearchiver.MainUIService;
 import com.youtubearchiver.youtubearchiver.dialog.model.AddLocalCommentDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogModelBase;
 import com.youtubearchiver.youtubearchiver.dialog.model.GroupDialogModel;
-import com.youtubearchiver.youtubearchiver.dialog.model.LocalCommentDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.*;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
@@ -99,13 +98,9 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         // Event Aggregator:  LoadEntityListEvent
         this.loadEntityListToken = EventAggregator.GetEvent(LoadEntityListEvent.class)
                                                   .Subscribe((treeType) ->
-                                                             {
-                                                                 Platform.runLater(() ->
-                                                                                   {
-                                                                                       CreateListColumns(treeType);
-                                                                                       LoadEntityList(treeType);
-                                                                                   });
-                                                             });
+        {
+            Platform.runLater(() -> { Load(treeType, false); });
+        });
     }
 
     @FXML
@@ -123,37 +118,44 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
         // Row Events:  Naviate to Entity Tab, Entity Actions:  (Delete, Comment)
         this.entityTableView
-            .setRowFactory(data ->
-            {
-                var row = new StyledTableRow();
+                .setRowFactory(data ->
+                               {
+                                   var row = new StyledTableRow();
 
-                row.setOnMouseClicked(event ->
-                {
-                    // Double Click
-                    if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2)
-                        CreateEntityWindow(row.getItem());
-                });
+                                   row.setOnMouseClicked(event ->
+                                                         {
+                                                             // Double Click
+                                                             if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2)
+                                                                 CreateEntityWindow(row.getItem());
+                                                         });
 
-                return row;
-            });
+                                   return row;
+                               });
 
         // Multiple Select
-        this.entityTableView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        this.entityTableView.getSelectionModel()
+                            .setSelectionMode(SelectionMode.MULTIPLE);
 
         // Context Menu:  Needs at least one row to trigger
-        this.entityContextMenu = new  ContextMenu();
+        this.entityContextMenu = new ContextMenu();
+        this.entityContextMenu.getItems()
+                              .add(new SeparatorMenuItem());
         this.entityTableView.setContextMenu(this.entityContextMenu);
-        this.entityTableView.getContextMenu().setOnShowing(event ->
+        this.entityTableView.getContextMenu()
+                            .setOnShowing(event ->
         {
-            // Single / Multiple ?
-            var singleSelection = (long) this.entityTableView.getSelectionModel()
-                                                             .getSelectedItems()
-                                                             .size() > 1;
-            // Rebuild Menu
-            this.entityContextMenu.getItems().clear();
+              // Single / Multiple ?
+              var singleSelection = (long) this.entityTableView.getSelectionModel()
+                                                               .getSelectedItems()
+                                                               .size() == 1;
+              // Rebuild Menu
+              this.entityContextMenu.getItems()
+                                    .clear();
 
-            // Create Context Menu Items (dynamically)
-            this.contextMenuProvider.CreateContextMenu(this.entityContextMenu, this.currentEntityType, singleSelection);
+              // Create Context Menu Items (dynamically)
+              this.contextMenuProvider.CreateContextMenu(this.entityContextMenu,
+                                                         this.currentEntityType,
+                                                         singleSelection);
         });
 
         // Context Menu Listener
@@ -168,40 +170,71 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         this.currentPageText.setTextFormatter(new TextFormatter<>(this.textFilter));
 
         // Initialize Table
-        CreateListColumns(EntityTreeType.MyChannels);
-        LoadEntityList(EntityTreeType.MyChannels);
+        Load(EntityTreeType.MyChannels, true);
     }
 
     private void OnContextMenuAction(EntityContextMenuAction action)
     {
         switch (action)
         {
-            case ViewLocal: ProcessViewLocal(); break;
-            case ViewOnline: ProcessViewOnline(); break;
+            case ViewLocal:
+                ProcessViewLocal();
+                break;
+            case ViewOnline:
+                ProcessViewOnline();
+                break;
 
             // Local Comments
-            case ViewLocalComments: ProcessViewLocalComments(); break;
-            case AddLocalComments: ProcessAddLocalComments(); break;
+            case ViewLocalComments:
+                ProcessViewLocalComments();
+                break;
+            case AddLocalComments:
+                ProcessAddLocalComments();
+                break;
 
             // Groups
-            case AddToGroup: ProcessAddToGroup(); break;
-            case RemoveFromGroup: ProcessRemoveFromGroup(); break;
+            case AddToGroup:
+                ProcessAddToGroup();
+                break;
+            case RemoveFromGroup:
+                ProcessRemoveFromGroup();
+                break;
 
             // Tracking
-            case MarkSuspicious: ProcessMarkSuspicious(); break;
-            case MarkMalicious: ProcessMarkMalicious(); break;
-            case MarkImportant: ProcessMarkImportant(); break;
+            case MarkSuspicious:
+                ProcessMarkSuspicious();
+                break;
+            case MarkMalicious:
+                ProcessMarkMalicious();
+                break;
+            case MarkImportant:
+                ProcessMarkImportant();
+                break;
 
             // Update / Delete
-            case Delete: ProcessDelete(); break;
-            case Update: ProcessUpdate(); break;
+            case Delete:
+                ProcessDelete();
+                break;
+            case Update:
+                ProcessUpdate();
+                break;
 
             // Comments
-            case ViewThreadLocal: ProcessViewThreadLocal(); break;
-            case ViewThreadOnline: ProcessViewThreadOnline(); break;
-            case ViewCommentHistory: ProcessViewCommentHistory(); break;
-            case ViewUsersComments: ProcessViewUserComments(); break;
-            case ViewRelatedVideo: ProcessViewRelatedVideo(); break;
+            case ViewThreadLocal:
+                ProcessViewThreadLocal();
+                break;
+            case ViewThreadOnline:
+                ProcessViewThreadOnline();
+                break;
+            case ViewCommentHistory:
+                ProcessViewCommentHistory();
+                break;
+            case ViewUsersComments:
+                ProcessViewUserComments();
+                break;
+            case ViewRelatedVideo:
+                ProcessViewRelatedVideo();
+                break;
             default:
                 throw new IllegalArgumentException("Unhandled entity context menu action type:  " + action.toString());
         }
@@ -210,7 +243,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     private void ProcessViewOnline()
     {
         // Single Selection
-        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+        var selectedItem = this.entityTableView.getSelectionModel()
+                                               .getSelectedItem();
 
         if (selectedItem != null)
         {
@@ -226,19 +260,22 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             }
             else if (this.currentEntityType == CommentView.class)
             {
-                var comment = (CommentView)selectedItem;
+                var comment = (CommentView) selectedItem;
 
                 // Host Services:  Navigate to URL (opens a browser)
                 this.hostServices.showDocument(YoutubeUrlFormatter.GetYoutubeCommentUrl(comment.videoId, comment.id));
             }
             else
-                throw new IllegalArgumentException("Unhandled entity (context menu):  " + this.currentEntityType.toString());
+                throw new IllegalArgumentException(
+                        "Unhandled entity (context menu):  " + this.currentEntityType.toString());
         }
     }
+
     private void ProcessViewLocal()
     {
         // Single Selection
-        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+        var selectedItem = this.entityTableView.getSelectionModel()
+                                               .getSelectedItem();
 
         if (selectedItem != null)
         {
@@ -246,11 +283,12 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             {
                 CreateEntityWindow(selectedItem);
             }
-            else if (this.currentEntityType == VideoView.class)
+            else if (this.currentEntityType == CommentView.class)
             {
-                CreateEntityWindow(selectedItem);
+                // Default
+                CreateVideoCommentsWindow((CommentView) selectedItem);
             }
-            else if (this.currentEntityType == UserView.class)
+            else if (this.currentEntityType == GroupView.class)
             {
                 CreateEntityWindow(selectedItem);
             }
@@ -258,29 +296,25 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             {
                 CreateEntityWindow(selectedItem);
             }
-            else if (this.currentEntityType == CommentView.class)
+            else if (this.currentEntityType == UserView.class)
             {
-                // Default
-                CreateVideoCommentsWindow((CommentView)selectedItem);
+                CreateEntityWindow(selectedItem);
             }
-            else if (this.currentEntityType == LocalCommentView.class)
-            {
-                // Dialog: Local Comment Dialog
-                ShowModal(new LocalCommentDialogModel((LocalCommentView)selectedItem));
-            }
-            else if (this.currentEntityType == CommentHistoricalView.class)
+            else if (this.currentEntityType == VideoView.class)
             {
                 CreateEntityWindow(selectedItem);
             }
             else
-                throw new IllegalArgumentException("Unhandled entity (context menu):  " + this.currentEntityType.toString());
+                throw new IllegalArgumentException(
+                        "Unhandled entity (context menu):  " + this.currentEntityType.toString());
         }
     }
 
     private void ProcessAddLocalComments()
     {
         // Single Selection
-        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+        var selectedItem = this.entityTableView.getSelectionModel()
+                                               .getSelectedItem();
 
         if (selectedItem != null)
         {
@@ -294,10 +328,12 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             }
         }
     }
+
     private void ProcessViewLocalComments()
     {
         // Single Selection
-        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+        var selectedItem = this.entityTableView.getSelectionModel()
+                                               .getSelectedItem();
 
         if (selectedItem != null)
         {
@@ -308,7 +344,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     private void ProcessAddToGroup()
     {
         // Single Selection
-        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+        var selectedItem = this.entityTableView.getSelectionModel()
+                                               .getSelectedItem();
 
         if (selectedItem != null)
         {
@@ -322,10 +359,12 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             }
         }
     }
+
     private void ProcessRemoveFromGroup()
     {
         // Single Selection
-        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+        var selectedItem = this.entityTableView.getSelectionModel()
+                                               .getSelectedItem();
 
         if (selectedItem != null)
         {
@@ -343,12 +382,13 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     private void ProcessMarkImportant()
     {
         // Single Selection
-        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+        var selectedItem = this.entityTableView.getSelectionModel()
+                                               .getSelectedItem();
 
         if (selectedItem != null)
         {
-            // Online Entity (for selected item)
-            var onlineEntity = this.youtubeEntityService.GetEntity(OnlineEntity.class,selectedItem.GetId());
+/*            // Online Entity (for selected item)
+            var onlineEntity = this.youtubeEntityService.GetEntity(OnlineEntity.class, selectedItem.GetId());
 
             // Mark Important
             onlineEntity.important = true;
@@ -359,60 +399,63 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             ApplicationLog.System()
                           .Info("%1s %2s marked as important")
                           .FormatWith(this.currentEntityShortName, selectedItem.GetName())
-                          .Publish();
+                          .Publish();*/
         }
     }
 
     private void ProcessMarkMalicious()
     {
         // Single Selection
-        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+        var selectedItem = this.entityTableView.getSelectionModel()
+                                               .getSelectedItem();
 
         if (selectedItem != null)
         {
-            // Online Entity (for selected item)
-            var onlineEntity = this.youtubeEntityService.GetEntity(OnlineEntity.class,selectedItem.GetId());
-
-            // Mark Malicious
-            onlineEntity.malicious = true;
-
-            // Add Update
-            this.youtubeEntityService.AddUpdateEntity(onlineEntity);
-
-            ApplicationLog.System()
-                          .Info("%1s %2s marked as malicious")
-                          .FormatWith(this.currentEntityShortName, selectedItem.GetName())
-                          .Publish();
+//            // Online Entity (for selected item)
+//            var onlineEntity = this.youtubeEntityService.GetEntity(OnlineEntity.class, selectedItem.GetId());
+//
+//            // Mark Malicious
+//            onlineEntity.malicious = true;
+//
+//            // Add Update
+//            this.youtubeEntityService.AddUpdateEntity(onlineEntity);
+//
+//            ApplicationLog.System()
+//                          .Info("%1s %2s marked as malicious")
+//                          .FormatWith(this.currentEntityShortName, selectedItem.GetName())
+//                          .Publish();
         }
     }
 
     private void ProcessMarkSuspicious()
     {
         // Single Selection
-        var selectedItem = this.entityTableView.getSelectionModel().getSelectedItem();
+        var selectedItem = this.entityTableView.getSelectionModel()
+                                               .getSelectedItem();
 
         if (selectedItem != null)
         {
-            // Online Entity (for selected item)
-            var onlineEntity = this.youtubeEntityService.GetEntity(OnlineEntity.class,selectedItem.GetId());
-
-            // Mark Suspicious
-            onlineEntity.suspicious = true;
-
-            // Add Update
-            this.youtubeEntityService.AddUpdateEntity(onlineEntity);
-
-            ApplicationLog.System()
-                          .Info("%1s %2s marked as suspicious")
-                          .FormatWith(this.currentEntityShortName, selectedItem.GetName())
-                          .Publish();
+//            // Online Entity (for selected item)
+//            var onlineEntity = this.youtubeEntityService.GetEntity(OnlineEntity.class, selectedItem.GetId());
+//
+//            // Mark Suspicious
+//            onlineEntity.suspicious = true;
+//
+//            // Add Update
+//            this.youtubeEntityService.AddUpdateEntity(onlineEntity);
+//
+//            ApplicationLog.System()
+//                          .Info("%1s %2s marked as suspicious")
+//                          .FormatWith(this.currentEntityShortName, selectedItem.GetName())
+//                          .Publish();
         }
     }
 
     private void ProcessUpdate()
     {
         // TODO: Service Runner Queue
-        for (var item : this.entityTableView.getSelectionModel().getSelectedItems())
+        for (var item : this.entityTableView.getSelectionModel()
+                                            .getSelectedItems())
         {
             // Channel
             if (item.getClass() == ChannelView.class)
@@ -433,13 +476,15 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             }
 
             else
-                throw new  IllegalArgumentException("Unhandled entity type (context menu):  " + this.currentEntityType.toString());
+                throw new IllegalArgumentException(
+                        "Unhandled entity type (context menu):  " + this.currentEntityType.toString());
         }
     }
 
     private void ProcessDelete()
     {
-        for (var item : this.entityTableView.getSelectionModel().getSelectedItems())
+        for (var item : this.entityTableView.getSelectionModel()
+                                            .getSelectedItems())
         {
             // Channel
             if (item.getClass() == ChannelView.class)
@@ -460,33 +505,57 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             }
 
             else
-                throw new  IllegalArgumentException("Unhandled entity type (context menu):  " + this.currentEntityType.toString());
+                throw new IllegalArgumentException(
+                        "Unhandled entity type (context menu):  " + this.currentEntityType.toString());
         }
     }
 
     private void ProcessViewRelatedVideo()
     {
+        var selectedItem = this.entityTableView.getSelectionModel()
+                                               .getSelectedItem();
 
+        if (selectedItem != null)
+        {
+            var comment = (CommentView) selectedItem;
+            var video = this.youtubeEntityService.GetEntity(VideoView.class, comment.videoId);
+
+            CreateEntityWindow(video);
+        }
     }
 
     private void ProcessViewUserComments()
     {
+        var selectedItem = this.entityTableView.getSelectionModel()
+                                               .getSelectedItem();
 
+        if (selectedItem != null)
+        {
+            CreateUserCommentsWindow((CommentView) selectedItem);
+        }
     }
 
     private void ProcessViewCommentHistory()
     {
+        var selectedItem = this.entityTableView.getSelectionModel()
+                                               .getSelectedItem();
 
+        if (selectedItem != null)
+        {
+            CreateCommentTimelineWindow((CommentView) selectedItem);
+        }
     }
 
     private void ProcessViewThreadOnline()
     {
-
+        // CommentView
+        ProcessViewOnline();
     }
 
     private void ProcessViewThreadLocal()
     {
-
+        // CommentView
+        ProcessViewLocal();
     }
 
     private void OnForwardMoreButtonClicked(MouseEvent mouseEvent)
@@ -494,36 +563,40 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         this.pagerModel.SetPageNumber(this.pagerModel.GetPageNumber() + 5);
         this.currentPageText.setText(String.format("%d", this.pagerModel.GetPageNumber()));
 
-        LoadEntityList(this.currentType);
+        Load(this.currentType, true);
     }
+
     private void OnForwardButtonClicked(MouseEvent mouseEvent)
     {
         this.pagerModel.SetPageNumber(this.pagerModel.GetPageNumber() + 1);
         this.currentPageText.setText(String.format("%d", this.pagerModel.GetPageNumber()));
 
-        LoadEntityList(this.currentType);
+        Load(this.currentType, true);
     }
+
     private void OnBackMoreButtonClicked(MouseEvent mouseEvent)
     {
         this.pagerModel.SetPageNumber(this.pagerModel.GetPageNumber() - 5);
         this.currentPageText.setText(String.format("%d", this.pagerModel.GetPageNumber()));
 
-        LoadEntityList(this.currentType);
+        Load(this.currentType, true);
     }
+
     private void OnBackButtonClicked(MouseEvent mouseEvent)
     {
         this.pagerModel.SetPageNumber(this.pagerModel.GetPageNumber() - 1);
         this.currentPageText.setText(String.format("%d", this.pagerModel.GetPageNumber()));
 
-        LoadEntityList(this.currentType);
+        Load(this.currentType, true);
     }
+
     private void OnSearchTextChanged(EntitySearchEvent entitySearchEvent)
     {
         // Reset Pager
         this.pagerModel.Reset();
         this.currentPageText.setText(String.format("%d", this.pagerModel.GetPageNumber()));
 
-        LoadEntityList(this.currentType);
+        Load(this.currentType, true);
     }
 
     /// Sets data model into controller; and applies any code that is required for the
@@ -555,73 +628,56 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         this.searchButton.setGraphic(icon);
     }
 
-    private void LoadEntityList(EntityTreeType treeType)
+    private <T extends YoutubeArchiverViewBase> Class<T> LoadEntityList(EntityTreeType treeType)
     {
         switch (treeType)
         {
-            case Root: break;
+            case Root:
+                return null;
+
             case Channels:
                 ProcessPagedRequest("Channels", ChannelView.class);
-                this.currentEntityShortName = "Channel";
-                break;
+                return (Class<T>) ChannelView.class;
 
             case MyChannels:
                 ProcessPagedRequest("My Channels", ChannelView.class);
-                this.currentEntityShortName = "Channel";
-                break;
+                return (Class<T>) ChannelView.class;
 
             case SubscribedChannels:
                 ProcessPagedRequest("Subscribed Channels", ChannelView.class);
-                this.currentEntityShortName = "Channel";
-                break;
+                return (Class<T>) ChannelView.class;
 
             case Videos:
                 ProcessPagedRequest("Videos", VideoView.class);
-                this.currentEntityShortName = "Video";
-                break;
+                return (Class<T>) VideoView.class;
 
             case MyVideos:
                 ProcessPagedRequest("My Videos", VideoView.class);
-                this.currentEntityShortName = "Video";
-                break;
+                return (Class<T>) VideoView.class;
 
             case SubscribedVideos:
                 ProcessPagedRequest("Subscribed Videos", VideoView.class);
-                this.currentEntityShortName = "Video";
-                break;
+                return (Class<T>) VideoView.class;
 
             case Users:
                 ProcessPagedRequest("Users", UserView.class);
-                this.currentEntityShortName = "User";
-                break;
+                return (Class<T>) UserView.class;
 
             case MyUsers:
-                ProcessPagedRequest("My Users", VideoView.class);
-                this.currentEntityShortName = "User";
-                break;
+                ProcessPagedRequest("My Users", UserView.class);
+                return (Class<T>) UserView.class;
 
             case LiveChats:
                 ProcessPagedRequest("Live Chats", LiveChatView.class);
-                this.currentEntityShortName = "LiveChat";
-                break;
+                return (Class<T>) LiveChatView.class;
 
             case Comments:
                 ProcessPagedRequest("Comments", CommentView.class);
-                this.currentEntityShortName = "Comment";
-                break;
+                return (Class<T>) CommentView.class;
 
-            case CommentsHistory:
-                ProcessPagedRequest("Comments (history)", CommentHistoricalView.class);
-                this.currentEntityShortName = "Comment (history)";
-                break;
-
-            case CommentsLocal:
-                ProcessPagedRequest("Comments (local)", LocalCommentView.class);
-                this.currentEntityShortName = "Comment (local)";
-                break;
+            default:
+                throw new IllegalArgumentException("Unhandled entity tree type (context menu):  " + treeType.toString());
         }
-
-
     }
 
     private <T extends YoutubeArchiverViewBase> void ProcessPagedRequest(String searchHeader, Class<T> entityType)
@@ -638,9 +694,8 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
             this.searchLabel.setText(searchHeader);
             this.searchStatusLabel.setText(FormatSearchResult(result));
-            this.textFilter.setLimits(1,result.pageSize);
+            this.textFilter.setLimits(1, result.pageSize);
             this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
-            this.currentEntityType = entityType;
         }
     }
 
@@ -655,7 +710,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             firstResult = (result.pageIndex * result.pageSize) + 1;
             lastResult = Math.clamp(firstResult + result.pageSize - 1, firstResult, result.totalSearchEntityCount);
 
-            var searchResults = "Search Results (" + firstResult + " - " +  lastResult + " of " +  result.totalSearchEntityCount + " of " + result.totalEntityCount + ")";
+            var searchResults = "Search Results (" + firstResult + " - " + lastResult + " of " + result.totalSearchEntityCount + " of " + result.totalEntityCount + ")";
             var pageText = "Page (" + (result.pageIndex + 1) + " of " + result.totalSearchPageCount + ")";
 
             return searchResults + " " + pageText;
@@ -676,68 +731,71 @@ public class EntityListController implements IYoutubeArchiverController<Object>
             var serializer = new SearchFilterInputDeserializer();
             var searchModel = serializer.Deserialize(filterText, type);
 
-            return new EntityPagedRequest<T>(type, searchModel, this.pagerModel.GetPageNumber(), this.pagerModel.GetPageSize());
+            return new EntityPagedRequest<T>(type, searchModel, this.pagerModel.GetPageNumber(),
+                                             this.pagerModel.GetPageSize());
         }
         catch (Exception ex)
         {
-            ApplicationLog.System().Trace("Error deserializing search filter text:  " + ex.getMessage()).Publish();
+            ApplicationLog.System()
+                          .Trace("Error deserializing search filter text:  " + ex.getMessage())
+                          .Publish();
             return null;
         }
     }
 
-    private void CreateListColumns(EntityTreeType treeType)
+    // Primary Load Method for the TableView
+    private void Load(EntityTreeType treeType, boolean forceReload)
     {
-        if (this.currentType == treeType)
+        if (this.currentType == treeType && !forceReload)
             return;
 
-        // Update Current Type
-        this.currentType = treeType;
+        // Initialize Table
+        if (CreateListColumns(treeType))
+        {
+            this.currentEntityType = LoadEntityList(treeType);
+            this.currentType = treeType;
+        }
+    }
 
+    private boolean CreateListColumns(EntityTreeType treeType)
+    {
         switch (treeType)
         {
             case Root:
-                return;
+                return false;
 
             case Channels:
             case MyChannels:
             case SubscribedChannels:
             {
                 CreateTableColumns(ChannelView.class);
-                break;
+                return true;
             }
             case Videos:
             case MyVideos:
             case SubscribedVideos:
             {
                 CreateTableColumns(VideoView.class);
-                break;
+                return true;
             }
             case Users:
             case MyUsers:
             {
                 CreateTableColumns(UserView.class);
-                break;
+                return true;
             }
             case LiveChats:
             {
                 CreateTableColumns(LiveChatView.class);
-                break;
+                return true;
             }
             case Comments:
             {
                 CreateTableColumns(CommentView.class);
-                break;
+                return true;
             }
-            case CommentsHistory:
-            {
-                CreateTableColumns(CommentHistoricalView.class);
-                break;
-            }
-            case CommentsLocal:
-            {
-                CreateTableColumns(LocalCommentView.class);
-                break;
-            }
+            default:
+                throw new IllegalArgumentException("Unknown tree type: " + treeType);
         }
     }
 
@@ -874,12 +932,6 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 //            EventAggregator.GetEvent(LoadUserRequestEvent.class)
 //                           .Publish(payload);
         }
-
-        // Comment Historical (timeline)
-        else if (entity.getClass() == CommentHistoricalView.class)
-        {
-
-        }
         else
             throw new IllegalArgumentException("Unhandled entity type: " + entity.getClass());
     }
@@ -901,6 +953,10 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     private void CreateLocalCommentsWindow(YoutubeArchiverEntityBase entity)
     {
         // Create window for all comments related to this entity
+    }
+    private void CreateCommentTimelineWindow(CommentView comment)
+    {
+
     }
 
     private void ShowModal(DialogModelBase model)

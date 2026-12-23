@@ -27,25 +27,6 @@ public class CommentModel
     // Field(s) have been modified
     public final SimpleBooleanProperty isDirty;
 
-    public CommentModel(LocalComment data, TrackedEntity trackedEntity)
-    {
-        this.parent = null;
-        this.children = new ArrayList<>();
-
-        this.id = new ReadOnlyStringWrapper(data.GetId());
-        this.text = new SimpleStringProperty(data.text);
-
-        this.dateCreated = new ReadOnlyObjectWrapper<Instant>(trackedEntity.dateCreated);
-        this.dateModified = new SimpleObjectProperty<Instant>(trackedEntity.dateModified);
-        //this.dateDeletedOnline = new ReadOnlyObjectWrapper<Instant>(null);
-        //this.isSuspicious = new  SimpleBooleanProperty(data.getTrackedentity().getsus);
-        //this.isMalicious = new  SimpleBooleanProperty(data.getMalicious());
-        this.isApiCreated = new  ReadOnlyBooleanWrapper(false);
-        this.isLocal = new  ReadOnlyBooleanWrapper(true);
-
-        this.isDirty = new  SimpleBooleanProperty(false);
-    }
-
     public CommentModel(CommentView data)
     {
         this.parent = null;
@@ -59,7 +40,7 @@ public class CommentModel
         //this.dateDeletedOnline = new ReadOnlyObjectWrapper<Instant>(data.getDateDeletedOnline());
         //this.isSuspicious = new  SimpleBooleanProperty(false);
         //this.isMalicious = new  SimpleBooleanProperty(false);
-        this.isApiCreated = new  ReadOnlyBooleanWrapper(data.getApiCreated());
+        this.isApiCreated = new  ReadOnlyBooleanWrapper(false);
         this.isLocal = new  ReadOnlyBooleanWrapper(false);
 
         this.isDirty = new  SimpleBooleanProperty(false);

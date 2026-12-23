@@ -1,5 +1,6 @@
 package com.youtubearchiver.youtubearchiver.utility;
 
+import YoutubeArchiverDatabase.DatabaseModel.*;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -14,6 +15,27 @@ import org.kordamp.ikonli.javafx.FontIcon;
 public class FXHeaderFactory
 {
     public static final int MaxHeaderLength = 30;
+
+    public static <T extends YoutubeArchiverViewBase> String GetEntityShortName(Class<T> entityType)
+    {
+        if (entityType == ChannelView.class)
+            return "Channel";
+
+        else if (entityType == VideoView.class)
+            return "Video";
+
+        else if (entityType == UserView.class)
+            return "User";
+
+        else if (entityType == LiveChatView.class)
+            return "Live Chat";
+
+        else if (entityType == CommentView.class)
+            return "Comment";
+
+        else
+            throw new IllegalArgumentException("Unhandled entity type: " + entityType);
+    }
 
     public static MenuItem CreateMenuItem(String title, FontAwesome glyph)
     {

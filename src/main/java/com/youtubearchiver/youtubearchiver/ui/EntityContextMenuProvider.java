@@ -3,10 +3,12 @@ package com.youtubearchiver.youtubearchiver.ui;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
 import javafx.event.ActionEvent;
 import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -39,28 +41,76 @@ public class EntityContextMenuProvider
         // Add separators between sections
         var lastSection = EntityContextMenuSection.Main;
 
-        for (var enumValue : EntityContextMenuAction.values())
+        for (var enumValue : Arrays.stream(EntityContextMenuAction.values())
+                                   .sorted((x, y) ->
+                                   {
+                                        return Integer.compare(x.getValue(), y.getValue());
+
+                                   }).toList())
         {
-            if (!enumValue.hasOption(entityType, enumValue, singleSelection))
+            // Has Option
+            if (!enumValue.hasOption(entityType, singleSelection))
                 continue;
 
             var menuItem = new MenuItem(enumValue.getName(entityType));
 
             // FontIcon:  Entity Type + Action
-            menuItem.setGraphic(enumValue.getIcon(entityType,enumValue));
+            menuItem.setGraphic(enumValue.getIcon(entityType));
 
             // Event
             menuItem.setOnAction(this::OnMenuItemAction);
             menuItem.setUserData(enumValue);
 
-            // Separator
-            if (lastSection != enumValue.getSection(enumValue))
-            {
-                menu.getItems().add(new SeparatorMenuItem());
-                lastSection = enumValue.getSection(enumValue);
-            }
+            // Has (Menu) Section
+            var menuSection = enumValue.getSection();
 
-            menu.getItems().add(menuItem);
+            // Menu Group
+            if (menuSection.hasGrouping())
+            {
+                var menuGroup = menu.getItems()
+                                    .stream()
+                                    .filter(item -> item.getText() != null && item.getText().equals(menuSection.getGroupName()))
+                                    .findFirst();
+
+                // New Group
+                if (menuGroup.isEmpty())
+                {
+                    var newMenuGroup = new Menu(menuSection.getGroupName());
+
+                    // Separator
+                    if (!menu.getItems().isEmpty())
+                        menu.getItems().add(new SeparatorMenuItem());
+
+                    menu.getItems().add(newMenuGroup);
+
+                    // New Group -> Menu Item
+                    newMenuGroup.getItems().add(menuItem);
+
+                    // Next Section
+                    lastSection = menuSection;
+                }
+
+                // Existing Group
+                else
+                {
+                    ((Menu)menuGroup.get()).getItems().add(menuItem);
+                }
+            }
+            else
+            {
+                // Next Section
+                if (lastSection != menuSection)
+                {
+                    // Separator
+                    if (!menu.getItems().isEmpty())
+                        menu.getItems().add(new SeparatorMenuItem());
+
+                    // Next Section
+                    lastSection = menuSection;
+                }
+
+                menu.getItems().add(menuItem);
+            }
         }
     }
 

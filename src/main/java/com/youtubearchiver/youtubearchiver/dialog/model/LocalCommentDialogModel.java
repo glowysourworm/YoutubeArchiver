@@ -1,16 +1,15 @@
 package com.youtubearchiver.youtubearchiver.dialog.model;
 
-import YoutubeArchiverDatabase.DatabaseModel.LocalCommentView;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 
 public class LocalCommentDialogModel extends DialogModelBase
 {
-    public final LocalCommentView entity;
+    public final String comment;
 
-    public LocalCommentDialogModel(LocalCommentView entity)
+    public LocalCommentDialogModel(String comment, String title)
     {
-        super(ApplicationViewNames.LocalCommentDialogView, "Local Comment:  " + entity.GetName(), "");
+        super(ApplicationViewNames.LocalCommentDialogView, title, "");
 
-        this.entity = entity;
+        this.comment = comment;
     }
 }

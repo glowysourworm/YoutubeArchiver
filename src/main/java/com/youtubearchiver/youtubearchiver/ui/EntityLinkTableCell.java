@@ -69,7 +69,7 @@ public class EntityLinkTableCell extends TableCell<YoutubeArchiverViewBase, Yout
             this.youtubeIcon.setVisible(true);
 
             // API:  (toggle google glyph)
-            this.googleIcon.setVisible(item.getApiCreated());
+            //this.googleIcon.setVisible(item.getApiCreated());
 
             // Set Graphic
             setGraphic(this.grid);

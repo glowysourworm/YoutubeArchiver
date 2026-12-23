@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.ui.customControl;
 
 import YoutubeArchiverDatabase.DatabaseModel.Language;
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Utility.ApplicationData;
 import com.youtubearchiver.youtubearchiver.IocContainer;
@@ -23,11 +23,11 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /// Custom control (with its own FXML) that loads and edits a ServiceRunner object in an AnchorPane
-public class ServiceRunnerControl extends AnchorPane implements ICustomControl<ServiceRunner>
+public class ServiceRunnerControl extends AnchorPane implements ICustomControl<ServiceRunnerVideo>
 {
     // Readonly Services
     private YoutubeEntityService youtubeEntityService;
-    private ServiceRunner model;
+    private ServiceRunnerVideo model;
 
     @FXML DurationPicker attemptFrequency;
     @FXML NumberSpinner attemptRetryLimit;
@@ -78,7 +78,7 @@ public class ServiceRunnerControl extends AnchorPane implements ICustomControl<S
     }
 
     @Override
-    public void Initialize(ServiceRunner model)
+    public void Initialize(ServiceRunnerVideo model)
     {
         this.model = model;
 

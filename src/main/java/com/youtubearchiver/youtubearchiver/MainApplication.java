@@ -1,11 +1,9 @@
 package com.youtubearchiver.youtubearchiver;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerType;
 import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
-import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerTypes;
 import YoutubeArchiverDatabase.Service.*;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
@@ -143,25 +141,6 @@ public class MainApplication extends Application
         this.youtubeDownloaderService.Initialize(this.configuration);
         this.youtubeEntityService.Initialize(this.configuration);
         this.youtubeArchiverService.Initialize(this.configuration);
-
-        // Service Runner Defaults
-        var serviceRunnerTypes = this.youtubeEntityService.GetEntities(ServiceRunnerType.class);
-
-        var videoRunnerType = serviceRunnerTypes.stream().filter(item -> item.name.equals(ServiceRunnerTypes.Video.getName())).findFirst();
-        var channelRunnerType = serviceRunnerTypes.stream().filter(item -> item.name.equals(ServiceRunnerTypes.Channel.getName())).findFirst();
-
-        if (videoRunnerType.isEmpty() ||
-            channelRunnerType.isEmpty())
-        {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Initialization Error:  Service Runner Types invalid. Please check database was installed properly.");
-
-            System.exit(1);
-        }
-
-        // Service Runner Defaults:  Type IDs Initialized
-        this.configuration.defaultVideoRunner.serviceRunnerTypeId = videoRunnerType.get().id;
-        this.configuration.defaultChannelRunner.serviceRunnerTypeId = channelRunnerType.get().id;
 
         // Initialize Main Stage -> Show Main Stage
         if (!this.mainUIService.InitializeMainStage())

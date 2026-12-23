@@ -2,8 +2,11 @@ package com.youtubearchiver.youtubearchiver.ui;
 
 import YoutubeArchiverDatabase.DatabaseModel.*;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationIconFactory;
+import com.youtubearchiver.youtubearchiver.utility.FXHeaderFactory;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
+
+import java.util.HashMap;
 
 public enum EntityContextMenuAction
 {
@@ -35,6 +38,17 @@ public enum EntityContextMenuAction
     Delete(15);
 
     private final int value;
+    private static final HashMap<Integer, EntityContextMenuAction> valueMap;
+
+    static
+    {
+        valueMap = new HashMap<>();
+
+        for (var item : EntityContextMenuAction.values())
+        {
+            valueMap.put(item.value, item);
+        }
+    }
 
     private EntityContextMenuAction(int value)
     {
@@ -50,8 +64,8 @@ public enum EntityContextMenuAction
     {
         switch (this.value)
         {
-            case 0: return String.format("View %s", entityType.getSimpleName());
-            case 1: return String.format("View %s (online)", entityType.getSimpleName());
+            case 0: return String.format("View %s", FXHeaderFactory.GetEntityShortName(entityType));
+            case 1: return String.format("View %s (online)",  FXHeaderFactory.GetEntityShortName(entityType));
             case 2: return "View Thread (local)";
             case 3: return "View Thread (online)";
             case 4: return "View Comment History";
@@ -73,29 +87,30 @@ public enum EntityContextMenuAction
 
     /// Returns true if the context menu should have the provided option given the input parameters
     /// @param entityType Type of entity
-    /// @param action The action
     /// @param singleSelection Single / Multiple number of selected items from the collection's view
-    public <T extends YoutubeArchiverViewBase> boolean hasOption(Class<T> entityType, EntityContextMenuAction action, boolean singleSelection)
+    public <T extends YoutubeArchiverViewBase> boolean hasOption(Class<T> entityType, boolean singleSelection)
     {
+        EntityContextMenuAction action = valueMap.get(this.value);
+
         switch (action)
         {
             case ViewLocal:
                 return singleSelection;
             case ViewOnline:
-                return singleSelection && (entityType != UserView.class && entityType != CommentHistoricalView.class && entityType != LocalCommentView.class);
+                return singleSelection && (entityType != UserView.class);
             case Update:
-                return (entityType != UserView.class && entityType != CommentHistoricalView.class && entityType != LocalCommentView.class);
+                return (entityType != UserView.class);
             case ViewLocalComments:
             case AddLocalComments:
-                return singleSelection && (entityType != CommentHistoricalView.class && entityType != LocalCommentView.class);
+                return singleSelection;
             case AddToGroup:
             case RemoveFromGroup:
             case MarkSuspicious:
             case MarkMalicious:
-                return (entityType != CommentHistoricalView.class && entityType != LocalCommentView.class);
+                return true;
             case MarkImportant:
             case Delete:
-                return (entityType != CommentHistoricalView.class);
+                return true;
 
             case ViewThreadLocal:
             case ViewThreadOnline:
@@ -107,8 +122,10 @@ public enum EntityContextMenuAction
                 throw new IllegalArgumentException("Unhandled entity context menu action type:  " + action.toString());
         }
     }
-    public <T extends YoutubeArchiverViewBase> FontIcon getIcon(Class<T> entityType, EntityContextMenuAction action)
+    public <T extends YoutubeArchiverViewBase> FontIcon getIcon(Class<T> entityType)
     {
+        EntityContextMenuAction action =  valueMap.get(this.value);
+
         switch (action)
         {
             case ViewLocal:
@@ -118,7 +135,7 @@ public enum EntityContextMenuAction
                 return new FontIcon(FontAwesome.REFRESH);
             case ViewLocalComments:
             case AddLocalComments:
-                return ApplicationIconFactory.GetFontIcon(LocalCommentView.class);
+                return ApplicationIconFactory.GetFontIcon(CommentView.class);
             case AddToGroup:
             case RemoveFromGroup:
                 return new FontIcon(FontAwesome.GROUP);
@@ -141,8 +158,10 @@ public enum EntityContextMenuAction
                 throw new IllegalArgumentException("Unhandled entity context menu action type:  " + action.toString());
         }
     }
-    public EntityContextMenuSection getSection(EntityContextMenuAction action)
+    public EntityContextMenuSection getSection()
     {
+        EntityContextMenuAction action =  valueMap.get(this.value);
+
         switch (action)
         {
             case ViewLocal:

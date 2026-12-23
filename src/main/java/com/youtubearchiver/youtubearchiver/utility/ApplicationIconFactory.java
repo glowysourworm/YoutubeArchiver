@@ -30,14 +30,6 @@ public class ApplicationIconFactory
         {
             result = new FontIcon(FontAwesome.COMMENT_O);
         }
-        else if (entityType == CommentHistoricalView.class)
-        {
-            result = new FontIcon(FontAwesome.COMMENTING_O);
-        }
-        else if (entityType == LocalCommentView.class)
-        {
-            result = new FontIcon(FontAwesome.FILE_O);
-        }
         else
             throw new IllegalArgumentException("Unhandled entity type: " + entityType.getSimpleName());
 

@@ -65,8 +65,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
     TreeItem<EntityTreeCellData> usersOwnedItem;
     TreeItem<EntityTreeCellData> liveChatsItem;
     TreeItem<EntityTreeCellData> commentsItem;
-    TreeItem<EntityTreeCellData> commentHistoryItem;
-    TreeItem<EntityTreeCellData> localCommentsItem;
 
     @IocConstructor
     public EntityController(YoutubeArchiverConfiguration configuration,
@@ -99,8 +97,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
         this.usersOwnedItem = new TreeItem<>(new EntityTreeCellData("My Users", EntityTreeType.MyUsers, FontAwesome.USER, FontAwesome.USER));
         this.liveChatsItem = new TreeItem<>(new EntityTreeCellData("Live Chats", EntityTreeType.LiveChats, FontAwesome.COMMENTS, FontAwesome.COMMENTS));
         this.commentsItem = new TreeItem<>(new EntityTreeCellData("Comments", EntityTreeType.Comments, FontAwesome.COMMENT, FontAwesome.COMMENT));
-        this.commentHistoryItem = new TreeItem<>(new EntityTreeCellData("Comments (history)", EntityTreeType.CommentsHistory, FontAwesome.COMMENT_O, FontAwesome.COMMENT_O));
-        this.localCommentsItem = new TreeItem<>(new EntityTreeCellData("Comments (local)", EntityTreeType.CommentsLocal, FontAwesome.FILE, FontAwesome.FILE));
 
         // Event Aggregator
         this.videoCompleteToken = EventAggregator.GetEvent(ServiceRunnerVideoCompleteEvent.class)
@@ -143,8 +139,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
         // Live Chats, Comments, Comments (History), Comments (local)
         this.rootItem.getChildren().add(this.liveChatsItem);
         this.rootItem.getChildren().add(this.commentsItem);
-        this.rootItem.getChildren().add(this.commentHistoryItem);
-        this.rootItem.getChildren().add(this.localCommentsItem);
 
         // UI Settings
         this.rootItem.setExpanded(true);
@@ -275,14 +269,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
             case Comments:
                 tables.add(YoutubeComment.class.getSimpleName());
-            break;
-
-            case CommentsHistory:
-                tables.add(YoutubeCommentHistorical.class.getSimpleName());
-            break;
-
-            case CommentsLocal:
-                tables.add(LocalComment.class.getSimpleName());
             break;
 
             default:
@@ -433,8 +419,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
         var userCount = this.youtubeEntityService.GetEntityCount(YoutubeUser.class);
         var liveChatCount = this.youtubeEntityService.GetEntityCount(YoutubeChat.class);
         var commentCount = this.youtubeEntityService.GetEntityCount(YoutubeComment.class);
-        var commentHistoricalCount = this.youtubeEntityService.GetEntityCount(YoutubeCommentHistorical.class);
-        var commentLocalCount = this.youtubeEntityService.GetEntityCount(LocalComment.class);
 
         this.channelsItem.getValue().countTotal = channelCount;
         this.channelsOwnedItem.getValue().countTotal = channelOwnedCount;
@@ -445,8 +429,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
         this.usersItem.getValue().countTotal = userCount;
         this.liveChatsItem.getValue().countTotal = liveChatCount;
         this.commentsItem.getValue().countTotal = commentCount;
-        this.commentHistoryItem.getValue().countTotal = commentHistoricalCount;
-        this.localCommentsItem.getValue().countTotal = commentLocalCount;
 
 
         // Total
@@ -454,9 +436,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
                 videoCount +
                 userCount +
                 liveChatCount +
-                commentCount +
-                commentHistoricalCount +
-                commentLocalCount;
+                commentCount;
 
         // JavaFX Refresh:  TODO: Unsure what their model is for "refreshing" since there were not many
         //                  TODO: methods on Scene, or Stage for refreshing...

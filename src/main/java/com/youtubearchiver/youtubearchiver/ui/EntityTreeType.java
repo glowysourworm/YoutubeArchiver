@@ -35,11 +35,5 @@ public enum EntityTreeType
     LiveChats,
 
     /// Comments: Mark As Read, Total Data Usage (disk space)
-    Comments,
-
-    /// Comments History: Mark As Read, Total Data Usage (disk space)
-    CommentsHistory,
-
-    /// Comments Local: Mark As Read, Total Data Usage (disk space)
-    CommentsLocal
+    Comments
 }

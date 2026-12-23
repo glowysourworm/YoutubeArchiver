@@ -1,13 +1,13 @@
 package com.youtubearchiver.youtubearchiver.dialog.model;
 
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunner;
+import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 
 public class ServiceRunnerDialogModel extends DialogModelBase
 {
-    public final ServiceRunner serviceRunner;
+    public final ServiceRunnerVideo serviceRunner;
 
-    public ServiceRunnerDialogModel(String title, ServiceRunner serviceRunner)
+    public ServiceRunnerDialogModel(String title, ServiceRunnerVideo serviceRunner)
     {
         super(ApplicationViewNames.ServiceRunnerControlView, title, "");
 

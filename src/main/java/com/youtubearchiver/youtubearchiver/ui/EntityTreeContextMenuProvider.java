@@ -80,12 +80,6 @@ public class EntityTreeContextMenuProvider
             case Comments:
                 //menu.getItems().addAll(CreateMenuItem("Disk Usage (database)",entityTreeType,  FontAwesome.COMMENT, EntityTreeContextMenuAction.DatabaseDiskUsage));
                 break;
-            case CommentsHistory:
-                //menu.getItems().addAll(CreateMenuItem("Disk Usage (database)",entityTreeType,  FontAwesome.COMMENT_O, EntityTreeContextMenuAction.DatabaseDiskUsage));
-                break;
-            case CommentsLocal:
-                //menu.getItems().addAll(CreateMenuItem("Disk Usage (database)", entityTreeType, FontAwesome.FILE, EntityTreeContextMenuAction.DatabaseDiskUsage));
-                break;
 
             default:
                 throw new IllegalStateException("Unhandled entity type: " + entityTreeType);

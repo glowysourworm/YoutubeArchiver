@@ -116,7 +116,7 @@ public class VideoDetailsController implements IYoutubeArchiverController<VideoV
         this.videoFormatExtension.setText(video.formatExtension);
 
         // Record Fields
-        this.videoApiCreatedCB.setSelected(video.getApiCreated());
+        this.videoApiCreatedCB.setSelected(false);
         this.videoImportantCB.setSelected(video.getImportant());
         this.videoSuspiciousCB.setSelected(video.getSuspicious());
         this.videoMaliciousCB.setSelected(video.getMalicious());
