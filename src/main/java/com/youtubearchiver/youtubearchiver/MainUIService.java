@@ -20,6 +20,7 @@ import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 import javafx.application.Platform;
 import javafx.beans.Observable;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Cursor;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.layout.HeaderBar;
@@ -279,6 +280,7 @@ public class MainUIService
 
     public void DisableUI()
     {
+        this.mainStage.getScene().setCursor(Cursor.WAIT);
         this.mainStage.getScene().getRoot().setDisable(true);
 
         for (var stage : this.entityStages.values())
@@ -288,6 +290,7 @@ public class MainUIService
     }
     public void EnableUI()
     {
+        this.mainStage.getScene().setCursor(Cursor.DEFAULT);
         this.mainStage.getScene().getRoot().setDisable(false);
 
         for (var stage : this.entityStages.values())

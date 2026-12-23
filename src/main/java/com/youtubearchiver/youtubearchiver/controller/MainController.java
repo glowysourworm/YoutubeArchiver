@@ -87,13 +87,14 @@ public class MainController implements IYoutubeArchiverController<Object>, IYout
     public void InitializeSnapFX(final SnapFX snapFX)
     {
         // SnapFX Docking
-        this.entityNode = new DockNode(this.entityView, "Database (local)");
         this.entityListNode = new DockNode(this.entityListView, "Search");
+        this.entityNode = new DockNode(this.entityView, "Database (local)");
         this.systemOutputNode = new DockNode(this.systemOutputView, "System");
 
-        snapFX.getDockGraph().setRoot(this.entityNode);
-        snapFX.getDockGraph().dock(this.systemOutputNode, this.entityNode, DockPosition.BOTTOM);
-        snapFX.getDockGraph().dock(this.entityListNode, this.entityNode, DockPosition.RIGHT);
+        // Make entity list the primary root (seems to take up most width)
+        snapFX.getDockGraph().setRoot(this.entityListNode);
+        snapFX.getDockGraph().dock(this.systemOutputNode, this.entityListNode, DockPosition.BOTTOM);
+        snapFX.getDockGraph().dock(this.entityNode, this.entityListNode, DockPosition.LEFT);
 
         snapFX.setDropVisualizationMode(DockDropVisualizationMode.DEFAULT);
 

@@ -9,6 +9,7 @@ import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Service.YoutubeGoogleService;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import com.youtubearchiver.youtubearchiver.MainUIService;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfirmationDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogModelBase;
 import com.youtubearchiver.youtubearchiver.dialog.model.DiskUsageDialogModel;
@@ -20,6 +21,7 @@ import com.youtubearchiver.youtubearchiver.event.ServiceRunnerVideoCompleteEvent
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.ui.*;
+import com.youtubearchiver.youtubearchiver.utility.FXTaskHelper;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.TreeItem;
@@ -40,6 +42,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
     private final YoutubeGoogleService youtubeGoogleService;
     private final DialogService dialogService;
     private final DialogSequenceService dialogSequenceService;
+    private final MainUIService mainUIService;
 
     // Context Menu Provider
     private final EntityTreeContextMenuProvider contextMenuProvider;
@@ -72,7 +75,8 @@ public class EntityController implements IYoutubeArchiverController<Object>
                             DialogSequenceService dialogSequenceService,
                             YoutubeArchiverService youtubeArchiverService,
                             YoutubeGoogleService youtubeGoogleService,
-                            YoutubeEntityService youtubeEntityService)
+                            YoutubeEntityService youtubeEntityService,
+                            MainUIService mainUIService)
     {
         this.configuration = configuration;
         this.dialogService = dialogService;
@@ -80,6 +84,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
         this.youtubeArchiverService = youtubeArchiverService;
         this.youtubeGoogleService = youtubeGoogleService;
         this.youtubeEntityService = youtubeEntityService;
+        this.mainUIService = mainUIService;
 
         // Context Menu Provider
         this.contextMenuProvider = new EntityTreeContextMenuProvider();
@@ -299,17 +304,30 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
     private void GetSubscribedChannels()
     {
-        // Google API (check configuration)
-        if (!this.youtubeGoogleService.IsInitialized())
-        {
-            this.dialogService.ShowAlert("Youtube Google API not configured. Please check configuration and that you have a valid API key from Google. (See help for details)");
-            return;
-        }
-
         // TODO:  Make this an async service in YoutubeArchiverService
 
-        var channels = this.youtubeGoogleService.GetMyChannels();
+        this.mainUIService.DisableUI();
 
+        FXTaskHelper.RunAsync(this::Success,
+                              this::Error,
+                              this.youtubeGoogleService::GetMyChannels,
+                              this::ApplyGoogleChannels);
+    }
+
+    private void Success()
+    {
+        // -> Re-Initialize
+        InitializeEntityData();
+
+        this.mainUIService.EnableUI();
+    }
+    private void Error(Throwable e)
+    {
+        this.mainUIService.EnableUI();
+    }
+
+    private void ApplyGoogleChannels(List<ChannelView> channels)
+    {
         for (var channel : channels)
         {
             var youtubeChannel = YoutubeEntityMapper.CreateNew(channel.id,
@@ -319,14 +337,13 @@ public class EntityController implements IYoutubeArchiverController<Object>
                                                                channel.bannerURL,
                                                                channel.subscribed,
                                                                channel.verified,
+                                                               channel.owned,
                                                                channel.followerCount);
 
             this.youtubeEntityService.AddUpdateEntity(youtubeChannel);
         }
-
-        // -> Re-Initialize
-        InitializeEntityData();
     }
+
 
     private void GetChannel() throws IllegalStateException
     {

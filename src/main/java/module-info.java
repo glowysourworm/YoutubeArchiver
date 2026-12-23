@@ -34,6 +34,7 @@ module com.youtubearchiver.youtubearchiver
     requires org.snapfx;
     requires jdk.javadoc;
     requires jdk.jfr;
+    requires org.apache.httpcomponents.httpclient;
 
     exports com.youtubearchiver.youtubearchiver;
     exports com.youtubearchiver.youtubearchiver.model;
