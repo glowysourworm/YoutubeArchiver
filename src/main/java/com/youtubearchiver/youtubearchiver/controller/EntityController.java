@@ -2,9 +2,10 @@ package com.youtubearchiver.youtubearchiver.controller;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.DatabaseModel.*;
+import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
+import YoutubeArchiverDatabase.Event.DatabaseChangedEventData;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
-import YoutubeArchiverDatabase.Service.YoutubeEntityMapper;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Service.YoutubeGoogleService;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
@@ -23,7 +24,6 @@ import com.youtubearchiver.youtubearchiver.event.eventModel.EntityTreeCountResul
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.ui.entity.*;
-import com.youtubearchiver.youtubearchiver.utility.FXTaskHelper;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.TreeItem;
@@ -52,6 +52,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
     @FXML TreeView<EntityTreeCellData> entityTreeView;
 
     // Event Aggregator
+    String databaseChangedToken;
     String videoCompleteToken;
     String channelCompleteToken;
     String treeCountCompleteToken;
@@ -106,6 +107,11 @@ public class EntityController implements IYoutubeArchiverController<Object>
         this.commentsItem = new TreeItem<>(EntityTreeCellData.From(CommentView.class, EntityTreeType.Comments));
 
         // Event Aggregator
+        this.databaseChangedToken = EventAggregator.GetEvent(DatabaseChangedEvent.class)
+                                                   .Subscribe(result ->
+        {
+           Platform.runLater(() -> this.OnDatabaseChanged(result));
+        });
         this.videoCompleteToken = EventAggregator.GetEvent(ServiceRunnerVideoCompleteEvent.class)
                                                  .Subscribe(result ->
         {
@@ -116,8 +122,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
         {
             Platform.runLater(() -> this.OnServiceRunnerChannelComplete(result));
         });
-
-        // -> Notify
         this.treeCountCompleteToken = EventAggregator.GetEvent(LoadEntityTreeCountCompletedEvent.class)
                                                      .Subscribe(result ->
         {
@@ -313,46 +317,9 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
     private void GetSubscribedChannels()
     {
-        // TODO:  Make this an async service in YoutubeArchiverService
-
-        this.mainUIService.DisableUI();
-
-        FXTaskHelper.RunAsync(this::Success,
-                              this::Error,
-                              this.youtubeGoogleService::GetMyChannels,
-                              this::ApplyGoogleChannels);
+        // -> Youtube Archiver Service (Google API) (async)
+        this.youtubeArchiverService.GoogleAPI_GetSubscribedChannels();
     }
-
-    private void Success()
-    {
-        // -> Re-Initialize
-        InitializeEntityData();
-
-        this.mainUIService.EnableUI();
-    }
-    private void Error(Throwable e)
-    {
-        this.mainUIService.EnableUI();
-    }
-
-    private void ApplyGoogleChannels(List<ChannelView> channels)
-    {
-        for (var channel : channels)
-        {
-            var youtubeChannel = YoutubeEntityMapper.CreateNew(channel.id,
-                                                               channel.title,
-                                                               channel.description,
-                                                               channel.thumbnailURL,
-                                                               channel.bannerURL,
-                                                               channel.subscribed,
-                                                               channel.verified,
-                                                               channel.owned,
-                                                               channel.followerCount);
-
-            this.youtubeEntityService.AddUpdateEntity(youtubeChannel);
-        }
-    }
-
 
     private void GetChannel() throws IllegalStateException
     {
@@ -422,6 +389,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
         InitializeEntityData();
     }
 
+    // Send Load Entity List (event)
     private void OnTreeViewSingleClick(TreeItem<EntityTreeCellData> treeItem)
     {
         // Some fidgety clicking will produce a null tree item
@@ -431,6 +399,16 @@ public class EntityController implements IYoutubeArchiverController<Object>
         // -> Load Entity List
         EventAggregator.GetEvent(LoadEntityListEvent.class)
                        .Publish(treeItem.getValue().treeType);
+    }
+
+    // <- Database Changed Event
+    private void OnDatabaseChanged(DatabaseChangedEventData event)
+    {
+        // Re-Initialize Entity Tree
+        if (event.result.GetChangesMade())
+        {
+            InitializeEntityData();
+        }
     }
 
     // Runs query for initial data for the entity tree
@@ -450,10 +428,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
         this.youtubeArchiverService.GetEntityTreeCountModel(this.usersOwnedItem.getValue());
         this.youtubeArchiverService.GetEntityTreeCountModel(this.liveChatsItem.getValue());
         this.youtubeArchiverService.GetEntityTreeCountModel(this.commentsItem.getValue());
-
-        // JavaFX Refresh:  TODO: Unsure what their model is for "refreshing" since there were not many
-        //                  TODO: methods on Scene, or Stage for refreshing...
-        this.entityTreeView.refresh();
     }
 
     // <- Youtube Archiver Service (via EventAggregator)

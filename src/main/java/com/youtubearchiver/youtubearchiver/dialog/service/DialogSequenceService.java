@@ -1,6 +1,8 @@
 package com.youtubearchiver.youtubearchiver.dialog.service;
 
+import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
 import YoutubeArchiverDatabase.DatabaseModel.VideoView;
+import YoutubeArchiverDatabase.Model.SearchFilterModel;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Utility.YoutubeUrlParser;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
@@ -68,7 +70,7 @@ public class DialogSequenceService
                 return new DialogSequenceResult<>(false, null);
 
             // Check Existing Channel
-            var existingChannel = this.youtubeEntityService.GetChannelByName(channelName);
+            var existingChannel = this.youtubeEntityService.GetEntityWhere(ChannelView.class, SearchFilterModel.FromEquals("name", channelName));
 
             if (existingChannel != null)
             {

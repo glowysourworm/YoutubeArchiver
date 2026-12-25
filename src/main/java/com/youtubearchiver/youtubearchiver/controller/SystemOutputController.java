@@ -1,7 +1,6 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
 import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo;
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerLog;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Logging.LogLevel;
@@ -24,7 +23,6 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
     @FXML private CodeArea output;
     @FXML private CodeArea ytdlpOutput;
     @FXML private ListView<ServiceRunnerVideo> serviceRunnerLV;
-    @FXML private ListView<ServiceRunnerLog> serviceRunnerLogLV;
     @FXML private ComboBox<LogOutputType> outputTypeCB;
     @FXML private ToggleButton traceButton;
     @FXML private ToggleButton infoButton;

@@ -121,6 +121,7 @@ public class MainApplication extends Application
                                                                  this.youtubeEntityService,
                                                                  this.youtubeServiceRunner,
                                                                  this.youtubeDownloaderService,
+                                                                 this.youtubeGoogleService,
                                                                  this.dialogSequenceService,
                                                                  this.mainUIService);
 
