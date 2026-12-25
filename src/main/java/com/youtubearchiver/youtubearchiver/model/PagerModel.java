@@ -8,8 +8,8 @@ public class PagerModel
     public final int pageSize;
     private int pageNumber;
     private int pageTotal;
-    private int searchResultTotal;
-    private int entityTotal;
+    private long searchResultTotal;
+    private long entityTotal;
 
     public PagerModel(int pageSize)
     {
@@ -54,17 +54,17 @@ public class PagerModel
         return this.pageNumber;
     }
 
-    public int GetPageTotal()
+    public long GetPageTotal()
     {
         return this.pageTotal;
     }
 
-    public int GetSearchResultTotal()
+    public long GetSearchResultTotal()
     {
         return this.searchResultTotal;
     }
 
-    public int GetEntityTotal()
+    public long GetEntityTotal()
     {
         return this.entityTotal;
     }

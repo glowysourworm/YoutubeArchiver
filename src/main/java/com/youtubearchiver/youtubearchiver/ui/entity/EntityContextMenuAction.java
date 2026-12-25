@@ -1,4 +1,4 @@
-package com.youtubearchiver.youtubearchiver.ui;
+package com.youtubearchiver.youtubearchiver.ui.entity;
 
 import YoutubeArchiverDatabase.DatabaseModel.*;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationIconFactory;

@@ -50,6 +50,7 @@ public class MainApplication extends Application
         EventAggregator.RegisterEvent(new LoadUserRequestEvent());
         EventAggregator.RegisterEvent(new LoadVideoCommentsRequestEvent());
         EventAggregator.RegisterEvent(new LoadVideoRequestEvent());
+        EventAggregator.RegisterEvent(new LoadEntityTreeCountCompletedEvent());
         EventAggregator.RegisterEvent(new LogMessageEvent());
         EventAggregator.RegisterEvent(new DatabaseChangedEvent());
         EventAggregator.RegisterEvent(new ServiceRunnerVideoCompleteEvent());

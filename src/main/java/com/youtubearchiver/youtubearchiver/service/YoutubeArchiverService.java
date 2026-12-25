@@ -4,6 +4,7 @@ import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
 import YoutubeArchiverDatabase.DatabaseModel.CommentView;
 import YoutubeArchiverDatabase.DatabaseModel.VideoView;
+import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Model.SearchFilterModel;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeChannelIdCompleteEvent;
@@ -21,15 +22,23 @@ import YoutubeArchiverDatabase.Utility.StringUtility;
 import com.youtubearchiver.youtubearchiver.MainUIService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
+import com.youtubearchiver.youtubearchiver.event.LoadEntityTreeCountCompletedEvent;
 import com.youtubearchiver.youtubearchiver.event.ServiceRunnerChannelCompleteEvent;
 import com.youtubearchiver.youtubearchiver.event.ServiceRunnerVideoCompleteEvent;
+import com.youtubearchiver.youtubearchiver.event.eventModel.EntityTreeCountResult;
 import com.youtubearchiver.youtubearchiver.model.*;
+import com.youtubearchiver.youtubearchiver.ui.entity.EntityTreeCellData;
+import com.youtubearchiver.youtubearchiver.ui.entity.EntityTreeCountModel;
 import com.youtubearchiver.youtubearchiver.utility.FXHeaderFactory;
+import com.youtubearchiver.youtubearchiver.utility.FXTask;
+import com.youtubearchiver.youtubearchiver.utility.FXTaskHelper;
+import javafx.application.Platform;
 
 import java.util.HashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /// Primary data (model) service for the application:  stateful cache of database data; prepares
 /// data "model" pieces (see DisplayDataModelBase); handles database triggers; handles eviction of
@@ -285,6 +294,34 @@ public class YoutubeArchiverService
         return this.loadedUserComments.get(id);
     }
 
+    public <T extends YoutubeArchiverViewBase> void GetEntityTreeCountModel(EntityTreeCellData data)
+    {
+        RunAsync(new FXTask<>((input) ->
+        {
+            // Task Thread
+            var result = new EntityTreeCountModel(input.treeType);
+
+            var countTotal = this.youtubeEntityService.GetEntityCountWhere(input.entityType, input.query);
+            var unreadTotal = this.youtubeEntityService.GetEntityCountWhere(input.entityType, input.unreadQuery);
+            var importantTotal = this.youtubeEntityService.GetEntityCountWhere(input.entityType, input.importantQuery);
+            var suspiciousTotal = this.youtubeEntityService.GetEntityCountWhere(input.entityType, input.suspiciousQuery);
+            var maliciousTotal = this.youtubeEntityService.GetEntityCountWhere(input.entityType, input.maliciousQuery);
+
+            result.Set(countTotal, unreadTotal, importantTotal, suspiciousTotal,  maliciousTotal, 0);
+
+            // Success!
+            Platform.runLater(() ->
+            {
+                // -> Notify
+                EventAggregator.GetEvent(LoadEntityTreeCountCompletedEvent.class)
+                               .Publish(new EntityTreeCountResult(input, result));
+            });
+
+            return result;
+
+        }, data));
+    }
+
     /// Initializes the component with the application configuration
     ///
     /// @param configuration Application configuration
@@ -351,10 +388,42 @@ public class YoutubeArchiverService
 
     }
 
-    private void OnYoutubeVideoComplete(ServiceRunnerResult<VideoView> result)
+    /// Runs a supplier / consumer of a payload <code>T</code> with UI and error handling.
+    /// @param supplier Long running function that supplies the payload
+    /// @param consumer Long running function that consumes the payload
+    /// @param <T> The payload
+    private <T> void RunAsync(Supplier<T> supplier, Consumer<T> consumer)
+    {
+        this.mainUIService.DisableUI();
+        FXTaskHelper.RunAsync(this::RunAsyncSuccess, this::RunAsyncError, supplier, consumer);
+    }
+
+    /// Runs a task of a payload <code>T</code> with UI and error handling.
+    private <TIn, TOut> void RunAsync(FXTask<TIn, TOut> task)
+    {
+        // Disble UI
+        Platform.runLater(this.mainUIService::DisableUI);
+
+        FXTaskHelper.RunAsync(this::RunAsyncSuccess, this::RunAsyncError, task);
+    }
+    private void RunAsyncSuccess()
     {
         // Enable UI
         this.mainUIService.EnableUI();
+    }
+    private void RunAsyncError(Throwable e)
+    {
+        // Enable UI
+        this.mainUIService.EnableUI();
+
+        // Log Error
+        ApplicationLog.System().Error("Error running async tasks: " + e.getMessage(), e).Publish();
+    }
+
+    private void OnYoutubeVideoComplete(ServiceRunnerResult<VideoView> result)
+    {
+        // Enable UI
+        Platform.runLater(this.mainUIService::EnableUI);
 
         // -> Publish UI-side Event
         EventAggregator.GetEvent(ServiceRunnerVideoCompleteEvent.class)

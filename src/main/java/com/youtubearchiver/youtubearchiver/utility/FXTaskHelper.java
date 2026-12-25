@@ -2,7 +2,6 @@ package com.youtubearchiver.youtubearchiver.utility;
 
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import javafx.application.Platform;
-import javafx.concurrent.Task;
 
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -16,7 +15,7 @@ public class FXTaskHelper
     /// @param tasks Long running task(s) to put on the virtual (background) thread
     /// @param successHandler UI-related success callback
     /// @param errorHandler UI-related error callback
-    public static <T> void RunAsync(Runnable successHandler, Consumer<Throwable> errorHandler, Task<T>...tasks)
+    public static <TIn, TOut> void RunAsync(Runnable successHandler, Consumer<Throwable> errorHandler, FXTask<TIn, TOut>...tasks)
     {
         var error = new AtomicReference<Throwable>(null);
 
@@ -28,17 +27,17 @@ public class FXTaskHelper
             Thread.startVirtualThread(() ->
             {
                 // Task Sequence...
-                for (Task<T> task : tasks)
+                for (FXTask<TIn, TOut> task : tasks)
                 {
                     // Execute (sync) (virtual thread)
-                    task.run();
+                    var result = task.run();
 
+                    // TODO: Add some functions in the task to handle exceptions during the run for reporting
                     // Optional: Stop the series if a task failed or was cancelled
-                    if (task.getException() != null || task.isCancelled())
-                    {
-                        error.set(task.getException());
-                        break;
-                    }
+//                    if (!result)
+//                    {
+//                        break;
+//                    }
                 }
 
                 // -> Main Thread

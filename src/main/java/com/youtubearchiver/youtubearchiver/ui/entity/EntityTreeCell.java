@@ -1,4 +1,4 @@
-package com.youtubearchiver.youtubearchiver.ui;
+package com.youtubearchiver.youtubearchiver.ui.entity;
 
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
@@ -76,6 +76,8 @@ public class EntityTreeCell extends TreeCell<EntityTreeCellData>
         this.textLabel = new Label("(Unset)");
         this.totalLabel = new Label("[0]");
         this.unreadLabel = new Label("(0)");
+
+        this.unreadLabel.getStyleClass().add("unread");
 
         // Final Container
         this.container = new GridPane();

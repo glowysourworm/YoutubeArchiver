@@ -18,6 +18,10 @@ import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.model.PagerModel;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.ui.*;
+import com.youtubearchiver.youtubearchiver.ui.entity.EntityContextMenuAction;
+import com.youtubearchiver.youtubearchiver.ui.entity.EntityContextMenuProvider;
+import com.youtubearchiver.youtubearchiver.ui.entity.EntitySearchEvent;
+import com.youtubearchiver.youtubearchiver.ui.entity.EntityTreeType;
 import com.youtubearchiver.youtubearchiver.ui.filter.IntegerFilter;
 import javafx.application.HostServices;
 import javafx.application.Platform;
@@ -708,7 +712,7 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         if (result.totalSearchEntityCount > 0)
         {
             firstResult = (result.pageIndex * result.pageSize) + 1;
-            lastResult = Math.clamp(firstResult + result.pageSize - 1, firstResult, result.totalSearchEntityCount);
+            lastResult = Math.clamp(firstResult + result.pageSize - 1, firstResult, (int)result.totalSearchEntityCount);
 
             var searchResults = "Search Results (" + firstResult + " - " + lastResult + " of " + result.totalSearchEntityCount + " of " + result.totalEntityCount + ")";
             var pageText = "Page (" + (result.pageIndex + 1) + " of " + result.totalSearchPageCount + ")";

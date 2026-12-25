@@ -8,3 +8,11 @@
 {
     -fx-alignment: center-right;
 }
+
+.label.unread {
+    -fx-text-fill: dodgerblue;
+    -fx-font-weight: bold;
+}
+.tree-view .tree-cell:selected .label.unread {
+    -fx-text-fill: white;
+}

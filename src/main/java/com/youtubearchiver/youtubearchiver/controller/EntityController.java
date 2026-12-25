@@ -16,18 +16,19 @@ import com.youtubearchiver.youtubearchiver.dialog.model.DiskUsageDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.LoadEntityListEvent;
+import com.youtubearchiver.youtubearchiver.event.LoadEntityTreeCountCompletedEvent;
 import com.youtubearchiver.youtubearchiver.event.ServiceRunnerChannelCompleteEvent;
 import com.youtubearchiver.youtubearchiver.event.ServiceRunnerVideoCompleteEvent;
+import com.youtubearchiver.youtubearchiver.event.eventModel.EntityTreeCountResult;
 import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
-import com.youtubearchiver.youtubearchiver.ui.*;
+import com.youtubearchiver.youtubearchiver.ui.entity.*;
 import com.youtubearchiver.youtubearchiver.utility.FXTaskHelper;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
 import javafx.scene.input.MouseButton;
-import org.kordamp.ikonli.fontawesome.FontAwesome;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -53,6 +54,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
     // Event Aggregator
     String videoCompleteToken;
     String channelCompleteToken;
+    String treeCountCompleteToken;
 
     // Entity Tree
     TreeItem<EntityTreeCellData> rootItem;
@@ -89,19 +91,19 @@ public class EntityController implements IYoutubeArchiverController<Object>
         // Context Menu Provider
         this.contextMenuProvider = new EntityTreeContextMenuProvider();
 
-        this.rootItem = new TreeItem<>(new EntityTreeCellData("Youtube Archiver", EntityTreeType.Root, FontAwesome.DATABASE, FontAwesome.DATABASE));
-        this.channelsItem = new TreeItem<>(new EntityTreeCellData("Channels", EntityTreeType.Channels, FontAwesome.TELEVISION, FontAwesome.TELEVISION));
-        this.channelsOwnedItem = new TreeItem<>(new EntityTreeCellData("My Channels (owned)", EntityTreeType.MyChannels, FontAwesome.TELEVISION, FontAwesome.TELEVISION));
-        this.channelsSubscribedItem = new TreeItem<>(new EntityTreeCellData("My Channels (subscribed)", EntityTreeType.SubscribedChannels, FontAwesome.TELEVISION, FontAwesome.TELEVISION));
+        this.rootItem = new TreeItem<>(EntityTreeCellData.From(YoutubeArchiverViewBase.class, EntityTreeType.Root));
+        this.channelsItem = new TreeItem<>(EntityTreeCellData.From(ChannelView.class, EntityTreeType.Channels));
+        this.channelsOwnedItem = new TreeItem<>(EntityTreeCellData.From(ChannelView.class, EntityTreeType.MyChannels));
+        this.channelsSubscribedItem = new TreeItem<>(EntityTreeCellData.From(ChannelView.class, EntityTreeType.SubscribedChannels));
 
-        this.videoItem = new TreeItem<>(new EntityTreeCellData("Videos", EntityTreeType.Videos, FontAwesome.YOUTUBE_PLAY, FontAwesome.YOUTUBE_PLAY));
-        this.videoOwnedItem = new TreeItem<>(new EntityTreeCellData("My Videos (owned)", EntityTreeType.MyVideos, FontAwesome.YOUTUBE_PLAY, FontAwesome.YOUTUBE_PLAY));
-        this.videoSubscribedItem = new TreeItem<>(new EntityTreeCellData("My Video (subscriptions)", EntityTreeType.SubscribedVideos, FontAwesome.YOUTUBE_PLAY, FontAwesome.YOUTUBE_PLAY));
+        this.videoItem = new TreeItem<>(EntityTreeCellData.From(VideoView.class, EntityTreeType.Videos));
+        this.videoOwnedItem = new TreeItem<>(EntityTreeCellData.From(VideoView.class, EntityTreeType.MyVideos));
+        this.videoSubscribedItem = new TreeItem<>(EntityTreeCellData.From(VideoView.class, EntityTreeType.SubscribedVideos));
 
-        this.usersItem = new TreeItem<>(new EntityTreeCellData("Users", EntityTreeType.Users, FontAwesome.USER, FontAwesome.USER));
-        this.usersOwnedItem = new TreeItem<>(new EntityTreeCellData("My Users", EntityTreeType.MyUsers, FontAwesome.USER, FontAwesome.USER));
-        this.liveChatsItem = new TreeItem<>(new EntityTreeCellData("Live Chats", EntityTreeType.LiveChats, FontAwesome.COMMENTS, FontAwesome.COMMENTS));
-        this.commentsItem = new TreeItem<>(new EntityTreeCellData("Comments", EntityTreeType.Comments, FontAwesome.COMMENT, FontAwesome.COMMENT));
+        this.usersItem = new TreeItem<>(EntityTreeCellData.From(UserView.class, EntityTreeType.Users));
+        this.usersOwnedItem = new TreeItem<>(EntityTreeCellData.From(UserView.class, EntityTreeType.MyUsers));
+        this.liveChatsItem = new TreeItem<>(EntityTreeCellData.From(LiveChatView.class, EntityTreeType.LiveChats));
+        this.commentsItem = new TreeItem<>(EntityTreeCellData.From(CommentView.class, EntityTreeType.Comments));
 
         // Event Aggregator
         this.videoCompleteToken = EventAggregator.GetEvent(ServiceRunnerVideoCompleteEvent.class)
@@ -113,6 +115,13 @@ public class EntityController implements IYoutubeArchiverController<Object>
                                                    .Subscribe(result ->
         {
             Platform.runLater(() -> this.OnServiceRunnerChannelComplete(result));
+        });
+
+        // -> Notify
+        this.treeCountCompleteToken = EventAggregator.GetEvent(LoadEntityTreeCountCompletedEvent.class)
+                                                     .Subscribe(result ->
+        {
+            Platform.runLater(() -> this.OnEntityTreeCountResult(result));
         });
     }
 
@@ -427,37 +436,60 @@ public class EntityController implements IYoutubeArchiverController<Object>
     // Runs query for initial data for the entity tree
     private void InitializeEntityData()
     {
-        var channelCount = this.youtubeEntityService.GetEntityCount(YoutubeChannel.class);
-        var channelOwnedCount = this.youtubeEntityService.GetEntityCountWhere(ChannelView.class, "owned=true");
-        var channelSubscribedCount = this.youtubeEntityService.GetEntityCountWhere(ChannelView.class, "subscribed=true");
-        var videoCount = this.youtubeEntityService.GetEntityCount(YoutubeVideo.class);
-        var videoSubscribedCount = this.youtubeEntityService.GetEntityCountWhere(VideoView.class, "subscribed=true");
-        var videoOwnedCount = this.youtubeEntityService.GetEntityCountWhere(VideoView.class,  "owned=true");
-        var userCount = this.youtubeEntityService.GetEntityCount(YoutubeUser.class);
-        var liveChatCount = this.youtubeEntityService.GetEntityCount(YoutubeChat.class);
-        var commentCount = this.youtubeEntityService.GetEntityCount(YoutubeComment.class);
+        // Reset Total
+        this.rootItem.getValue().countTotal = 0;
 
-        this.channelsItem.getValue().countTotal = channelCount;
-        this.channelsOwnedItem.getValue().countTotal = channelOwnedCount;
-        this.channelsSubscribedItem.getValue().countTotal = channelSubscribedCount;
-        this.videoItem.getValue().countTotal = videoCount;
-        this.videoOwnedItem.getValue().countTotal = videoOwnedCount;
-        this.videoSubscribedItem.getValue().countTotal = videoSubscribedCount;
-        this.usersItem.getValue().countTotal = userCount;
-        this.liveChatsItem.getValue().countTotal = liveChatCount;
-        this.commentsItem.getValue().countTotal = commentCount;
-
-
-        // Total
-        this.rootItem.getValue().countTotal = channelCount +
-                videoCount +
-                userCount +
-                liveChatCount +
-                commentCount;
+        // -> Youtube Archiver Service (async) (NOTE*** The models are going to be set off the UI thread)
+        this.youtubeArchiverService.GetEntityTreeCountModel(this.channelsItem.getValue());
+        this.youtubeArchiverService.GetEntityTreeCountModel(this.channelsOwnedItem.getValue());
+        this.youtubeArchiverService.GetEntityTreeCountModel(this.channelsSubscribedItem.getValue());
+        this.youtubeArchiverService.GetEntityTreeCountModel(this.videoItem.getValue());
+        this.youtubeArchiverService.GetEntityTreeCountModel(this.videoOwnedItem.getValue());
+        this.youtubeArchiverService.GetEntityTreeCountModel(this.videoSubscribedItem.getValue());
+        this.youtubeArchiverService.GetEntityTreeCountModel(this.usersItem.getValue());
+        this.youtubeArchiverService.GetEntityTreeCountModel(this.usersOwnedItem.getValue());
+        this.youtubeArchiverService.GetEntityTreeCountModel(this.liveChatsItem.getValue());
+        this.youtubeArchiverService.GetEntityTreeCountModel(this.commentsItem.getValue());
 
         // JavaFX Refresh:  TODO: Unsure what their model is for "refreshing" since there were not many
         //                  TODO: methods on Scene, or Stage for refreshing...
         this.entityTreeView.refresh();
+    }
+
+    // <- Youtube Archiver Service (via EventAggregator)
+    private void OnEntityTreeCountResult(EntityTreeCountResult result)
+    {
+        var treeItem = FindRecurse(this.rootItem, result.userData);
+
+        if (treeItem != null)
+        {
+            treeItem.getValue().countTotal = result.model.countTotal;
+            treeItem.getValue().countUnread = result.model.countUnread;
+            treeItem.getValue().countImportant = result.model.countImportant;
+            treeItem.getValue().countSuspicious = result.model.countSuspicious;
+            treeItem.getValue().countMalicious = result.model.countMalicious;
+        }
+
+        // Root Totals
+        //this.rootItem.getValue().countTotal += result.userData.countTotal;
+
+        this.entityTreeView.refresh();
+    }
+
+    private TreeItem<EntityTreeCellData> FindRecurse(TreeItem<EntityTreeCellData> treeItem, EntityTreeCellData item)
+    {
+        if (treeItem.getValue() == item)
+            return treeItem;
+
+        for (var child : treeItem.getChildren())
+        {
+            var result = FindRecurse(child, item);
+
+            if (result != null)
+                return result;
+        }
+
+        return null;
     }
 
     public void Dispose()
@@ -465,5 +497,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
         // Event Aggregator
         EventAggregator.GetEvent(ServiceRunnerVideoCompleteEvent.class).UnSubscribe(this.videoCompleteToken);
         EventAggregator.GetEvent(ServiceRunnerChannelCompleteEvent.class).UnSubscribe(this.channelCompleteToken);
+        EventAggregator.GetEvent(LoadEntityTreeCountCompletedEvent.class).UnSubscribe(this.treeCountCompleteToken);
     }
 }

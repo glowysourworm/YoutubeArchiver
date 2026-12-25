@@ -1,4 +1,4 @@
-package com.youtubearchiver.youtubearchiver.ui;
+package com.youtubearchiver.youtubearchiver.ui.entity;
 
 import javafx.event.Event;
 import javafx.event.EventType;

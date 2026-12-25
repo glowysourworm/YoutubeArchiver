@@ -1,4 +1,4 @@
-package com.youtubearchiver.youtubearchiver.ui;
+package com.youtubearchiver.youtubearchiver.ui.entity;
 
 /// Represents entity types in the tree. Each type will be associated with a set of
 /// actions that the user may perform to manage data.
