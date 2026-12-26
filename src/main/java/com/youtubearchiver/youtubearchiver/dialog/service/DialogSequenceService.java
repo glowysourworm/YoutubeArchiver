@@ -2,11 +2,12 @@ package com.youtubearchiver.youtubearchiver.dialog.service;
 
 import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
 import YoutubeArchiverDatabase.DatabaseModel.VideoView;
-import YoutubeArchiverDatabase.Model.SearchFilterModel;
+import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Utility.YoutubeUrlParser;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfirmationDialogModel;
+import com.youtubearchiver.youtubearchiver.dialog.model.DialogData;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogSequenceResult;
 import com.youtubearchiver.youtubearchiver.dialog.model.TextFieldDialogModel;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
@@ -27,31 +28,31 @@ public class DialogSequenceService
 
     /// Shows video request dialog; and verifies existing video. Returns the result along with the
     /// input video ID
-    public DialogSequenceResult<String> GetVideoDialogSequence()
+    public DialogSequenceResult<DialogData> GetVideoDialogSequence()
     {
         try
         {
             // User Input:  Video URL (or ID)
-            var videoId = GetVideoId();
+            var videoDialogData = GetVideoId();
 
-            if (videoId == null)
-                return new DialogSequenceResult<>(false, null);
+            if (videoDialogData == null)
+                return new DialogSequenceResult<>(false, videoDialogData);
 
             // Check Existing Video
-            var existingVideo = this.youtubeEntityService.GetEntity(VideoView.class, videoId);
+            var existingVideo = this.youtubeEntityService.GetEntity(VideoView.class, videoDialogData.processedData);
 
             // Check Is Downloaded
             if (existingVideo != null && existingVideo.isDownloaded)
             {
                 // TODO: Navigate to video option
                 if (ShowConfirmation("Video media file already exists", "Would you like to re-download this video?"))
-                    return new DialogSequenceResult<>(true, videoId);
+                    return new DialogSequenceResult<>(true, videoDialogData);
 
                 else
-                    return new DialogSequenceResult<>(false, videoId);
+                    return new DialogSequenceResult<>(false, videoDialogData);
             }
 
-            return new DialogSequenceResult<>(true, videoId);
+            return new DialogSequenceResult<>(true, videoDialogData);
         }
         catch (Exception e)
         {
@@ -59,30 +60,30 @@ public class DialogSequenceService
         }
     }
 
-    public DialogSequenceResult<String> GetChannelNameDialogSequence()
+    public DialogSequenceResult<DialogData> GetChannelNameDialogSequence()
     {
         try
         {
             // User Input:  Channel URL (or @ChannelName)
-            var channelName = GetChannelName();
+            var dialogData = GetChannelName();
 
-            if (channelName == null)
+            if (dialogData == null)
                 return new DialogSequenceResult<>(false, null);
 
             // Check Existing Channel
-            var existingChannel = this.youtubeEntityService.GetEntityWhere(ChannelView.class, SearchFilterModel.FromEquals("name", channelName));
+            var existingChannel = this.youtubeEntityService.GetEntityWhere(ChannelView.class, SearchFilterModel.FromEquals("name", dialogData.processedData));
 
             if (existingChannel != null)
             {
                 // TODO: Navigate to video option
                 if (ShowConfirmation("Channel already exists", "Would you like to overwrite this channel?"))
-                    return new DialogSequenceResult<>(true, channelName);
+                    return new DialogSequenceResult<>(true, dialogData);
 
                 else
-                    return new DialogSequenceResult<>(false, channelName);
+                    return new DialogSequenceResult<>(false, dialogData);
             }
 
-            return new DialogSequenceResult<>(true, channelName);
+            return new DialogSequenceResult<>(true, dialogData);
         }
         catch (Exception e)
         {
@@ -114,7 +115,7 @@ public class DialogSequenceService
     /// Returns video ID from user input (either URL or raw video ID)
     /// @return Video ID from a url parser
     /// @throws IllegalStateException Related to illegal dialog events
-    private String GetVideoId() throws IllegalStateException
+    private DialogData GetVideoId() throws IllegalStateException
     {
         try
         {
@@ -132,7 +133,7 @@ public class DialogSequenceService
 
             // -> Result
             if (model.getConfirm() && parser.ParseVideoId(model.GetText()))
-                return parser.GetResult();
+                return new DialogData(parser.GetResult(), model.GetText());
 
             return null;
         }
@@ -145,7 +146,7 @@ public class DialogSequenceService
     /// Returns channel name (@ChannelName) from user input (either URL or raw channel name)
     /// @return Channel name from a url parser
     /// @throws IllegalStateException Related to illegal dialog events
-    private String GetChannelName() throws IllegalStateException
+    private DialogData GetChannelName() throws IllegalStateException
     {
         try
         {
@@ -161,9 +162,10 @@ public class DialogSequenceService
             // Youtube Url Parser
             var parser = new YoutubeUrlParser();
 
+
             // -> Result
             if (model.getConfirm() && parser.ParseChannelName(model.GetText()))
-                return parser.GetResult();
+                return new DialogData(parser.GetResult(), model.GetText());
 
             return null;
         }

@@ -323,21 +323,8 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
     private void GetChannel() throws IllegalStateException
     {
-        try
-        {
-            var dialogResult = this.dialogSequenceService.GetChannelNameDialogSequence();
-
-            // -> Result
-            if (dialogResult.result)
-            {
-                // -> Youtube Archiver Service (Channel Service Runner) (Event Aggregator reports)
-                this.youtubeArchiverService.AddUpdateChannel_Name(dialogResult.userData);
-            }
-        }
-        catch (Exception e)
-        {
-            throw new IllegalStateException("Unable to show modal dialog", e);
-        }
+        // -> Youtube Archiver Service (Channel Service Runner) (Event Aggregator reports)
+        this.youtubeArchiverService.AddUpdateChannel_ByName();
     }
 
     private void GetVideo()
@@ -350,7 +337,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
             if (dialogResult.result)
             {
                 // -> Youtube Archiver Service (Update Video) (Event Aggregator Reports)
-                this.youtubeArchiverService.AddUpdateVideo(dialogResult.userData);
+                this.youtubeArchiverService.AddUpdateVideo(dialogResult.userData.processedData);
             }
         }
         catch (Exception e)

@@ -1,8 +1,8 @@
 package com.youtubearchiver.youtubearchiver.ui.entity;
 
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
-import YoutubeArchiverDatabase.Model.SearchFilterModel;
-import YoutubeArchiverDatabase.Model.SearchFilterTerm;
+import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
+import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterTerm;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 
 public class EntityTreeCellData
