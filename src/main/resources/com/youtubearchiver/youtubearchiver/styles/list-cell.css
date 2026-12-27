@@ -48,6 +48,9 @@
     -fx-background-color: #e6f0fa;
     -fx-text-fill: black;
 }
+.list-cell:empty:hover {
+    -fx-background-color: #e6f0fa;
+}
 
 .list-cell .ikonli-font-icon {
     -fx-icon-size: 32px;           /* Sets size (px, em, etc.) */

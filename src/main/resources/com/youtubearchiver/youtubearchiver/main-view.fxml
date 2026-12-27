@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.controlsfx.control.StatusBar?>
-<?import org.kordamp.ikonli.javafx.FontIcon?>
-
-<?import javafx.scene.SubScene?>
 
 <VBox fx:id="layoutRoot"
         xmlns="http://javafx.com/javafx/8"

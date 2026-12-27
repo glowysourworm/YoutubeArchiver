@@ -1,7 +1,8 @@
-package com.youtubearchiver.youtubearchiver.ui;
+package com.youtubearchiver.youtubearchiver.ui.entity;
 
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
 import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
+import YoutubeArchiverDatabase.Utility.StringUtility;
 import javafx.geometry.Pos;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TableCell;
@@ -9,9 +10,9 @@ import javafx.scene.control.TableCell;
 import java.time.Instant;
 import java.time.LocalTime;
 
-public class ReadonlyTableCell<T> extends TableCell<YoutubeArchiverViewBase, T>
+public class EntityReadonlyTableCell<T> extends TableCell<YoutubeArchiverViewBase, T>
 {
-    public ReadonlyTableCell()
+    public EntityReadonlyTableCell()
     {
         // Alignment of cell contents (CSS property)
         setAlignment(Pos.CENTER_LEFT);
@@ -36,7 +37,7 @@ public class ReadonlyTableCell<T> extends TableCell<YoutubeArchiverViewBase, T>
                 item.getClass() == Long.class ||
                 item.getClass() == String.class)
             {
-                setText(item.toString());
+                setText(StringUtility.Truncate(item.toString(), 100));
             }
             else if (item.getClass() == Instant.class)
             {

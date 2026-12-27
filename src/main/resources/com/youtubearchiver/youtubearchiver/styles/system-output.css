@@ -35,6 +35,6 @@
     -fx-font-weight: bold;
 }
 
-.tab-pane .list-view .list-cell .label {
+.terminal-list-view .list-cell {
     -fx-font-weight: normal;
 }

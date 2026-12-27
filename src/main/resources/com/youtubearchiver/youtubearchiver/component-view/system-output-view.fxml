@@ -3,10 +3,8 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import jfx.incubator.scene.control.richtext.CodeArea?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<?import com.sun.javafx.scene.control.ContextMenuContent.MenuBox?>
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             stylesheets="@../styles/style.css, @../styles/system-output.css, @../styles/list-cell.css"

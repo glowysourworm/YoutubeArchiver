@@ -91,6 +91,9 @@ public class SystemOutputController implements IYoutubeArchiverController
         this.output.setCellFactory(_ -> new LogListCell());
         this.ytdlpOutput.setCellFactory(_ -> new LogTerminalCell());
 
+        this.output.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        this.ytdlpOutput.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+
         var outputMenuItem = new MenuItem("Copy Selected Message(s)");
         var ytdlpMenuItem = new MenuItem("Copy Selected Message(s)");
         var outputContextMenu = new ContextMenu(outputMenuItem);

@@ -2,6 +2,7 @@ package com.youtubearchiver.youtubearchiver.ui;
 
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import com.youtubearchiver.youtubearchiver.ui.entity.EntityReadonlyTableCell;
 import javafx.beans.property.*;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.control.TableCell;
@@ -56,25 +57,25 @@ public class TableCellFactory
         {
             // Leave type inspection to make sure we've covered all of our column types
             if (type == String.class)
-                return new ReadonlyTableCell<T>();
+                return new EntityReadonlyTableCell<T>();
 
             else if (type == Integer.class)
-                return new ReadonlyTableCell<T>();
+                return new EntityReadonlyTableCell<T>();
 
             else if (type == Double.class)
-                return new ReadonlyTableCell<T>();
+                return new EntityReadonlyTableCell<T>();
 
             else if (type == Long.class)
-                return new ReadonlyTableCell<T>();
+                return new EntityReadonlyTableCell<T>();
 
             else if (type == Instant.class)
-                return new ReadonlyTableCell<T>();
+                return new EntityReadonlyTableCell<T>();
 
             else if (type == LocalTime.class)
-                return new ReadonlyTableCell<T>();
+                return new EntityReadonlyTableCell<T>();
 
             else if (type == Boolean.class)
-                return new ReadonlyTableCell<T>();
+                return new EntityReadonlyTableCell<T>();
 
             else
                 throw new Exception("Unhandled table column type:  " + type.getSimpleName());

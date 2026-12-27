@@ -4,7 +4,7 @@
 .code-area,
 .menu,
 .table-view {
-    -fx-focus-color: lightblue;             /* Solid inner focus ring */
+    -fx-focus-color: lightblue;                   /* Solid inner focus ring */
     -fx-faint-focus-color: transparent;           /* Soft outer glow (with alpha) */
 }
 

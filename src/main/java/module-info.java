@@ -4,8 +4,6 @@ module com.youtubearchiver.youtubearchiver
     requires javafx.controls;
     requires javafx.fxml;
 
-    requires jfx.incubator.richtext;
-
     requires com.google.common;
     requires com.google.api.client.auth;
     requires com.google.api.services.youtube;
