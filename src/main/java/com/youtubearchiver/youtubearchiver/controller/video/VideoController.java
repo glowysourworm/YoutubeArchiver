@@ -1,13 +1,11 @@
 package com.youtubearchiver.youtubearchiver.controller.video;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverStageController;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
-import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import com.youtubearchiver.youtubearchiver.utility.FXHeaderFactory;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Menu;
@@ -22,7 +20,7 @@ import org.snapfx.SnapFX;
 import org.snapfx.dnd.DockDropVisualizationMode;
 import org.snapfx.model.DockNode;
 
-public class VideoController implements IYoutubeArchiverController<VideoView>, IYoutubeArchiverStageController
+public class VideoController implements IYoutubeArchiverController, IYoutubeArchiverStageController
 {
     private final YoutubeArchiverConfiguration configuration;
 
@@ -48,10 +46,14 @@ public class VideoController implements IYoutubeArchiverController<VideoView>, I
     {
     }
 
-    public void Initialize(DisplayDataModelBase<VideoView> model)
+    public void Initialize(Object dataModel)
     {
-    }
 
+    }
+    public void ReInitializeData()
+    {
+
+    }
     public void InitializeStageMenu(String title, double headerBarHeight)
     {
         var menuBar = new MenuBar();
@@ -101,45 +103,15 @@ public class VideoController implements IYoutubeArchiverController<VideoView>, I
     public void StageResizeSnapFX(final SnapFX snapFX)
     {
     }
+    public void BeginUpdate(YoutubeArchiverServiceEvent event)
+    {
+    }
+    public void EndUpdate(YoutubeArchiverServiceEvent event)
+    {
+    }
     public void Dispose()
     {
         // Unhook Listeners
         //this.youtubeDownloaderService.AddListener_VideoDownloadComplete(this::OnYoutubeVideoDownloadComplete);
-    }
-    public void OnVideoUpdateClicked(ActionEvent actionEvent)
-    {
-
-    }
-    public void OnVideoDownloadClicked(ActionEvent actionEvent)
-    {
-
-    }
-    public void OnCloseClicked(ActionEvent actionEvent)
-    {
-
-    }
-    public void OnVideoClicked(ActionEvent actionEvent)
-    {
-
-    }
-    public void OnLiveChatClicked(ActionEvent actionEvent)
-    {
-
-    }
-    public void OnCommentsClicked(ActionEvent actionEvent)
-    {
-
-    }
-    public void OnDescriptionClicked(ActionEvent actionEvent)
-    {
-
-    }
-    public void OnDetailsClicked(ActionEvent actionEvent)
-    {
-
-    }
-    public void OnLayoutDefaultClicked(ActionEvent actionEvent)
-    {
-
     }
 }

@@ -1,11 +1,10 @@
 package com.youtubearchiver.youtubearchiver.controller.video;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderResponse;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
-import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import com.youtubearchiver.youtubearchiver.model.VideoModel;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationResources;
 import com.youtubearchiver.youtubearchiver.utility.FXImageFactory;
@@ -28,7 +27,7 @@ import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.nio.file.Path;
 
-public class VideoPlayerController implements IYoutubeArchiverController<VideoView>
+public class VideoPlayerController implements IYoutubeArchiverController
 {
     private final YoutubeArchiverConfiguration configuration;
 
@@ -116,7 +115,7 @@ public class VideoPlayerController implements IYoutubeArchiverController<VideoVi
     ///
     /// @param model The data model for the controller
     @Override
-    public void Initialize(DisplayDataModelBase<VideoView> model)
+    public void Initialize(Object model)
     {
         if (this.mediaPlayer != null)
             throw new IllegalStateException("Media player is already initialized!");
@@ -137,7 +136,16 @@ public class VideoPlayerController implements IYoutubeArchiverController<VideoVi
             this.mediaView.setMediaPlayer(mediaPlayer);
         }
     }
+    public void ReInitializeData()
+    {
 
+    }
+    public void BeginUpdate(YoutubeArchiverServiceEvent event)
+    {
+    }
+    public void EndUpdate(YoutubeArchiverServiceEvent event)
+    {
+    }
     private void Resize(double leftPaneWidth, double rightPaneWidth)
     {
         //this.liveChatContainer.resize(rightPaneWidth, this.liveChatContainer.getHeight());

@@ -1,9 +1,8 @@
 package com.youtubearchiver.youtubearchiver.controller.video;
 
-import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeChat;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
-import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import com.youtubearchiver.youtubearchiver.model.VideoModel;
 import com.youtubearchiver.youtubearchiver.ui.LiveChatCell;
 import javafx.collections.FXCollections;
@@ -11,7 +10,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.ListView;
 
-public class VideoLiveChatController implements IYoutubeArchiverController<VideoView>
+public class VideoLiveChatController implements IYoutubeArchiverController
 {
     @FXML ListView<YoutubeChat> liveChatListView;
 
@@ -35,10 +34,23 @@ public class VideoLiveChatController implements IYoutubeArchiverController<Video
     ///
     /// @param model The data model for the controller
     @Override
-    public void Initialize(DisplayDataModelBase<VideoView> model)
+    public void Initialize(Object model)
     {
+        var videoModel = (VideoModel) model;
+
         this.liveChatListSource.clear();
-        this.liveChatListSource.addAll(((VideoModel)model).liveChat);
+        this.liveChatListSource.addAll(videoModel.liveChat);
+    }
+
+    public void ReInitializeData()
+    {
+
+    }
+    public void BeginUpdate(YoutubeArchiverServiceEvent event)
+    {
+    }
+    public void EndUpdate(YoutubeArchiverServiceEvent event)
+    {
     }
 
     /// Allows controller to unhook any listeners and dispose of other data hooks

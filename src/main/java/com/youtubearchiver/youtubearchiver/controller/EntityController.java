@@ -2,15 +2,10 @@ package com.youtubearchiver.youtubearchiver.controller;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.DatabaseModel.*;
-import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
-import YoutubeArchiverDatabase.Event.DatabaseChangedEventData;
 import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
-import YoutubeArchiverDatabase.Service.YoutubeGoogleService;
 import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
-import com.youtubearchiver.youtubearchiver.MainUIService;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfirmationDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogModelBase;
 import com.youtubearchiver.youtubearchiver.dialog.model.DiskUsageDialogModel;
@@ -18,14 +13,12 @@ import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.LoadEntityListEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadEntityTreeCountCompletedEvent;
-import com.youtubearchiver.youtubearchiver.event.ServiceRunnerChannelCompleteEvent;
-import com.youtubearchiver.youtubearchiver.event.ServiceRunnerVideoCompleteEvent;
 import com.youtubearchiver.youtubearchiver.event.eventModel.EntityTreeCountResult;
-import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
 import com.youtubearchiver.youtubearchiver.ui.entity.*;
-import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
 import javafx.scene.input.MouseButton;
@@ -34,28 +27,20 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-public class EntityController implements IYoutubeArchiverController<Object>
+public class EntityController implements IYoutubeArchiverController
 {
     // Components: Configuration, UI Services
     private final YoutubeArchiverConfiguration configuration;
     private final YoutubeArchiverService youtubeArchiverService;
     private final YoutubeEntityService youtubeEntityService;
-    private final YoutubeGoogleService youtubeGoogleService;
     private final DialogService dialogService;
     private final DialogSequenceService dialogSequenceService;
-    private final MainUIService mainUIService;
 
     // Context Menu Provider
     private final EntityTreeContextMenuProvider contextMenuProvider;
 
     // UI Elements
     @FXML TreeView<EntityTreeCellData> entityTreeView;
-
-    // Event Aggregator
-    String databaseChangedToken;
-    String videoCompleteToken;
-    String channelCompleteToken;
-    String treeCountCompleteToken;
 
     // Entity Tree
     TreeItem<EntityTreeCellData> rootItem;
@@ -72,22 +57,21 @@ public class EntityController implements IYoutubeArchiverController<Object>
     TreeItem<EntityTreeCellData> liveChatsItem;
     TreeItem<EntityTreeCellData> commentsItem;
 
+    // Event Aggregator
+    String entityTreeCountToken;
+
     @IocConstructor
     public EntityController(YoutubeArchiverConfiguration configuration,
                             DialogService dialogService,
                             DialogSequenceService dialogSequenceService,
                             YoutubeArchiverService youtubeArchiverService,
-                            YoutubeGoogleService youtubeGoogleService,
-                            YoutubeEntityService youtubeEntityService,
-                            MainUIService mainUIService)
+                            YoutubeEntityService youtubeEntityService)
     {
         this.configuration = configuration;
         this.dialogService = dialogService;
         this.dialogSequenceService = dialogSequenceService;
         this.youtubeArchiverService = youtubeArchiverService;
-        this.youtubeGoogleService = youtubeGoogleService;
         this.youtubeEntityService = youtubeEntityService;
-        this.mainUIService = mainUIService;
 
         // Context Menu Provider
         this.contextMenuProvider = new EntityTreeContextMenuProvider();
@@ -106,27 +90,8 @@ public class EntityController implements IYoutubeArchiverController<Object>
         this.liveChatsItem = new TreeItem<>(EntityTreeCellData.From(LiveChatView.class, EntityTreeType.LiveChats));
         this.commentsItem = new TreeItem<>(EntityTreeCellData.From(CommentView.class, EntityTreeType.Comments));
 
-        // Event Aggregator
-        this.databaseChangedToken = EventAggregator.GetEvent(DatabaseChangedEvent.class)
-                                                   .Subscribe(result ->
-        {
-           Platform.runLater(() -> this.OnDatabaseChanged(result));
-        });
-        this.videoCompleteToken = EventAggregator.GetEvent(ServiceRunnerVideoCompleteEvent.class)
-                                                 .Subscribe(result ->
-        {
-            Platform.runLater(() -> this.OnServiceRunnerVideoComplete(result));
-        });
-        this.channelCompleteToken = EventAggregator.GetEvent(ServiceRunnerChannelCompleteEvent.class)
-                                                   .Subscribe(result ->
-        {
-            Platform.runLater(() -> this.OnServiceRunnerChannelComplete(result));
-        });
-        this.treeCountCompleteToken = EventAggregator.GetEvent(LoadEntityTreeCountCompletedEvent.class)
-                                                     .Subscribe(result ->
-        {
-            Platform.runLater(() -> this.OnEntityTreeCountResult(result));
-        });
+        this.entityTreeCountToken = EventAggregator.GetEvent(LoadEntityTreeCountCompletedEvent.class)
+                                                   .Subscribe(this::OnEntityTreeCountResult);
     }
 
     // UI Initialization
@@ -177,9 +142,25 @@ public class EntityController implements IYoutubeArchiverController<Object>
         InitializeEntityData();
     }
 
-    public void Initialize(DisplayDataModelBase<Object> dataModel)
+    public void Initialize(Object dataModel)
     {
 
+    }
+
+    public void ReInitializeData()
+    {
+        InitializeEntityData();
+    }
+
+    public void BeginUpdate(YoutubeArchiverServiceEvent event)
+    {
+        this.entityTreeView.setDisable(true);
+        this.entityTreeView.setCursor(Cursor.WAIT);
+    }
+    public void EndUpdate(YoutubeArchiverServiceEvent event)
+    {
+        this.entityTreeView.setDisable(false);
+        this.entityTreeView.setCursor(Cursor.DEFAULT);
     }
 
     private void OnContextMenuAction(EntityTreeType entityTreeType, EntityTreeContextMenuAction action)
@@ -362,19 +343,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
     }
 
-    // -> Service Runner Channel
-    private void OnServiceRunnerChannelComplete(ServiceRunnerResult<ChannelView> result)
-    {
-        // -> Re-Initialize
-        InitializeEntityData();
-    }
-
-    // -> Service Runner Video
-    private void OnServiceRunnerVideoComplete(ServiceRunnerResult<VideoView> result)
-    {
-        // -> Re-Initialize
-        InitializeEntityData();
-    }
 
     // Send Load Entity List (event)
     private void OnTreeViewSingleClick(TreeItem<EntityTreeCellData> treeItem)
@@ -386,16 +354,6 @@ public class EntityController implements IYoutubeArchiverController<Object>
         // -> Load Entity List
         EventAggregator.GetEvent(LoadEntityListEvent.class)
                        .Publish(treeItem.getValue().treeType);
-    }
-
-    // <- Database Changed Event
-    private void OnDatabaseChanged(DatabaseChangedEventData event)
-    {
-        // Re-Initialize Entity Tree
-        if (event.result.GetChangesMade())
-        {
-            InitializeEntityData();
-        }
     }
 
     // Runs query for initial data for the entity tree
@@ -455,9 +413,7 @@ public class EntityController implements IYoutubeArchiverController<Object>
 
     public void Dispose()
     {
-        // Event Aggregator
-        EventAggregator.GetEvent(ServiceRunnerVideoCompleteEvent.class).UnSubscribe(this.videoCompleteToken);
-        EventAggregator.GetEvent(ServiceRunnerChannelCompleteEvent.class).UnSubscribe(this.channelCompleteToken);
-        EventAggregator.GetEvent(LoadEntityTreeCountCompletedEvent.class).UnSubscribe(this.treeCountCompleteToken);
+        EventAggregator.GetEvent(LoadEntityTreeCountCompletedEvent.class)
+                       .UnSubscribe(this.entityTreeCountToken);
     }
 }

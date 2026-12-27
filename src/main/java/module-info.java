@@ -35,12 +35,14 @@ module com.youtubearchiver.youtubearchiver
     requires jdk.javadoc;
     requires jdk.jfr;
     requires org.apache.httpcomponents.httpclient;
+    requires proto.google.common.protos;
 
     exports com.youtubearchiver.youtubearchiver;
     exports com.youtubearchiver.youtubearchiver.model;
     exports com.youtubearchiver.youtubearchiver.controller;
     exports com.youtubearchiver.youtubearchiver.dataModel;
     exports com.youtubearchiver.youtubearchiver.event;
+    exports com.youtubearchiver.youtubearchiver.event.eventModel;
     exports com.youtubearchiver.youtubearchiver.service;
     exports com.youtubearchiver.youtubearchiver.ui;
     exports com.youtubearchiver.youtubearchiver.utility;

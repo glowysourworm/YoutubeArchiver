@@ -53,8 +53,7 @@ public class MainApplication extends Application
         EventAggregator.RegisterEvent(new LoadEntityTreeCountCompletedEvent());
         EventAggregator.RegisterEvent(new LogMessageEvent());
         EventAggregator.RegisterEvent(new DatabaseChangedEvent());
-        EventAggregator.RegisterEvent(new ServiceRunnerVideoCompleteEvent());
-        EventAggregator.RegisterEvent(new ServiceRunnerChannelCompleteEvent());
+        EventAggregator.RegisterEvent(new ReInitializeDataEvent());
         EventAggregator.RegisterEvent(new ExitApplicationEvent());
 
         // Log Initialization:  PRIMARY CONSOLE OUTPUT!
@@ -142,7 +141,6 @@ public class MainApplication extends Application
         this.youtubeGoogleService.Initialize(this.configuration);
         this.youtubeDownloaderService.Initialize(this.configuration);
         this.youtubeEntityService.Initialize(this.configuration);
-        this.youtubeArchiverService.Initialize(this.configuration);
 
         // Initialize Main Stage -> Show Main Stage
         if (!this.mainUIService.InitializeMainStage())

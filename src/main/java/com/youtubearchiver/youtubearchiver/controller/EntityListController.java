@@ -8,16 +8,18 @@ import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import YoutubeArchiverDatabase.Utility.YoutubeUrlFormatter;
-import com.youtubearchiver.youtubearchiver.MainUIService;
 import com.youtubearchiver.youtubearchiver.dialog.model.AddLocalCommentDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogModelBase;
 import com.youtubearchiver.youtubearchiver.dialog.model.GroupDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.*;
-import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import com.youtubearchiver.youtubearchiver.model.PagerModel;
 import com.youtubearchiver.youtubearchiver.service.YoutubeArchiverService;
-import com.youtubearchiver.youtubearchiver.ui.*;
+import com.youtubearchiver.youtubearchiver.ui.IconButton;
+import com.youtubearchiver.youtubearchiver.ui.SearchTextField;
+import com.youtubearchiver.youtubearchiver.ui.StyledTableRow;
+import com.youtubearchiver.youtubearchiver.ui.TableCellFactory;
 import com.youtubearchiver.youtubearchiver.ui.entity.EntityContextMenuAction;
 import com.youtubearchiver.youtubearchiver.ui.entity.EntityContextMenuProvider;
 import com.youtubearchiver.youtubearchiver.ui.entity.EntitySearchEvent;
@@ -28,6 +30,7 @@ import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
@@ -43,13 +46,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class EntityListController implements IYoutubeArchiverController<Object>
+public class EntityListController implements IYoutubeArchiverController
 {
     private final YoutubeEntityService youtubeEntityService;
     private final YoutubeArchiverService youtubeArchiverService;
     private final DialogService dialogService;
     private final HostServices hostServices;
-    private final MainUIService mainUIService;
 
     // UI Elements
     @FXML AnchorPane layoutRoot;
@@ -87,14 +89,12 @@ public class EntityListController implements IYoutubeArchiverController<Object>
     public EntityListController(YoutubeArchiverService youtubeArchiverService,
                                 YoutubeEntityService youtubeEntityService,
                                 DialogService dialogService,
-                                HostServices hostServices,
-                                MainUIService mainUIService)
+                                HostServices hostServices)
     {
         this.youtubeEntityService = youtubeEntityService;
         this.youtubeArchiverService = youtubeArchiverService;
         this.dialogService = dialogService;
         this.hostServices = hostServices;
-        this.mainUIService = mainUIService;
 
         this.pagerModel = new PagerModel(50);
         this.contextMenuProvider = new EntityContextMenuProvider();
@@ -122,19 +122,19 @@ public class EntityListController implements IYoutubeArchiverController<Object>
 
         // Row Events:  Naviate to Entity Tab, Entity Actions:  (Delete, Comment)
         this.entityTableView
-                .setRowFactory(data ->
-                               {
-                                   var row = new StyledTableRow();
+            .setRowFactory(data ->
+                           {
+                               var row = new StyledTableRow();
 
-                                   row.setOnMouseClicked(event ->
-                                                         {
-                                                             // Double Click
-                                                             if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2)
-                                                                 CreateEntityWindow(row.getItem());
-                                                         });
+                               row.setOnMouseClicked(event ->
+                                                     {
+                                                         // Double Click
+                                                         if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2)
+                                                             CreateEntityWindow(row.getItem());
+                                                     });
 
-                                   return row;
-                               });
+                               return row;
+                           });
 
         // Multiple Select
         this.entityTableView.getSelectionModel()
@@ -172,6 +172,9 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         this.forwardMoreButton.setOnMouseClicked(this::OnForwardMoreButtonClicked);
         this.textFilter = new IntegerFilter(false, 1, 1);
         this.currentPageText.setTextFormatter(new TextFormatter<>(this.textFilter));
+
+        // Search Panel
+        InitializeSearchControls();
 
         // Initialize Table
         Load(EntityTreeType.MyChannels, true);
@@ -603,15 +606,26 @@ public class EntityListController implements IYoutubeArchiverController<Object>
         Load(this.currentType, true);
     }
 
-    /// Sets data model into controller; and applies any code that is required for the
-    /// controller to initialize (prior to the FXML initialize call)
-    ///
-    /// @param model The data model for the controller
     @Override
-    public void Initialize(DisplayDataModelBase<Object> model)
+    public void Initialize(Object model)
     {
-        // Search Panel
-        InitializeSearchControls();
+
+    }
+
+    public void ReInitializeData()
+    {
+        Load(this.currentType, true);
+    }
+
+    public void BeginUpdate(YoutubeArchiverServiceEvent event)
+    {
+        this.layoutRoot.setDisable(true);
+        this.layoutRoot.setCursor(Cursor.WAIT);
+    }
+    public void EndUpdate(YoutubeArchiverServiceEvent event)
+    {
+        this.layoutRoot.setDisable(false);
+        this.layoutRoot.setCursor(Cursor.DEFAULT);
     }
 
     public void InitializeSearchControls()

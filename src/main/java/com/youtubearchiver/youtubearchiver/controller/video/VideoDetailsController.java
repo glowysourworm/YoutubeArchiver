@@ -5,7 +5,8 @@ import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogStyleClassNames;
-import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
+import com.youtubearchiver.youtubearchiver.model.VideoModel;
 import com.youtubearchiver.youtubearchiver.utility.FXTooltipFactory;
 import javafx.application.HostServices;
 import javafx.beans.property.ObjectProperty;
@@ -16,7 +17,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.text.Text;
 
-public class VideoDetailsController implements IYoutubeArchiverController<VideoView>
+public class VideoDetailsController implements IYoutubeArchiverController
 {
     private final HostServices hostServices;
 
@@ -69,8 +70,6 @@ public class VideoDetailsController implements IYoutubeArchiverController<VideoV
         this.hostServices = hostServices;
         this.selectedVideoProperty = new SimpleObjectProperty<VideoView>();
     }
-
-
 
     @FXML
     public void initialize()
@@ -130,7 +129,10 @@ public class VideoDetailsController implements IYoutubeArchiverController<VideoV
         SetVideoPropertyGridWidth();
         ReInitializePropertyGrid();
     }
+    public void ReInitializeData()
+    {
 
+    }
     private void ReInitializePropertyGrid()
     {
         // Property Grid Controls
@@ -194,15 +196,23 @@ public class VideoDetailsController implements IYoutubeArchiverController<VideoV
 //                                                                         .getFirst()
 //                                                                         .getMaxWidth() - 20);  // Extra padding
     }
+    public void BeginUpdate(YoutubeArchiverServiceEvent event)
+    {
+    }
+    public void EndUpdate(YoutubeArchiverServiceEvent event)
+    {
+    }
 
     /// Sets data model into controller; and applies any code that is required for the
     /// controller to initialize (prior to the FXML initialize call)
     ///
     /// @param model The data model for the controller
     @Override
-    public void Initialize(DisplayDataModelBase<VideoView> model)
+    public void Initialize(Object model)
     {
-        SetSelectedVideo(model.model);
+        var videoModel = (VideoModel)model;
+
+        SetSelectedVideo(videoModel.model);
     }
     /// Allows controller to unhook any listeners and dispose of other data hooks
     @Override

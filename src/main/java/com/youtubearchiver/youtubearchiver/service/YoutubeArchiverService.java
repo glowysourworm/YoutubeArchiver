@@ -2,13 +2,14 @@ package com.youtubearchiver.youtubearchiver.service;
 
 import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.DatabaseModel.*;
+import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
+import YoutubeArchiverDatabase.Event.DatabaseChangedEventData;
 import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
-import YoutubeArchiverDatabase.Service.*;
 import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedRequest;
-import YoutubeArchiverDatabase.Service.ServiceModel.ServiceRunnerResult;
+import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
 import YoutubeArchiverDatabase.Service.ServiceModel.YoutubeChannelIdResult;
+import YoutubeArchiverDatabase.Service.*;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderBrowserType;
 import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
@@ -17,9 +18,8 @@ import com.youtubearchiver.youtubearchiver.MainUIService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.event.LoadEntityTreeCountCompletedEvent;
-import com.youtubearchiver.youtubearchiver.event.ServiceRunnerChannelCompleteEvent;
-import com.youtubearchiver.youtubearchiver.event.ServiceRunnerVideoCompleteEvent;
 import com.youtubearchiver.youtubearchiver.event.eventModel.EntityTreeCountResult;
+import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import com.youtubearchiver.youtubearchiver.model.*;
 import com.youtubearchiver.youtubearchiver.ui.entity.EntityTreeCellData;
 import com.youtubearchiver.youtubearchiver.ui.entity.EntityTreeCountModel;
@@ -29,7 +29,6 @@ import com.youtubearchiver.youtubearchiver.utility.FXTaskHelper;
 import javafx.application.Platform;
 
 import java.util.HashMap;
-import java.util.UUID;
 
 /// Primary data (model) service for the application:  stateful cache of database data; prepares
 /// data "model" pieces (see DisplayDataModelBase); handles database triggers; handles eviction of
@@ -50,7 +49,8 @@ public class YoutubeArchiverService
     private final HashMap<String, UserModel> loadedUsers;
     private final HashMap<String, VideoModel> loadedVideos;
 
-    private boolean initialized;
+    String databaseChangedToken;
+    private boolean databaseChanged;
 
     @IocConstructor
     public YoutubeArchiverService(YoutubeArchiverConfiguration configuration,
@@ -75,15 +75,18 @@ public class YoutubeArchiverService
         this.loadedUsers = new HashMap<>();
         this.loadedVideos = new HashMap<>();
 
-        this.initialized = false;
+        this.databaseChanged = false;
 
-        //this.youtubeServiceRunner.AddListener_Video(this::OnYoutubeVideoComplete);
-        //this.youtubeServiceRunner.AddListener_Channel(this::OnYoutubeChannelComplete);
+        this.databaseChangedToken = EventAggregator.GetEvent(DatabaseChangedEvent.class)
+                                                   .Subscribe(result ->
+        {
+            Platform.runLater(() -> this.OnDatabaseChanged(result));
+        });
     }
 
     public void AddUpdateVideo(String videoId)
     {
-        RunAsync(new FXTask<>((videoId_) ->
+        RunAsync(YoutubeArchiverServiceEvent.AddUpdateVideo, new FXTask<>((videoId_) ->
         {
             var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerVideo.class, SearchFilterModel.FromEquals("videoId", videoId_));
             var isDefault = serviceRunner == null;
@@ -92,7 +95,6 @@ public class YoutubeArchiverService
             if (isDefault)
             {
                 serviceRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultVideoRunner, videoId_);
-                serviceRunner.id = UUID.randomUUID().toString();
 
                 // Persist Runner
                 this.youtubeEntityService.AddUpdateEntity(serviceRunner);
@@ -105,7 +107,7 @@ public class YoutubeArchiverService
     }
     public void AddUpdateChannel(String channelId)
     {
-        RunAsync(new FXTask<>((channelId_) ->
+        RunAsync(YoutubeArchiverServiceEvent.AddUpdateChannel, new FXTask<>((channelId_) ->
         {
             var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerChannel.class, SearchFilterModel.FromEquals("channelId", channelId_));
             var isDefault = serviceRunner == null;
@@ -114,7 +116,6 @@ public class YoutubeArchiverService
             if (isDefault)
             {
                 serviceRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultChannelRunner, channelId_);
-                serviceRunner.id = UUID.randomUUID().toString();
 
                 // Persist Runner
                 this.youtubeEntityService.AddUpdateEntity(serviceRunner);
@@ -130,22 +131,37 @@ public class YoutubeArchiverService
         // Executes:  Dialog Sequence, Synchronous (async/await) call to yt-dlp, Handles UI
         var channelId = GetChannelId();
 
-        // -> Youtube Archiver Service (Video Service Runner) (see EventAggregator)
-        if (channelId != null)
-            AddUpdateChannel(channelId);
-        else
-            this.mainUIService.EnableUI();
+        if (channelId == null)
+            return;
+
+        RunAsync(YoutubeArchiverServiceEvent.AddUpdateChannel, new FXTask<>((channelId_) ->
+        {
+            // -> Youtube Archiver Service (Video Service Runner)
+            var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerChannel.class, SearchFilterModel.FromEquals("channelId", channelId_));
+            var isDefault = serviceRunner == null;
+
+            // Default Runner:  Clone and set targetId
+            if (isDefault)
+            {
+                serviceRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultChannelRunner, channelId_);
+
+                // Persist Runner
+                this.youtubeEntityService.AddUpdateEntity(serviceRunner);
+            }
+
+            // -> Execute Service Runner
+            return this.youtubeServiceRunner.RunChannel(serviceRunner);
+
+        }, channelId));
     }
     public void GoogleAPI_GetSubscribedChannels()
     {
-        RunAsync(new FXTask<>(_ ->
+        RunAsync(YoutubeArchiverServiceEvent.AddUpdateBulk, new FXTask<>(_ ->
         {
             var channels = this.youtubeGoogleService.GetMyChannels();
 
             // Adds YoutubeChannel instances using bulk insert
-            this.youtubeEntityService.AddUpdateEntitiesBulk(ChannelView.class, channels);
-
-            return true;
+            return this.youtubeEntityService.AddUpdateEntitiesBulk(ChannelView.class, channels);
 
         }, true));
     }
@@ -183,9 +199,6 @@ public class YoutubeArchiverService
             // -> Result
             if (dialogResult.result)
             {
-                // *** Block UI
-                this.mainUIService.DisableUI();
-
                 // We need to fetch the channel ID using the yt-dlp service
                 var request = YoutubeDownloaderRequest.ChannelName(YoutubeDownloaderRunType.ChannelId,
                                                                    YoutubeDownloaderBrowserType.Firefox,
@@ -201,12 +214,6 @@ public class YoutubeArchiverService
         {
             throw new IllegalStateException("Unable to show modal dialog", e);
         }
-        finally
-        {
-            // *** Un-Block UI
-            this.mainUIService.EnableUI();
-        }
-
         return null;
     }
 
@@ -267,7 +274,7 @@ public class YoutubeArchiverService
 
     public <T extends YoutubeArchiverViewBase> void GetEntityTreeCountModel(EntityTreeCellData data)
     {
-        RunAsync(new FXTask<>((input) ->
+        RunAsync(YoutubeArchiverServiceEvent.EntityTreeCount, new FXTask<>((input) ->
         {
             // Task Thread
             var result = new EntityTreeCountModel(input.treeType);
@@ -283,7 +290,6 @@ public class YoutubeArchiverService
             // Success!
             Platform.runLater(() ->
             {
-                // -> Notify
                 EventAggregator.GetEvent(LoadEntityTreeCountCompletedEvent.class)
                                .Publish(new EntityTreeCountResult(input, result));
             });
@@ -291,24 +297,6 @@ public class YoutubeArchiverService
             return result;
 
         }, data));
-    }
-
-    /// Initializes the component with the application configuration
-    ///
-    /// @param configuration Application configuration
-    public void Initialize(YoutubeArchiverConfiguration configuration)
-    {
-        // At the moment the queries will come from the controllers
-        // to populate the entity model.
-        this.initialized = true;
-    }
-
-    /// Returns true if the component has already been initialized
-    ///
-    /// @return true / false indicating initialization
-    public boolean IsInitialized()
-    {
-        return this.initialized;
     }
 
     private void LoadChannel(String id)
@@ -360,44 +348,57 @@ public class YoutubeArchiverService
     }
 
     /// Runs a task of a payload <code>T</code> with UI and error handling.
-    private <TIn, TOut> void RunAsync(FXTask<TIn, TOut> task)
+    private <TIn, TOut> void RunAsync(YoutubeArchiverServiceEvent event, FXTask<TIn, TOut> task)
     {
         // Disble UI
-        Platform.runLater(this.mainUIService::DisableUI);
+        this.mainUIService.BeginUpdate(event);
 
-        FXTaskHelper.RunAsync(this::RunAsyncSuccess, this::RunAsyncError, task);
+        FXTaskHelper.RunAsync(() ->
+        {
+            // Enable UI
+            RunAsyncSuccess(event);
+
+            // Proceed to update UI from database
+            if (this.databaseChanged)
+            {
+                this.mainUIService.BroadcastDatabaseUpdate(true);
+                this.databaseChanged = false;
+            }
+
+        },
+        (e) ->
+        {
+            // Enable UI
+            RunAsyncError(event, e);
+
+        },task);
+
     }
-    private void RunAsyncSuccess()
+    private void RunAsyncSuccess(YoutubeArchiverServiceEvent event)
     {
         // Enable UI
-        this.mainUIService.EnableUI();
+        this.mainUIService.EndUpdate(event);
     }
-    private void RunAsyncError(Throwable e)
+    private void RunAsyncError(YoutubeArchiverServiceEvent event, Throwable e)
     {
         // Enable UI
-        this.mainUIService.EnableUI();
+        this.mainUIService.EndUpdate(event);
 
         // Log Error
-        ApplicationLog.System().Error("Error running async tasks: " + e.getMessage(), e).Publish();
+        ApplicationLog.System()
+                      .Error("Error running async tasks: " + e.getMessage(), e)
+                      .Publish();
     }
 
-    private void OnYoutubeVideoComplete(ServiceRunnerResult<VideoView> result)
+    private void OnDatabaseChanged(DatabaseChangedEventData event)
     {
-        // Enable UI
-        Platform.runLater(this.mainUIService::EnableUI);
+        this.databaseChanged |= event.result.GetChangesMade();
 
-        // -> Publish UI-side Event
-        EventAggregator.GetEvent(ServiceRunnerVideoCompleteEvent.class)
-                       .Publish(result);
-    }
-
-    private void OnYoutubeChannelComplete(ServiceRunnerResult<ChannelView> result)
-    {
-        // Enable UI
-        this.mainUIService.EnableUI();
-
-        // -> Publish UI-side Event
-        EventAggregator.GetEvent(ServiceRunnerChannelCompleteEvent.class)
-                       .Publish(result);
+        // Evict Cache
+        this.loadedChannels.clear();
+        this.loadedVideos.clear();
+        this.loadedUsers.clear();
+        this.loadedUserComments.clear();
+        this.loadedVideoComments.clear();
     }
 }

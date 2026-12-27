@@ -1,20 +1,19 @@
 package com.youtubearchiver.youtubearchiver.controller.channel;
 
-import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
 import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.event.LoadChannelVideoDetailsRequestEvent;
 import com.youtubearchiver.youtubearchiver.event.eventModel.ChannelSelectedVideoModel;
+import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import com.youtubearchiver.youtubearchiver.model.ChannelModel;
-import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.ui.VideoListCell;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.ListView;
 
-public class ChannelVideoListController implements IYoutubeArchiverController<ChannelView>
+public class ChannelVideoListController implements IYoutubeArchiverController
 {
     @FXML private ListView<VideoView> videoListView;
 
@@ -52,20 +51,23 @@ public class ChannelVideoListController implements IYoutubeArchiverController<Ch
 
     }
 
-    /// Sets data model into controller; and applies any code that is required for the
-    /// controller to initialize (prior to the FXML initialize call)
-    ///
-    /// @param model The data model for the controller
-    @Override
-    public void Initialize(DisplayDataModelBase<ChannelView> model)
+    public void Initialize(Object model)
     {
         this.channelModel = (ChannelModel) model;
 
         this.videoListSource.clear();
         this.videoListSource.addAll(this.channelModel.videos);
     }
-    /// Allows controller to unhook any listeners and dispose of other data hooks
-    @Override
+    public void ReInitializeData()
+    {
+
+    }
+    public void BeginUpdate(YoutubeArchiverServiceEvent event)
+    {
+    }
+    public void EndUpdate(YoutubeArchiverServiceEvent event)
+    {
+    }
     public void Dispose()
     {
 

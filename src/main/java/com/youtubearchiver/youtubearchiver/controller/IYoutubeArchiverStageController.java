@@ -1,5 +1,6 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
+import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import org.snapfx.SnapFX;
 
 /// Interface for a controller that is the root of a separate window.
@@ -19,4 +20,10 @@ public interface IYoutubeArchiverStageController
     /// Event that occurs when the stage resizes. This allows user code to adjust docking nodes
     /// @param snapFX Stage's SnapFX instance
     void StageResizeSnapFX(final SnapFX snapFX);
+
+    /// Disables the UI from making any requests to the database
+    void EndUpdate(YoutubeArchiverServiceEvent event);
+
+    /// Re-Enables the UI for making requests to the database
+    void BeginUpdate(YoutubeArchiverServiceEvent event);
 }

@@ -1,11 +1,10 @@
 package com.youtubearchiver.youtubearchiver.controller.channel;
 
-import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
 import YoutubeArchiverDatabase.DatabaseModel.VideoView;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverStageController;
+import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import com.youtubearchiver.youtubearchiver.model.ChannelModel;
-import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
 import com.youtubearchiver.youtubearchiver.utility.FXHeaderFactory;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -22,7 +21,7 @@ import org.snapfx.dnd.DockDropVisualizationMode;
 import org.snapfx.model.DockNode;
 import org.snapfx.model.DockPosition;
 
-public class ChannelController implements IYoutubeArchiverController<ChannelView>, IYoutubeArchiverStageController
+public class ChannelController implements IYoutubeArchiverController, IYoutubeArchiverStageController
 {
     @FXML private HeaderBar headerBar;
     @FXML private Node channelVideoListView;
@@ -48,12 +47,22 @@ public class ChannelController implements IYoutubeArchiverController<ChannelView
         var channel = this.channelModel.model;
     }
 
-    public void Initialize(DisplayDataModelBase<ChannelView> dataModel)
+    public void Initialize(Object dataModel)
     {
         this.channelModel = (ChannelModel)dataModel;
 
         this.videoListSource.clear();
         this.videoListSource.addAll(this.channelModel.videos);
+    }
+    public void ReInitializeData()
+    {
+
+    }
+    public void BeginUpdate(YoutubeArchiverServiceEvent event)
+    {
+    }
+    public void EndUpdate(YoutubeArchiverServiceEvent event)
+    {
     }
     public void InitializeStageMenu(String title, double headerBarHeight)
     {

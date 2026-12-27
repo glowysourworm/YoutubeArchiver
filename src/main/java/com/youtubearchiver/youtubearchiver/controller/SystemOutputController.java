@@ -1,54 +1,61 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Logging.LogLevel;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Logging.LogOutputType;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
-import com.youtubearchiver.youtubearchiver.model.DisplayDataModelBase;
+import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
+import com.youtubearchiver.youtubearchiver.ui.LogListCell;
+import com.youtubearchiver.youtubearchiver.ui.LogTerminalCell;
+import com.youtubearchiver.youtubearchiver.utility.FXClipboardHelper;
 import com.youtubearchiver.youtubearchiver.utility.FXTooltipFactory;
 import javafx.application.Platform;
 import javafx.beans.Observable;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
-import jfx.incubator.scene.control.richtext.CodeArea;
 
-public class SystemOutputController implements IYoutubeArchiverController<Object>
+import java.util.List;
+
+public class SystemOutputController implements IYoutubeArchiverController
 {
     @FXML private AnchorPane layoutRoot;
     @FXML private Tab outputTab;
-    @FXML private CodeArea output;
-    @FXML private CodeArea ytdlpOutput;
-    @FXML private ListView<ServiceRunnerVideo> serviceRunnerLV;
-    @FXML private ComboBox<LogOutputType> outputTypeCB;
+    @FXML private ListView<LogMessage> output;
+    @FXML private ListView<LogMessage> ytdlpOutput;
     @FXML private ToggleButton traceButton;
     @FXML private ToggleButton infoButton;
     @FXML private ToggleButton warningButton;
     @FXML private ToggleButton errorButton;
     @FXML private ToggleButton criticalButton;
+    @FXML private ToggleButton systemButton;
+    @FXML private ToggleButton databaseButton;
+    @FXML private ToggleButton serviceRunnerButton;
     @FXML private Label logLevelLabel;
 
     // FX Constants
     @FXML ToggleGroup logLevelGroup;
 
-    LogOutputType currentLogType;
+    // FX Collections
+    ObservableList<LogMessage> outputItemSource;
+    ObservableList<LogMessage> ytdlpItemSource;
+
     LogLevel currentLogLevel;
 
     public SystemOutputController()
     {
+        this.outputItemSource = FXCollections.observableArrayList();
+        this.ytdlpItemSource = FXCollections.observableArrayList();
+
         // Output Log: Append text messages from the log
         EventAggregator.GetEvent(LogMessageEvent.class)
                        .Subscribe(message ->
         {
-            if (this.outputTypeCB == null)
-                return;
-
-            if (message.OutputType != this.currentLogType)
-                return;
-
             // o(@.^)@  <-- Java Psycho..  When you "send" a delegate to the main thread it is common
             //                             to add data.. like a real function..! Why is there no parameter
             //                             available?
@@ -78,21 +85,22 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
     @FXML
     protected void initialize()
     {
-        this.outputTypeCB
-            .getItems()
-            .addAll(LogOutputType.values());
+        this.output.setItems(this.outputItemSource);
+        this.ytdlpOutput.setItems(this.ytdlpItemSource);
 
-        this.outputTypeCB.getItems().remove(LogOutputType.YoutubeDownloader);
-        this.outputTypeCB.getSelectionModel().select(LogOutputType.System);
+        this.output.setCellFactory(_ -> new LogListCell());
+        this.ytdlpOutput.setCellFactory(_ -> new LogTerminalCell());
 
-        // Log Type (listener)
-        this.outputTypeCB
-            .getSelectionModel()
-            .selectedItemProperty()
-            .addListener((observable, oldValue, newValue) ->
-        {
-            LoadLog(newValue, GetLogLevel());
-        });
+        var outputMenuItem = new MenuItem("Copy Selected Message(s)");
+        var ytdlpMenuItem = new MenuItem("Copy Selected Message(s)");
+        var outputContextMenu = new ContextMenu(outputMenuItem);
+        var ytdlpContextMenu = new ContextMenu(ytdlpMenuItem);
+
+        outputMenuItem.setOnAction(this::CopyOutputMessages);
+        ytdlpMenuItem.setOnAction(this::CopyYoutubeDownloaderMessages);
+
+        this.output.setContextMenu(outputContextMenu);
+        this.ytdlpOutput.setContextMenu(ytdlpContextMenu);
 
         // Log Level (listener)
 
@@ -111,17 +119,37 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
         this.errorButton.setTooltip(FXTooltipFactory.CreateTooltip("Error"));
         this.criticalButton.setTooltip(FXTooltipFactory.CreateTooltip("Critical (contact administrator)"));
 
+        this.systemButton.setTooltip(FXTooltipFactory.CreateTooltip("System Log"));
+        this.databaseButton.setTooltip(FXTooltipFactory.CreateTooltip("Database Log"));
+        this.serviceRunnerButton.setTooltip(FXTooltipFactory.CreateTooltip("Service Runner Log"));
+
         this.logLevelLabel.setText(LogLevel.Info.toString());
 
         this.logLevelGroup.selectedToggleProperty().addListener(this::OnLogLevelChanged);
 
         this.outputTab.onSelectionChangedProperty().addListener((observable, oldValue, newValue) ->
         {
-            LoadLog(outputTypeCB.getValue(), GetLogLevel());
+            LoadLog(GetLogLevel());
         });
 
         // Initialize Log:  There are already log messages on the output
-        LoadLog(LogOutputType.System, LogLevel.Info);
+        LoadLog(LogLevel.Info);
+    }
+
+    public void ReInitializeData()
+    {
+    }
+    public void Initialize(Object dataModel)
+    {
+
+    }
+    public void BeginUpdate(YoutubeArchiverServiceEvent event)
+    {
+
+    }
+    public void EndUpdate(YoutubeArchiverServiceEvent event)
+    {
+
     }
 
     private void OnLogLevelChanged(Observable observable)
@@ -132,58 +160,47 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
         // Set Label
         this.logLevelLabel.setText("(" + this.logLevelGroup.getSelectedToggle().getUserData().toString() + ")");
 
-        LoadLog(this.outputTypeCB.getValue(), GetLogLevel());
+        LoadLog(GetLogLevel());
     }
-
-    public void Initialize(DisplayDataModelBase<Object> dataModel)
+    private void LoadLog(LogLevel logLevel)
     {
-
-    }
-
-    private void LoadLog(LogOutputType outputType, LogLevel logLevel)
-    {
-        if (this.currentLogType == outputType &&
-            this.currentLogLevel == logLevel)
-            return;
-
-        this.currentLogType = outputType;
         this.currentLogLevel = logLevel;
 
-        var log = SelectLog(outputType);
-
-        log.clear();
+        this.ytdlpItemSource.clear();
+        this.outputItemSource.clear();
 
         ApplicationLog
-                .Get(outputType)
-                .GetMessages(logLevel)
+                .Get(this.currentLogLevel,
+                     this.systemButton.isSelected(),
+                     this.databaseButton.isSelected(),
+                     this.serviceRunnerButton.isSelected(), true)
                 .forEach(this::AppendLogMessage);
 
-        log.moveDocumentEnd();
+        this.output.scrollTo(this.outputItemSource.size() - 1);
+        this.ytdlpOutput.scrollTo(this.ytdlpItemSource.size() - 1);
     }
 
     private void AppendLogMessage(LogMessage message)
     {
-        if (this.currentLogType != message.OutputType ||
-            this.currentLogLevel.getValue() > message.Level.getValue())
+        if (this.currentLogLevel.getValue() > message.Level.getValue())
             return;
 
-        var log = SelectLog(message.OutputType);
+        var log = message.OutputType == LogOutputType.YoutubeDownloader ? this.ytdlpOutput : this.output;
 
-        log.moveDocumentEnd();
+        log.scrollTo(log.getItems().size() - 1);
 
         if (message.IsLogInPlace)
         {
-            log.selectToLineStart();
-            log.delete();
-            log.moveDocumentEnd();
+            log.getItems().removeLast();
+            log.getItems().add(message);
         }
+        else
+        {
+            if (log.getItems().size() > 100)
+                log.getItems().remove(0, 0);
 
-        log.appendText(message.FormatForTerminalOutput() + "\r\n");
-    }
-
-    private CodeArea SelectLog(LogOutputType outputType)
-    {
-        return outputType == LogOutputType.YoutubeDownloader ? this.ytdlpOutput : this.output;
+            log.getItems().add(message);
+        }
     }
 
     private LogLevel GetLogLevel()
@@ -194,8 +211,49 @@ public class SystemOutputController implements IYoutubeArchiverController<Object
         return (LogLevel)toggle.getUserData();
     }
 
+    public void OnLogOutputButtonClicked(ActionEvent actionEvent)
+    {
+        LoadLog(this.currentLogLevel);
+    }
+    private void CopyYoutubeDownloaderMessages(ActionEvent actionEvent)
+    {
+        var selectedItems = this.ytdlpOutput.getSelectionModel().getSelectedItems();
+
+        if (selectedItems == null || selectedItems.isEmpty())
+            return;
+
+        CopyImpl(selectedItems);
+    }
+    private void CopyOutputMessages(ActionEvent actionEvent)
+    {
+        var selectedItems = this.output.getSelectionModel().getSelectedItems();
+
+        if (selectedItems == null || selectedItems.isEmpty())
+            return;
+
+        CopyImpl(selectedItems);
+    }
+
+    private void CopyImpl(List<LogMessage> logMessages)
+    {
+        var clipboardContent = logMessages.stream()
+                                          .map(LogMessage::FormatForTerminalOutput)
+                                          .reduce((seed, next) ->
+                                          {
+                                              if (seed.isBlank())
+                                                  return "";
+
+                                              return seed + "\r\n" + next;
+                                          });
+
+        if (clipboardContent.isPresent() && !clipboardContent.get().isBlank())
+            FXClipboardHelper.CopyToClipboard(clipboardContent.get());
+    }
+
     public void Dispose()
     {
-
+        this.outputItemSource.clear();
+        this.ytdlpItemSource.clear();
     }
+
 }
