@@ -7,15 +7,17 @@ import YoutubeArchiverDatabase.Utility.ApplicationData;
 import com.youtubearchiver.youtubearchiver.IocContainer;
 import com.youtubearchiver.youtubearchiver.MainApplication;
 import com.youtubearchiver.youtubearchiver.ui.DurationPicker;
+import com.youtubearchiver.youtubearchiver.ui.FilePickerField;
+import com.youtubearchiver.youtubearchiver.ui.FolderPickerField;
 import com.youtubearchiver.youtubearchiver.ui.NumberSpinner;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.SpinnerValueFactory;
+import javafx.geometry.Insets;
+import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.GridPane;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -23,15 +25,17 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /// Custom control (with its own FXML) that loads and edits a ServiceRunner object in an AnchorPane
-public class ServiceRunnerControl extends AnchorPane implements ICustomControl<ServiceRunnerVideo>
+public class ServiceRunnerVideoControl extends AnchorPane implements ICustomControl<ServiceRunnerVideo>
 {
     // Readonly Services
     private YoutubeEntityService youtubeEntityService;
     private ServiceRunnerVideo model;
 
+    @FXML GridPane container;
     @FXML DurationPicker attemptFrequency;
     @FXML NumberSpinner attemptRetryLimit;
     @FXML CheckBox includeComments;
+    @FXML CheckBox includeDescription;
     @FXML CheckBox includeLiveChat;
     @FXML CheckBox includeFormatInfo;
     @FXML CheckBox includeSubtitleInfo;
@@ -41,7 +45,7 @@ public class ServiceRunnerControl extends AnchorPane implements ICustomControl<S
     @FXML ComboBox<String> subtitleLanguage;
     @FXML ComboBox<String> subtitleFormat;
 
-    public ServiceRunnerControl()
+    public ServiceRunnerVideoControl()
     {
         this.youtubeEntityService = IocContainer.Get(YoutubeEntityService.class);
     }
@@ -49,7 +53,7 @@ public class ServiceRunnerControl extends AnchorPane implements ICustomControl<S
     /// Loads and initializes the custom control
     public void LoadFXML()
     {
-        var loader = new FXMLLoader(MainApplication.class.getResource(ApplicationViewNames.ServiceRunnerControlView));
+        var loader = new FXMLLoader(MainApplication.class.getResource(ApplicationViewNames.ServiceRunnerVideoControlView));
 
         loader.setRoot(this);
         loader.setController(this);
@@ -100,8 +104,8 @@ public class ServiceRunnerControl extends AnchorPane implements ICustomControl<S
         this.attemptRetryLimit.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 5, this.model.attemptRetryCount));
         this.attemptFrequency.setValue(Duration.ofSeconds(this.model.attemptFrequencySeconds));
 
-
         this.includeComments.setSelected(this.model.includeComments);
+        this.includeDescription.setSelected(this.model.includeDescription);
         this.includeLiveChat.setSelected(this.model.includeLiveChat);
         this.includeFormatInfo.setSelected(this.model.includeFormats);
         this.includeSubtitleInfo.setSelected(this.model.includeSubtitles);
@@ -122,6 +126,10 @@ public class ServiceRunnerControl extends AnchorPane implements ICustomControl<S
         this.includeComments.selectedProperty().addListener((observable, oldValue, newValue) ->
                                                             {
                                                                 this.model.includeComments = newValue;
+                                                            });
+        this.includeDescription.selectedProperty().addListener((observable, oldValue, newValue) ->
+                                                            {
+                                                                this.model.includeDescription = newValue;
                                                             });
         this.includeLiveChat.selectedProperty().addListener((observable, oldValue, newValue) ->
                                                             {
@@ -147,5 +155,24 @@ public class ServiceRunnerControl extends AnchorPane implements ICustomControl<S
                                                            {
                                                                this.model.embedSubtitles = newValue;
                                                            });
+
+        // Margin
+        this.container
+            .getChildren()
+            .forEach(control ->
+        {
+             if (control instanceof Label)
+             {
+                 GridPane.setMargin(control, new Insets(0, 5, 0, 5));
+             }
+             else if (control instanceof TextField ||
+                     control instanceof Button ||
+                     control instanceof ToggleButton ||
+                     control instanceof FolderPickerField ||
+                     control instanceof FilePickerField)
+             {
+                 GridPane.setMargin(control,new Insets(0, 5, 0, 0));
+             }
+        });
     }
 }

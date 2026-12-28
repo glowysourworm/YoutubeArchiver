@@ -14,6 +14,6 @@ public class DiskUsageDialogModel extends DialogModelBase
             message += "\n" + table;
         }
 
-        super(ApplicationViewNames.DiskUsageDialogView, title, message);
+        super(ApplicationViewNames.DiskUsageDialogView, title);
     }
 }

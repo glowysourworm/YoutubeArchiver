@@ -6,6 +6,6 @@ public class DialogLoadingModel extends DialogModelBase
 {
     public DialogLoadingModel(String title)
     {
-        super(ApplicationViewNames.LoadingDialogView, title, "");
+        super(ApplicationViewNames.LoadingDialogView, title);
     }
 }

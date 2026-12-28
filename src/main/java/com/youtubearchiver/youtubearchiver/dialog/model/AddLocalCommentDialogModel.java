@@ -9,7 +9,7 @@ public class AddLocalCommentDialogModel<T extends YoutubeArchiverEntityBase> ext
 
     public AddLocalCommentDialogModel(T attachedEntity)
     {
-        super(ApplicationViewNames.AddLocalCommentDialogView, "Local Comment for: " + attachedEntity.GetName(), "");
+        super(ApplicationViewNames.AddLocalCommentDialogView, "Local Comment for: " + attachedEntity.GetName());
 
         this.attachedEntity = attachedEntity;
     }

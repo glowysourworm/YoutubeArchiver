@@ -158,6 +158,7 @@ public class YoutubeArchiverService
     {
         RunAsync(YoutubeArchiverServiceEvent.AddUpdateBulk, new FXTask<>(_ ->
         {
+            // Get Subscribed Channels
             var channels = this.youtubeGoogleService.GetMyChannels();
 
             // Adds YoutubeChannel instances using bulk insert

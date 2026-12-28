@@ -1,0 +1,18 @@
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-padding:0px;
+}
+.tab-pane .tab-header-area .tab-header-background {
+
+}
+.tab-content-area > .grid-pane,
+.tab-content-area > .scroll-pane {
+    -fx-background-color: rgba(150, 150, 150, 1);
+    -fx-border-width:1px;
+}
+.grid-pane .separator {
+    -fx-font-weight: bolder;
+    -fx-text-fill: white;
+    -fx-padding: 0 5px;
+    -fx-background-color: rgba(150, 150, 150, 1);
+}

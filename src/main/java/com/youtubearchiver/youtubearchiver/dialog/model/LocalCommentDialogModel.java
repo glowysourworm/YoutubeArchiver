@@ -8,7 +8,7 @@ public class LocalCommentDialogModel extends DialogModelBase
 
     public LocalCommentDialogModel(String comment, String title)
     {
-        super(ApplicationViewNames.LocalCommentDialogView, title, "");
+        super(ApplicationViewNames.LocalCommentDialogView, title);
 
         this.comment = comment;
     }

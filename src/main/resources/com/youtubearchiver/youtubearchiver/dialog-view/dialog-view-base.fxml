@@ -23,17 +23,7 @@
 
         <!-- Child View -->
         <AnchorPane fx:id="childContainer">
-            <padding>
-                <Insets left="5" right="5" top="5" bottom="5" />
-            </padding>
         </AnchorPane>
-
-        <!-- Description -->
-        <Text fx:id="descriptionText" GridPane.rowIndex="1" GridPane.halignment="RIGHT" wrappingWidth="360">
-            <GridPane.margin>
-                <Insets left="5" right="5" top="5" bottom="5" />
-            </GridPane.margin>
-        </Text>
 
         <!-- Dialog Buttons -->
         <HBox spacing="5" GridPane.rowIndex="2" alignment="CENTER_RIGHT">

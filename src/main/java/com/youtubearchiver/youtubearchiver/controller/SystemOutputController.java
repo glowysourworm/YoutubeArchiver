@@ -1,10 +1,12 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
+import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Event.LogMessageEvent;
 import YoutubeArchiverDatabase.Logging.LogLevel;
 import YoutubeArchiverDatabase.Logging.LogMessage;
 import YoutubeArchiverDatabase.Logging.LogOutputType;
+import YoutubeArchiverDatabase.Logging.TerminalLogMessage;
 import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import com.youtubearchiver.youtubearchiver.ui.LogListCell;
@@ -18,16 +20,14 @@ import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.layout.AnchorPane;
 
 import java.util.List;
 
 public class SystemOutputController implements IYoutubeArchiverController
 {
-    @FXML private AnchorPane layoutRoot;
-    @FXML private Tab outputTab;
+    @FXML private TabPane tabPane;
     @FXML private ListView<LogMessage> output;
-    @FXML private ListView<LogMessage> ytdlpOutput;
+    @FXML private ListView<TerminalLogMessage> ytdlpOutput;
     @FXML private ToggleButton traceButton;
     @FXML private ToggleButton infoButton;
     @FXML private ToggleButton warningButton;
@@ -43,11 +43,12 @@ public class SystemOutputController implements IYoutubeArchiverController
 
     // FX Collections
     ObservableList<LogMessage> outputItemSource;
-    ObservableList<LogMessage> ytdlpItemSource;
+    ObservableList<TerminalLogMessage> ytdlpItemSource;
 
     LogLevel currentLogLevel;
 
-    public SystemOutputController()
+    @IocConstructor
+    public SystemOutputController(YoutubeArchiverConfiguration configuration)
     {
         this.outputItemSource = FXCollections.observableArrayList();
         this.ytdlpItemSource = FXCollections.observableArrayList();
@@ -56,6 +57,10 @@ public class SystemOutputController implements IYoutubeArchiverController
         EventAggregator.GetEvent(LogMessageEvent.class)
                        .Subscribe(message ->
         {
+            // Performance..
+            if (!configuration.enableTraceLogging && message.Level == LogLevel.Trace)
+                return;
+
             // o(@.^)@  <-- Java Psycho..  When you "send" a delegate to the main thread it is common
             //                             to add data.. like a real function..! Why is there no parameter
             //                             available?
@@ -130,11 +135,6 @@ public class SystemOutputController implements IYoutubeArchiverController
 
         this.logLevelGroup.selectedToggleProperty().addListener(this::OnLogLevelChanged);
 
-        this.outputTab.onSelectionChangedProperty().addListener((observable, oldValue, newValue) ->
-        {
-            LoadLog(GetLogLevel());
-        });
-
         // Initialize Log:  There are already log messages on the output
         LoadLog(LogLevel.Info);
     }
@@ -148,7 +148,30 @@ public class SystemOutputController implements IYoutubeArchiverController
     }
     public void BeginUpdate(YoutubeArchiverServiceEvent event)
     {
-
+        switch (event)
+        {
+            // Focus on the yt-dlp output
+            //
+            case AddUpdateVideo:
+            case AddUpdateChannel:
+            {
+                this.tabPane.getSelectionModel().select(1);
+            }
+            break;
+            case EntityTreeCount:
+            {
+            }
+            break;
+            // Focus on the system output
+            //
+            case AddUpdateBulk:
+            {
+                this.tabPane.getSelectionModel().select(0);
+            }
+            break;
+            default:
+                throw new IllegalArgumentException("Unhandled Service Event Type: " + event.toString());
+        }
     }
     public void EndUpdate(YoutubeArchiverServiceEvent event)
     {
@@ -185,24 +208,44 @@ public class SystemOutputController implements IYoutubeArchiverController
 
     private void AppendLogMessage(LogMessage message)
     {
-        if (this.currentLogLevel.getValue() > message.Level.getValue())
+        if (this.currentLogLevel.getValue() > message.Level.getValue() && message.OutputType != LogOutputType.YoutubeDownloader)
             return;
 
-        var log = message.OutputType == LogOutputType.YoutubeDownloader ? this.ytdlpOutput : this.output;
+        var isTerminal = message.OutputType == LogOutputType.YoutubeDownloader;
 
-        log.scrollTo(log.getItems().size() - 1);
-
-        if (message.IsLogInPlace)
+        if (isTerminal)
         {
-            log.getItems().removeLast();
-            log.getItems().add(message);
+            this.ytdlpOutput.scrollTo(this.ytdlpOutput.getItems().size() - 1);
+
+            if (message.IsLogInPlace)
+            {
+                this.ytdlpOutput.getItems().removeLast();
+                this.ytdlpOutput.getItems().add((TerminalLogMessage)message);
+            }
+            else
+            {
+                if (this.ytdlpOutput.getItems().size() > 100)
+                    this.ytdlpOutput.getItems().remove(0, 0);
+
+                this.ytdlpOutput.getItems().add((TerminalLogMessage)message);
+            }
         }
         else
         {
-            if (log.getItems().size() > 100)
-                log.getItems().remove(0, 0);
+            this.output.scrollTo(this.output.getItems().size() - 1);
 
-            log.getItems().add(message);
+            if (message.IsLogInPlace)
+            {
+                this.output.getItems().removeLast();
+                this.output.getItems().add(message);
+            }
+            else
+            {
+                if (this.output.getItems().size() > 100)
+                    this.output.getItems().remove(0, 0);
+
+                this.output.getItems().add(message);
+            }
         }
     }
 
@@ -237,7 +280,7 @@ public class SystemOutputController implements IYoutubeArchiverController
         CopyImpl(selectedItems);
     }
 
-    private void CopyImpl(List<LogMessage> logMessages)
+    private <T extends LogMessage> void CopyImpl(List<T> logMessages)
     {
         var clipboardContent = logMessages.stream()
                                           .map(LogMessage::FormatForTerminalOutput)

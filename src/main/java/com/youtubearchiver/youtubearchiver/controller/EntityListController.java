@@ -356,7 +356,7 @@ public class EntityListController implements IYoutubeArchiverController
 
         if (selectedItem != null)
         {
-            var model = new GroupDialogModel(String.format("%1s Groups", this.currentEntityShortName), "");
+            var model = new GroupDialogModel(String.format("%1s Groups", this.currentEntityShortName));
 
             ShowModal(model);
 
@@ -375,7 +375,7 @@ public class EntityListController implements IYoutubeArchiverController
 
         if (selectedItem != null)
         {
-            var model = new GroupDialogModel(String.format("%1s Groups", this.currentEntityShortName), "");
+            var model = new GroupDialogModel(String.format("%1s Groups", this.currentEntityShortName));
 
             ShowModal(model);
 

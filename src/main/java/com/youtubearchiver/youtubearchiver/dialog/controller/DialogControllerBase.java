@@ -5,7 +5,6 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.ButtonType;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.text.Text;
 
 public class DialogControllerBase<T extends DialogModelBase>
 {
@@ -13,7 +12,6 @@ public class DialogControllerBase<T extends DialogModelBase>
     private T dialogModel;
 
     @FXML AnchorPane childContainer;
-    @FXML Text descriptionText;
 
     @FXML
     public void initialize()
@@ -55,7 +53,6 @@ public class DialogControllerBase<T extends DialogModelBase>
     /// Extra initialization step for dialog controllers
     public void InitializeDialog()
     {
-        this.descriptionText.setText(this.dialogModel.getDescription());
     }
 
     public void Dispose()

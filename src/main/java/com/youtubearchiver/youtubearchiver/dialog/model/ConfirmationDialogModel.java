@@ -6,9 +6,9 @@ public class ConfirmationDialogModel extends DialogModelBase
 {
     public final String message;
 
-    public ConfirmationDialogModel(String message, String title, String description)
+    public ConfirmationDialogModel(String message, String title)
     {
-        super(ApplicationViewNames.ConfirmationDialogView, title, description);
+        super(ApplicationViewNames.ConfirmationDialogView, title);
 
         this.message = message;
     }

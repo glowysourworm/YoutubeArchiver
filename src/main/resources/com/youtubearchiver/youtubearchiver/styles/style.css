@@ -3,6 +3,9 @@
 .list-view,
 .code-area,
 .menu,
+.combo-box,
+.check-box,
+.spinner,
 .table-view {
     -fx-focus-color: lightblue;                   /* Solid inner focus ring */
     -fx-faint-focus-color: transparent;           /* Soft outer glow (with alpha) */
@@ -36,6 +39,10 @@
 .header-bar .menu-bar,
 .header-bar .menu-bar .menu {
     -fx-background-color: rgba(242, 242, 242, 1);
+}
+
+.header-bar .menu-bar .menu .menu  {
+    -fx-background-color: white;
 }
 
 .header-bar .menu-bar .menu:hover,

@@ -35,6 +35,9 @@
     -fx-font-weight: bold;
 }
 
-.terminal-list-view .list-cell {
-    -fx-font-weight: normal;
+.tab-pane .list-cell .label {
+    -fx-font-weight: normal !important;
+}
+.tab-pane .terminal-list-view .list-cell {
+    -fx-padding:3px;
 }

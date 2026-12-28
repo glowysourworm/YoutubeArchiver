@@ -62,6 +62,7 @@ public class MainUIService
     private final HashMap<Stage, Subscription> closeSubscriptions;
     private final HashMap<Stage, Subscription> widthSubscriptions;
     private final HashMap<Stage, Subscription> heightSubscriptions;
+    private final HashMap<Stage, Subscription> maximizedSubscriptions;
 
     // Singleton Controllers
     private MainController mainController;
@@ -88,6 +89,7 @@ public class MainUIService
         this.closeSubscriptions = new HashMap<>();
         this.widthSubscriptions = new HashMap<>();
         this.heightSubscriptions = new HashMap<>();
+        this.maximizedSubscriptions = new HashMap<>();
 
         // Custom Window (Stage) Header
         this.HeaderBarHeight = HeaderBar.getSystemButtonHeight(mainStage);
@@ -151,6 +153,7 @@ public class MainUIService
             // SnapFX -> Resize
             this.mainStage.heightProperty().addListener(this::OnMainStageResize);
             this.mainStage.widthProperty().addListener(this::OnMainStageResize);
+            this.mainStage.maximizedProperty().addListener(this::OnMainStageResize);
 
             // -> Show() (main window)
             mainStage.show();
@@ -186,6 +189,11 @@ public class MainUIService
             var stage = new Stage();
             var snapFX = new SnapFX();
 
+            var controller = GetController(channelModel.id, ChannelController.class);
+
+            if (controller == null)
+                throw new IllegalStateException("Channel Controller not found");
+
             stage.setScene(scene);
             stage.setMinWidth(800);
             stage.setMinHeight(600);
@@ -198,10 +206,10 @@ public class MainUIService
             stage.initStyle(StageStyle.EXTENDED);
 
             // -> Initialize Stage Menu (custom window header)
-            ((IYoutubeArchiverStageController)this.channelControllers.get(channelModel.id)).InitializeStageMenu(channelModel.header, this.HeaderBarHeight);
+            controller.InitializeStageMenu(channelModel.header, this.HeaderBarHeight);
 
             // -> Initialize SnapFX
-            ((IYoutubeArchiverStageController)this.channelControllers.get(channelModel.id)).InitializeSnapFX(snapFX);
+            controller.InitializeSnapFX(snapFX);
 
             // SnapFX -> Initialize
             snapFX.initialize(stage);
@@ -209,6 +217,7 @@ public class MainUIService
             // SnapFX -> Resize
             this.heightSubscriptions.put(stage, stage.heightProperty().subscribe(() -> OnChannelStageResize(channelModel.id)));
             this.widthSubscriptions.put(stage, stage.widthProperty().subscribe(() -> OnChannelStageResize(channelModel.id)));
+            this.maximizedSubscriptions.put(stage,stage.maximizedProperty().subscribe(() -> OnChannelStageResize(channelModel.id)));
             this.closeSubscriptions.put(stage, subscription);
 
             // Show Channel Window!
@@ -248,6 +257,10 @@ public class MainUIService
             var scene = new Scene(parent, 800, 600);
             var stage = new Stage();
             var snapFX = new SnapFX();
+            var controller = GetController(videoModel.id, VideoController.class);
+
+            if (controller == null)
+                throw new IllegalStateException("Video Controller not found");
 
             stage.setTitle("Youtube Archiver Video");
             stage.setScene(scene);
@@ -264,10 +277,10 @@ public class MainUIService
             stage.initStyle(StageStyle.EXTENDED);
 
             // -> Initialize Stage Menu (custom window header)
-            ((IYoutubeArchiverStageController)this.videoControllers.get(videoModel.id)).InitializeStageMenu(videoModel.header, this.HeaderBarHeight);
+            controller.InitializeStageMenu(videoModel.header, this.HeaderBarHeight);
 
             // IStageController -> InitializeSnapFX
-            ((IYoutubeArchiverStageController)this.videoControllers.get(videoModel.id)).InitializeSnapFX(snapFX);
+            controller.InitializeSnapFX(snapFX);
 
             // SnapFX -> Initialize
             snapFX.initialize(stage);
@@ -275,6 +288,7 @@ public class MainUIService
             // SnapFX -> Resize
             this.heightSubscriptions.put(stage,stage.heightProperty().subscribe(() -> OnVideoStageResize(videoModel.id)));
             this.widthSubscriptions.put(stage,stage.widthProperty().subscribe(() -> OnVideoStageResize(videoModel.id)));
+            this.maximizedSubscriptions.put(stage,stage.maximizedProperty().subscribe(() -> OnVideoStageResize(videoModel.id)));
             this.closeSubscriptions.put(stage, subscription);
 
             // Show Video Window!
@@ -359,7 +373,11 @@ public class MainUIService
             var snapFX = this.entitySnapFX.get(modelId);
 
             // Channel Controller -> Resize Docker
-            ((IYoutubeArchiverStageController)this.channelControllers.get(modelId)).StageResizeSnapFX(snapFX);
+            this.channelControllers.get(modelId).forEach(controller ->
+            {
+                if (controller instanceof IYoutubeArchiverStageController stageController)
+                    stageController.StageResizeSnapFX(snapFX);
+            });
         });
     }
     private void OnVideoStageResize(String modelId)
@@ -369,8 +387,12 @@ public class MainUIService
             // Snap FX Instance
             var snapFX = this.entitySnapFX.get(modelId);
 
-            // Channel Controller -> Resize Docker
-            ((IYoutubeArchiverStageController)this.videoControllers.get(modelId)).StageResizeSnapFX(snapFX);
+            // Video Controller -> Resize Docker
+            this.videoControllers.get(modelId).forEach(controller ->
+            {
+                if (controller instanceof IYoutubeArchiverStageController stageController)
+                    stageController.StageResizeSnapFX(snapFX);
+            });
         });
     }
     private void OnEntityStageCloseRequest(VideoModel model,  Stage stage)
@@ -399,11 +421,13 @@ public class MainUIService
         var subscription = this.closeSubscriptions.remove(stage);
         var height = this.heightSubscriptions.remove(stage);
         var width = this.widthSubscriptions.remove(stage);
+        var maximized = this.maximizedSubscriptions.remove(stage);
 
         // Lets memory go for the stage.
         subscription.unsubscribe();
         height.unsubscribe();
         width.unsubscribe();
+        maximized.unsubscribe();
     }
     private void OnEntityStageCloseRequest(ChannelModel model,  Stage stage)
     {
@@ -431,11 +455,13 @@ public class MainUIService
         var subscription = this.closeSubscriptions.remove(stage);
         var height = this.heightSubscriptions.remove(stage);
         var width = this.widthSubscriptions.remove(stage);
+        var maximized = this.maximizedSubscriptions.remove(stage);
 
         // Lets memory go for the stage.
         subscription.unsubscribe();
         height.unsubscribe();
         width.unsubscribe();
+        maximized.unsubscribe();
     }
 
     private Parent LoadMainView() throws IOException, IllegalStateException

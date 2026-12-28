@@ -1,92 +1,157 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerControl?>
+<?import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerChannelControl?>
+<?import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerVideoControl?>
 <?import com.youtubearchiver.youtubearchiver.ui.FilePickerField?>
 <?import com.youtubearchiver.youtubearchiver.ui.FolderPickerField?>
 <?import com.youtubearchiver.youtubearchiver.ui.RevealablePasswordField?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
+<?import java.lang.Double?>
+
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.ConfigurationDialogController">
+            stylesheets="@../styles/style.css, @../styles/property-grid.css, @../styles/configuration.css"
+            fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.ConfigurationDialogController"
+            maxHeight="400">
+
+    <fx:define>
+        <Double fx:id="DefaultRowHeight" fx:value="28" />
+    </fx:define>
 
     <TabPane AnchorPane.bottomAnchor="0"
              AnchorPane.topAnchor="0"
              AnchorPane.rightAnchor="0"
              AnchorPane.leftAnchor="0">
-        <Tab text="Database" closable="false">
-            <GridPane>
+
+        <Tab text="Application" closable="false">
+
+            <GridPane fx:id="container" styleClass="grid-pane">
                 <columnConstraints>
                     <ColumnConstraints />
                     <ColumnConstraints hgrow="ALWAYS" />
                     <ColumnConstraints />
                 </columnConstraints>
                 <rowConstraints>
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
                 </rowConstraints>
 
-                <Label text="Host" />
-                <Label text="Port" GridPane.rowIndex="1" />
-                <Label text="User Name" GridPane.rowIndex="2" />
-                <Label text="Password" GridPane.rowIndex="3" />
+                <!-- Database -->
+                <Region styleClass="separator" GridPane.rowIndex="0" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
 
-                <TextField fx:id="databaseHost" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.columnSpan="2" />
-                <TextField fx:id="databasePort"  GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.columnSpan="2" />
-                <TextField fx:id="databaseUserName"  GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.columnSpan="2" />
-                <RevealablePasswordField fx:id="databasePassword" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                <ToggleButton fx:id="showDatabasePasswordButton" onAction="#OnShowDatabasePasswordClicked" GridPane.columnIndex="2" GridPane.rowIndex="3">
+                <Region styleClass="odd-row-region" GridPane.rowIndex="1" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                <Region styleClass="even-row-region" GridPane.rowIndex="2" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                <Region styleClass="odd-row-region" GridPane.rowIndex="3" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                <Region styleClass="even-row-region" GridPane.rowIndex="4" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+
+                <!-- Logging -->
+                <Region styleClass="separator" GridPane.rowIndex="5" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+
+                <Region styleClass="odd-row-region" GridPane.rowIndex="6" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+
+                <!-- Data Storage -->
+                <Region styleClass="separator" GridPane.rowIndex="7" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+
+                <Region styleClass="odd-row-region" GridPane.rowIndex="8" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+
+                <!-- Google API -->
+                <Region styleClass="separator" GridPane.rowIndex="9" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+
+                <Region styleClass="odd-row-region" GridPane.rowIndex="10" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+                <Region styleClass="even-row-region" GridPane.rowIndex="11" GridPane.columnSpan="3" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+
+                <!-- Database -->
+                <Label text="Database" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS" GridPane.columnSpan="3" styleClass="separator" />
+
+                <Label text="Host" GridPane.rowIndex="1" />
+                <Label text="Port" GridPane.rowIndex="2" />
+                <Label text="User Name" GridPane.rowIndex="3" />
+                <Label text="Password" GridPane.rowIndex="4" />
+
+                <!-- Logging -->
+                <Label text="Logging" GridPane.rowIndex="5" GridPane.hgrow="ALWAYS" GridPane.columnSpan="2" styleClass="separator" />
+
+                <Label text="Trace Logging (enable)" GridPane.rowIndex="6" />
+
+                <!-- Data Storage -->
+                <Label text="Data Storage" GridPane.rowIndex="7" GridPane.hgrow="ALWAYS" GridPane.columnSpan="2" styleClass="separator" />
+
+                <Label text="Youtube Data Directory" GridPane.rowIndex="8" />
+
+                <!-- Google API -->
+                <Label text="Google API" GridPane.rowIndex="9" GridPane.hgrow="ALWAYS" GridPane.columnSpan="2" styleClass="separator" />
+
+                <Label text="Google API Key" GridPane.rowIndex="10" />
+                <Label text="Google Secrets File" GridPane.rowIndex="11"  />
+
+                <!-- Database -->
+                <TextField fx:id="databaseHost" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.columnSpan="2" />
+                <TextField fx:id="databasePort"  GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.columnSpan="2" />
+                <TextField fx:id="databaseUserName"  GridPane.columnIndex="1" GridPane.rowIndex="3" GridPane.columnSpan="2" />
+                <RevealablePasswordField fx:id="databasePassword" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                <ToggleButton fx:id="showDatabasePasswordButton" onAction="#OnShowDatabasePasswordClicked" GridPane.columnIndex="2" GridPane.rowIndex="4">
                     <graphic>
                         <FontIcon iconLiteral="fa-eye-slash" />
                     </graphic>
                 </ToggleButton>
 
-            </GridPane>
-        </Tab>
+                <!-- Logging -->
+                <CheckBox fx:id="traceLoggingEnable" GridPane.columnIndex="1" GridPane.rowIndex="6" GridPane.columnSpan="2" />
 
-        <Tab text="Local Data" closable="false">
-            <GridPane>
-                <columnConstraints>
-                    <ColumnConstraints />
-                    <ColumnConstraints hgrow="ALWAYS" />
-                </columnConstraints>
-                <rowConstraints>
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                </rowConstraints>
+                <!-- Data Storage -->
+                <FolderPickerField fx:id="dataDirectory" spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="8"  GridPane.columnSpan="2" />
 
-                <Label text="Youtube Data Directory" />
-
-                <FolderPickerField fx:id="dataDirectory" spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                <!-- Google API -->
+                <TextField fx:id="googleApiKey"  GridPane.columnIndex="1" GridPane.rowIndex="10"  GridPane.columnSpan="2"/>
+                <FilePickerField fx:id="googleSecretsFile" spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="11"  GridPane.columnSpan="2"/>
 
             </GridPane>
         </Tab>
 
-        <Tab text="Google API" closable="false">
-            <GridPane>
-                <columnConstraints>
-                    <ColumnConstraints />
-                    <ColumnConstraints hgrow="ALWAYS" />
-                </columnConstraints>
-                <rowConstraints>
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                    <RowConstraints minHeight="32" maxHeight="32" />
-                </rowConstraints>
+        <Tab text="Service Runners" closable="false">
+            <ScrollPane fx:id="serviceRunnerScroll" styleClass="scroll-pane">
+                <GridPane styleClass="grid-pane">
 
-                <Label text="Google API Key" GridPane.rowIndex="0" />
-                <Label text="Google Secrets File" GridPane.rowIndex="1"  />
+                    <columnConstraints>
+                        <ColumnConstraints />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                    </columnConstraints>
 
-                <TextField fx:id="googleApiKey"  GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                <FilePickerField fx:id="googleSecretsFile" spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    <rowConstraints>
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints />
+                        <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                        <RowConstraints vgrow="ALWAYS" />
+                    </rowConstraints>
 
-            </GridPane>
-        </Tab>
 
-        <Tab fx:id="serviceRunnerTab" text="Service Runner (defaults)" closable="false">
-            <ServiceRunnerControl fx:id="serviceRunnerControl" />
+                    <Region styleClass="separator" GridPane.rowIndex="0" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+
+                    <Region styleClass="separator" GridPane.rowIndex="2" GridPane.columnSpan="2" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS" />
+
+                    <!-- Service Runner (channel) -->
+                    <Label text="Default Channel Service Runner" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS" GridPane.columnSpan="2" styleClass="separator" />
+
+                    <!-- Service Runner (video) -->
+                    <Label text="Default Video Service Runner" GridPane.rowIndex="2" GridPane.hgrow="ALWAYS" GridPane.columnSpan="2" styleClass="separator" />
+
+                    <ServiceRunnerChannelControl fx:id="serviceRunnerChannelControl" GridPane.rowIndex="1" />
+
+                    <ServiceRunnerVideoControl fx:id="serviceRunnerVideoControl" GridPane.rowIndex="3" />
+                </GridPane>
+            </ScrollPane>
         </Tab>
     </TabPane>
 

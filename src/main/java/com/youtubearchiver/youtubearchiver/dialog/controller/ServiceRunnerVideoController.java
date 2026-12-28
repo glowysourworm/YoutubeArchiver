@@ -2,19 +2,19 @@ package com.youtubearchiver.youtubearchiver.dialog.controller;
 
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
-import com.youtubearchiver.youtubearchiver.dialog.model.ServiceRunnerDialogModel;
-import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerControl;
+import com.youtubearchiver.youtubearchiver.dialog.model.ServiceRunnerVideoDialogModel;
+import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerVideoControl;
 import javafx.fxml.FXML;
 
-public class ServiceRunnerVideoController extends DialogControllerBase<ServiceRunnerDialogModel>
+public class ServiceRunnerVideoController extends DialogControllerBase<ServiceRunnerVideoDialogModel>
 {
     // Readonly Services
     private final YoutubeEntityService youtubeEntityService;
 
-    @FXML ServiceRunnerControl serviceRunnerControl;
+    @FXML ServiceRunnerVideoControl serviceRunnerControl;
 
     // Primary Model
-    private ServiceRunnerDialogModel model;
+    private ServiceRunnerVideoDialogModel model;
 
     @IocConstructor
     public ServiceRunnerVideoController(YoutubeEntityService youtubeEntityService)

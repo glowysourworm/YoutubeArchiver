@@ -63,11 +63,20 @@ public class MainController implements IYoutubeArchiverController, IYoutubeArchi
         var viewMenu = new Menu("_View");
         var helpMenu = new Menu("_Help");
 
+        var importMenu = FXHeaderFactory.CreateMenu("_Import", FontAwesome.DOWNLOAD);
+        var exportMenu = FXHeaderFactory.CreateMenu("_Export", FontAwesome.UPLOAD);
+
         menuBar.getMenus().addAll(fileMenu, viewMenu, helpMenu);
 
         // Create Menu Items
         var configurationItem = FXHeaderFactory.CreateMenuItem("_Configuration", FontAwesome.GEAR);
         var exitItem = FXHeaderFactory.CreateMenuItem("_Exit", FontAwesome.CLOSE);
+
+        var importChannelsItem = FXHeaderFactory.CreateMenuItem("_Channels", FontAwesome.TELEVISION);
+        var exportChannelsItem = FXHeaderFactory.CreateMenuItem("_Channels", FontAwesome.TELEVISION);
+
+        importMenu.getItems().add(importChannelsItem);
+        exportMenu.getItems().add(exportChannelsItem);
 
         var entityTreeItem = FXHeaderFactory.CreateMenuItem("_Database", FontAwesome.DATABASE);
         var entityListItem = FXHeaderFactory.CreateMenuItem("_Search", FontAwesome.SEARCH);
@@ -78,6 +87,8 @@ public class MainController implements IYoutubeArchiverController, IYoutubeArchi
         var documentationItem = FXHeaderFactory.CreateMenuItem("_Documentation", FontAwesome.BOOK);
 
         configurationItem.setOnAction(event -> OnConfigurationClicked());
+        importChannelsItem.setOnAction(event -> OnImportChannelsClicked());
+        exportChannelsItem.setOnAction(event -> OnExportChannelsClicked());
         exitItem.setOnAction(event -> OnExitClicked());
 
         entityTreeItem.setOnAction(event -> OnViewEntityTreeClicked());
@@ -88,7 +99,7 @@ public class MainController implements IYoutubeArchiverController, IYoutubeArchi
         aboutItem.setOnAction(event -> OnAboutClicked());
         documentationItem.setOnAction(event -> OnDocumentationClicked());
 
-        fileMenu.getItems().addAll(configurationItem, new SeparatorMenuItem(), exitItem);
+        fileMenu.getItems().addAll(configurationItem, importMenu, exportMenu, new SeparatorMenuItem(), exitItem);
         viewMenu.getItems().addAll(entityTreeItem, entityListItem, serviceRunnerItem, outputItem);
         helpMenu.getItems().addAll(aboutItem, documentationItem);
 
@@ -100,26 +111,26 @@ public class MainController implements IYoutubeArchiverController, IYoutubeArchi
     public void InitializeSnapFX(final SnapFX snapFX)
     {
         // SnapFX Docking
-        this.entityListNode = new DockNode(this.entityListView, "Search");
         this.entityNode = new DockNode(this.entityView, "Database (local)");
+        this.entityListNode = new DockNode(this.entityListView, "Search");
         this.systemOutputNode = new DockNode(this.systemOutputView, "System");
 
-        this.entityListNode.setCloseable(false);
         this.entityNode.setCloseable(false);
+        this.entityListNode.setCloseable(false);
         this.systemOutputNode.setCloseable(false);
 
+        this.entityNode.setFloatable(false);
         this.entityListNode.setFloatable(false);
         this.systemOutputNode.setFloatable(false);
-        this.entityNode.setFloatable(false);
 
 //        this.entityNode.setIcon(ApplicationIconFactory.GetFontIconImage(FontAwesome.DATABASE));
 //        this.entityListNode.setIcon(ApplicationIconFactory.GetFontIconImage(FontAwesome.SEARCH));
 //        this.systemOutputNode.setIcon(ApplicationIconFactory.GetFontIconImage(FontAwesome.TERMINAL));
 
         // Make entity list the primary root (seems to take up most width)
-        snapFX.getDockGraph().setRoot(this.entityListNode);
-        snapFX.getDockGraph().dock(this.systemOutputNode, this.entityListNode, DockPosition.BOTTOM);
-        snapFX.getDockGraph().dock(this.entityNode, this.entityListNode, DockPosition.LEFT);
+        snapFX.getDockGraph().setRoot(this.entityNode);
+        snapFX.getDockGraph().dock(this.systemOutputNode, this.entityNode, DockPosition.BOTTOM);
+        snapFX.getDockGraph().dock(this.entityListNode, this.entityNode, DockPosition.RIGHT);
 
         snapFX.setDropVisualizationMode(DockDropVisualizationMode.DEFAULT);
 
@@ -137,9 +148,24 @@ public class MainController implements IYoutubeArchiverController, IYoutubeArchi
 
     public void StageResizeSnapFX(final SnapFX snapFX)
     {
-        // TODO: Verify layout is correct!
         var splitter = (DockSplitPane)snapFX.getDockGraph().getRoot();
-        splitter.setDividerPosition(0, 0.25);
+
+        // Splitter Resizing:  The splitters are set depending on what the user changes; but the default configuration will
+        //                     be the layout from this controller code.
+        //
+        // Thanks to Beowolve from SnapFX for his hard work on the docker!
+        //
+        // Code from issue: https://github.com/Beowolve/SnapFX/issues/17#issuecomment-8123568786
+        //
+
+        // Resize the horizontal divider
+        splitter.setDividerPosition(0, 0.65);
+
+        // Resize the vertical divider
+        if (!splitter.getChildren().isEmpty() &&
+             splitter.getChildren().getFirst() instanceof DockSplitPane topSplitter &&
+             topSplitter.getChildren().size() == 2)
+             topSplitter.setDividerPosition(0, 0.25);
     }
 
     public void Initialize(Object dataModel)
@@ -174,11 +200,19 @@ public class MainController implements IYoutubeArchiverController, IYoutubeArchi
     {
         this.systemOutputNode.getContent().requestFocus();
     }
+    private void OnExportChannelsClicked()
+    {
+
+    }
+    private void OnImportChannelsClicked()
+    {
+
+    }
     private void OnConfigurationClicked()
     {
         try
         {
-            var model = new ConfigurationDialogModel(this.configuration, ApplicationViewNames.ConfigurationDialogView, "Configuration", "");
+            var model = new ConfigurationDialogModel(this.configuration, ApplicationViewNames.ConfigurationDialogView, "Configuration");
 
             this.dialogService.ShowModalDialog(model);
         }

@@ -21,14 +21,17 @@
 
     <rowConstraints>
         <RowConstraints />
+        <RowConstraints />
         <RowConstraints vgrow="ALWAYS" />
     </rowConstraints>
 
     <!-- Title, Menu (custom window header bar) -->
     <HeaderBar fx:id="headerBar" GridPane.hgrow="ALWAYS" />
 
+
+
     <!-- Dock Pane -->
-    <AnchorPane fx:id="dockPane" GridPane.rowIndex="1">
+    <AnchorPane fx:id="dockPane" GridPane.rowIndex="2">
 
     </AnchorPane>
 

@@ -2,6 +2,7 @@ package com.youtubearchiver.youtubearchiver.ui;
 
 import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
 import javafx.beans.property.ObjectProperty;
+import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextFormatter;
@@ -40,6 +41,8 @@ public class DurationPicker extends HBox
         });
 
         this.getChildren().addAll(this.spinner, outputLabel);
+        this.setAlignment(Pos.CENTER_LEFT);
+        this.setSpacing(5);
     }
     public ObjectProperty<Duration> getValueProperty()
     {

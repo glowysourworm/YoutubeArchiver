@@ -1,4 +1,7 @@
-.dialog-view-base .label
-{
-    -fx-padding: 10 5 5 10;
+.dialog-view-base .label {
+}
+
+/* This conflicts with SnapFX */
+.dialog-view-base .tab-pane {
+    -fx-padding: 0 !important;
 }

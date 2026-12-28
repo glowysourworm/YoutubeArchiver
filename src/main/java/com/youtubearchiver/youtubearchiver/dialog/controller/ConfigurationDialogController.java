@@ -7,11 +7,14 @@ import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel
 import com.youtubearchiver.youtubearchiver.ui.FilePickerField;
 import com.youtubearchiver.youtubearchiver.ui.FolderPickerField;
 import com.youtubearchiver.youtubearchiver.ui.RevealablePasswordField;
-import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerControl;
+import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerChannelControl;
+import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerVideoControl;
 import com.youtubearchiver.youtubearchiver.ui.filter.IntegerFilter;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.*;
+import javafx.scene.layout.GridPane;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
 
@@ -20,6 +23,10 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
     private final YoutubeEntityService youtubeEntityService;
     private final YoutubeArchiverConfigurationService youtubeArchiverConfigurationService;
 
+    @FXML ScrollPane serviceRunnerScroll;
+    @FXML CheckBox traceLoggingEnable;
+
+    @FXML GridPane container;
     @FXML TextField databaseHost;
     @FXML TextField databasePort;
     @FXML TextField databaseUserName;
@@ -30,8 +37,8 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
     @FXML FolderPickerField dataDirectory;
     @FXML TextField googleApiKey;
 
-    @FXML ServiceRunnerControl serviceRunnerControl;
-    @FXML Tab serviceRunnerTab;
+    @FXML ServiceRunnerVideoControl serviceRunnerVideoControl;
+    @FXML ServiceRunnerChannelControl serviceRunnerChannelControl;
 
     public ConfigurationDialogModel model;
 
@@ -50,7 +57,10 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
         this.showDatabasePasswordButton.setSelected(false);
 
         // Service Runner: ICustomControl -> LoadFXML
-        this.serviceRunnerControl.LoadFXML();
+        this.serviceRunnerVideoControl.LoadFXML();
+        this.serviceRunnerChannelControl.LoadFXML();
+
+        this.serviceRunnerScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
     }
 
 
@@ -65,6 +75,9 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
 
         var portFormatter = new TextFormatter<>(new IntegerFilter(false, 0, 65535));
 
+        // Application
+        this.traceLoggingEnable.setSelected(this.model.configuration.enableTraceLogging);
+
         // Database
         this.databaseUserName.setText(this.model.configuration.databaseUser);
         this.databasePassword.setText(this.model.configuration.databasePassword);
@@ -76,6 +89,10 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
         this.googleApiKey.setText(this.model.configuration.youtubeApiKey);
         this.googleSecretsFile.setValue(this.model.configuration.googleClientSecretsFile);
 
+        this.traceLoggingEnable.selectedProperty().addListener((observable, oldValue, newValue) ->
+        {
+            this.model.configuration.enableTraceLogging = newValue;
+        });
         this.databaseUserName.textProperty().addListener((observable, oldValue, newValue) ->
         {
             this.model.configuration.databaseUser = newValue;
@@ -107,7 +124,28 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
         });
 
         // Service Runner Control:  Model initialization
-        this.serviceRunnerControl.Initialize(model.configuration.defaultVideoRunner);
+        this.serviceRunnerVideoControl.Initialize(model.configuration.defaultVideoRunner);
+        this.serviceRunnerChannelControl.Initialize(model.configuration.defaultChannelRunner);
+
+        // Margin
+        this.container
+            .getChildren()
+            .forEach(control ->
+        {
+            if (control instanceof Label)
+            {
+                GridPane.setMargin(control,new Insets(0, 5, 0, 5));
+            }
+            else if (control instanceof TextField ||
+                     control instanceof Button ||
+                     control instanceof ToggleButton ||
+                     control instanceof FolderPickerField ||
+                     control instanceof FilePickerField)
+            {
+                GridPane.setMargin(control,new Insets(0, 5, 0, 0));
+            }
+
+        });
     }
     public void OnShowDatabasePasswordClicked(ActionEvent actionEvent)
     {
@@ -135,6 +173,7 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
     @Override
     public void Dispose()
     {
-        this.serviceRunnerControl.Dispose();
+        this.serviceRunnerVideoControl.Dispose();
+        this.serviceRunnerChannelControl.Dispose();
     }
 }

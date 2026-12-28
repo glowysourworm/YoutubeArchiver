@@ -9,7 +9,8 @@
             xmlns:fx="http://javafx.com/fxml"
             stylesheets="@../styles/style.css, @../styles/system-output.css, @../styles/list-cell.css"
             fx:id="layoutRoot"
-            fx:controller="com.youtubearchiver.youtubearchiver.controller.SystemOutputController">
+            fx:controller="com.youtubearchiver.youtubearchiver.controller.SystemOutputController"
+            prefHeight="300">
 
     <fx:define>
         <ToggleGroup fx:id="logLevelGroup" />
@@ -17,7 +18,8 @@
     </fx:define>
 
     <!-- Log Output -->
-    <TabPane AnchorPane.bottomAnchor="0"
+    <TabPane fx:id="tabPane"
+             AnchorPane.bottomAnchor="0"
              AnchorPane.topAnchor="0"
              AnchorPane.leftAnchor="0"
              AnchorPane.rightAnchor="0">
@@ -107,14 +109,13 @@
 
                 </HBox>
 
-                <ListView fx:id="output"  styleClass="terminal-list-view" GridPane.rowIndex="1" GridPane.columnSpan="5">
-                </ListView>
+                <ListView fx:id="output" GridPane.rowIndex="1" GridPane.columnSpan="5" />
 
             </GridPane>
 
         </Tab>
 
-        <Tab text="Youtube Downloader (yt-dlp)" closable="false">
+        <Tab fx:id="ytdlpTab"  text="Youtube Downloader (yt-dlp)" closable="false">
             <ListView fx:id="ytdlpOutput" styleClass="terminal-list-view" />
         </Tab>
 

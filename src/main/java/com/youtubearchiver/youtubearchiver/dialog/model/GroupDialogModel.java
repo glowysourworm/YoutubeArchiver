@@ -4,8 +4,8 @@ import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 
 public class GroupDialogModel extends DialogModelBase
 {
-    public GroupDialogModel(String title, String description)
+    public GroupDialogModel(String title)
     {
-        super(ApplicationViewNames.GroupDialogView, title, description);
+        super(ApplicationViewNames.GroupDialogView, title);
     }
 }

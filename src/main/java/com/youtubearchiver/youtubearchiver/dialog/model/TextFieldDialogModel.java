@@ -9,9 +9,9 @@ public class TextFieldDialogModel extends DialogModelBase
     public StringProperty TextProperty;
     public StringProperty LabelProperty;
 
-    public TextFieldDialogModel(final String viewName, String initialValue, String valueLabel, String title, String description)
+    public TextFieldDialogModel(final String viewName, String initialValue, String valueLabel, String title)
     {
-        super(viewName, title, description);
+        super(viewName, title);
 
         this.TextProperty = new SimpleStringProperty(initialValue);
         this.LabelProperty = new SimpleStringProperty(valueLabel);

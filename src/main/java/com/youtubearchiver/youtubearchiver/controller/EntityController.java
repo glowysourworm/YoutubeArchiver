@@ -180,7 +180,7 @@ public class EntityController implements IYoutubeArchiverController
                 var line1 = "Total Data Directory Size:  " + dataDirectorySize;
                 var line2 = "Data Directory:  " + this.configuration.youtubeDataDirectory;
 
-                var model = new ConfirmationDialogModel(line1 + "\n" + line2, "System Disk Usage", "This represents the majority of this application's footprint on disk.");
+                var model = new ConfirmationDialogModel(line1 + "\n" + line2, "System Disk Usage");
 
                 ShowModal(model);
             }

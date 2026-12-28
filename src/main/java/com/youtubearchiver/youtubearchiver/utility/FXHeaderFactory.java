@@ -4,6 +4,7 @@ import YoutubeArchiverDatabase.DatabaseModel.*;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
 import javafx.scene.layout.HBox;
@@ -35,6 +36,18 @@ public class FXHeaderFactory
 
         else
             throw new IllegalArgumentException("Unhandled entity type: " + entityType);
+    }
+
+    public static Menu CreateMenu(String title, FontAwesome glyph)
+    {
+        var icon = new FontIcon(glyph);
+        icon.setIconSize(14);
+        icon.setFill(javafx.scene.paint.Color.GRAY);
+
+        Menu menu = new Menu(title);
+        menu.setGraphic(icon);
+
+        return menu;
     }
 
     public static MenuItem CreateMenuItem(String title, FontAwesome glyph)

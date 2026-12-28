@@ -6,9 +6,9 @@ public class ConfigurationDialogModel extends DialogModelBase
 {
     public YoutubeArchiverConfiguration configuration;
 
-    public ConfigurationDialogModel(YoutubeArchiverConfiguration configuration, String viewName, String title, String description)
+    public ConfigurationDialogModel(YoutubeArchiverConfiguration configuration, String viewName, String title)
     {
-        super(viewName, title, description);
+        super(viewName, title);
 
         this.configuration = configuration;
     }

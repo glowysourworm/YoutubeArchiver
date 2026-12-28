@@ -99,7 +99,7 @@ public class DialogSequenceService
     {
         try
         {
-            var model = new ConfirmationDialogModel(message, title, "Select OK to confirm");
+            var model = new ConfirmationDialogModel(message, title);
 
             this.dialogService.ShowModalDialog(model);
 
@@ -123,8 +123,7 @@ public class DialogSequenceService
             var model = new TextFieldDialogModel(ApplicationViewNames.TextFieldDialogView,
                                                  "",
                                                  "Video URL",
-                                                 "Add Youtube Video",
-                                                 "Copy the video URL from the Youtube video you wish to import here");
+                                                 "Add Youtube Video");
             // Show Modal
             this.dialogService.ShowModalDialog(model);
 
@@ -154,8 +153,7 @@ public class DialogSequenceService
             var model = new TextFieldDialogModel(ApplicationViewNames.TextFieldDialogView,
                                                  "",
                                                  "Channel URL",
-                                                 "Add Youtube Channel",
-                                                 "Copy the channel URL for the Youtube channel you wish to import here");
+                                                 "Add Youtube Channel");
             // Show Modal
             this.dialogService.ShowModalDialog(model);
 
