@@ -10,5 +10,8 @@ public enum EntityTreeContextMenuAction
     UpdateChannels,
     AddVideo,
     AddVideoGroup,
-    UpdateVideos
+    AddUserGroup,
+    UpdateVideos,
+    AddLiveChatGroup,
+    AddCommentGroup
 }

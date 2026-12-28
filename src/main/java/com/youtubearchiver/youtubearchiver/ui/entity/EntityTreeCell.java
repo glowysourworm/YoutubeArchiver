@@ -119,7 +119,7 @@ public class EntityTreeCell extends TreeCell<EntityTreeCellData>
         else
         {
             this.setContextMenu(null);
-            this.setContextMenu(contextMenuProvider.CreateContextMenu(item.treeType));
+            this.setContextMenu(contextMenuProvider.CreateContextMenu(item.groupType));
 
             this.openGlyph.setIconCode(item.openIcon);
             this.closedGlyph.setIconCode(item.closedIcon);

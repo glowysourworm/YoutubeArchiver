@@ -71,7 +71,7 @@ public class DialogSequenceService
                 return new DialogSequenceResult<>(false, null);
 
             // Check Existing Channel
-            var existingChannel = this.youtubeEntityService.GetEntityWhere(ChannelView.class, SearchFilterModel.FromEquals("name", dialogData.processedData));
+            var existingChannel = this.youtubeEntityService.GetEntityWhere(ChannelView.class, SearchFilterModel.FromEquals(ChannelView.class,"name", dialogData.processedData));
 
             if (existingChannel != null)
             {

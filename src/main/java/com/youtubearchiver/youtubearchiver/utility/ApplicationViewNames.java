@@ -9,12 +9,14 @@ public class ApplicationViewNames
 
     public static final String ServiceRunnerVideoControlView = "control-view/service-runner-video-control-view.fxml";
     public static final String ServiceRunnerChannelControlView = "control-view/service-runner-channel-control-view.fxml";
+    public static final String AdvancedSearchControlView = "control-view/advanced-search-control-view.fxml";
 
     public static final String AddLocalCommentDialogView = "dialog-view/add-local-comment-dialog-view.fxml";
     public static final String ConfigurationDialogView = "dialog-view/configuration-dialog-view.fxml";
     public static final String ConfirmationDialogView = "dialog-view/confirmation-dialog-view.fxml";
     public static final String DialogViewBase = "dialog-view/dialog-view-base.fxml";
     public static final String DiskUsageDialogView = "dialog-view/disk-usage-dialog-view.fxml";
+    public static final String EntityGroupDialogView = "dialog-view/entity-group-dialog-view.fxml";
     public static final String GroupDialogView = "dialog-view/group-dialog-view.fxml";
     public static final String LoadingDialogView = "dialog-view/loading-dialog-view.fxml";
     public static final String LocalCommentDialogView = "dialog-view/local-comment-dialog-view.fxml";

@@ -91,10 +91,7 @@ public class MainApplication extends Application
         // Initialization Result:  Can now be shown to the user
         if (this.initializationError)
         {
-            var alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Initialization Error:  Please check configuration");
-
-            System.exit(1);
+            Exit("Initialization Error", "Please check database configuration");
         }
 
         // IocContainer:  This will be the primary store for our application components. The
@@ -138,12 +135,24 @@ public class MainApplication extends Application
         IocContainer.Set(YoutubeArchiverConfigurationService.class, this.youtubeArchiverConfigurationService);
 
         // Initialize Services
-        this.youtubeGoogleService.Initialize(this.configuration);
-        this.youtubeDownloaderService.Initialize(this.configuration);
-        this.youtubeEntityService.Initialize(this.configuration);
+        var initialized = this.youtubeGoogleService.Initialize(this.configuration);
+        initialized &= this.youtubeDownloaderService.Initialize(this.configuration);
+        initialized &= this.youtubeEntityService.Initialize(this.configuration);
 
         // Initialize Main Stage -> Show Main Stage
-        if (!this.mainUIService.InitializeMainStage())
-            System.exit(1);
+        if (!initialized || !this.mainUIService.InitializeMainStage())
+        {
+            Exit("Initialization Error", "Please check database configuration");
+        }
+    }
+
+    private void Exit(String title, String message)
+    {
+        var alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(message);
+        alert.showAndWait();
+
+        System.exit(1);
     }
 }

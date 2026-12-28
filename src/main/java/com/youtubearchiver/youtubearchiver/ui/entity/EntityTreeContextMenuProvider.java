@@ -1,5 +1,6 @@
 package com.youtubearchiver.youtubearchiver.ui.entity;
 
+import YoutubeArchiverDatabase.Service.ServiceModel.EntityGroupTypes;
 import javafx.event.ActionEvent;
 import javafx.geometry.Pos;
 import javafx.scene.control.ContextMenu;
@@ -17,8 +18,8 @@ import java.util.function.BiConsumer;
 
 public class EntityTreeContextMenuProvider
 {
-    private final List<BiConsumer<EntityTreeType, EntityTreeContextMenuAction>> listeners;
-    private final HashMap<EntityTreeType, MenuItem> menuItems;
+    private final List<BiConsumer<EntityGroupTypes, EntityTreeContextMenuAction>> listeners;
+    private final HashMap<EntityGroupTypes, MenuItem> menuItems;
 
     private final Color videoColor = Color.RED;
     private final Color defaultColor = Color.LIGHTGRAY;
@@ -30,16 +31,16 @@ public class EntityTreeContextMenuProvider
         this.menuItems = new HashMap<>();
     }
 
-    public void AddListener(BiConsumer<EntityTreeType, EntityTreeContextMenuAction> listener)
+    public void AddListener(BiConsumer<EntityGroupTypes, EntityTreeContextMenuAction> listener)
     {
         this.listeners.add(listener);
     }
-    public void RemoveListener(BiConsumer<EntityTreeType, EntityTreeContextMenuAction> listener)
+    public void RemoveListener(BiConsumer<EntityGroupTypes, EntityTreeContextMenuAction> listener)
     {
         this.listeners.remove(listener);
     }
 
-    public ContextMenu CreateContextMenu(EntityTreeType entityTreeType)
+    public ContextMenu CreateContextMenu(EntityGroupTypes entityTreeType)
     {
         var menu = new ContextMenu();
 
@@ -51,18 +52,14 @@ public class EntityTreeContextMenuProvider
                 break;
 
             case Channels:
-            case MyChannels:
-            case SubscribedChannels:
                 menu.getItems().addAll(CreateMenuItem("Add Channel",entityTreeType, FontAwesome.TELEVISION, EntityTreeContextMenuAction.AddChannel),
                                        CreateMenuItem("Add Channel Group",entityTreeType,  FontAwesome.TAG, EntityTreeContextMenuAction.AddChannelGroup),
-                                       CreateMenuItem("Add Subscribed Channels", entityTreeType, FontAwesome.TELEVISION, EntityTreeContextMenuAction.AddSubscribedChannels),
+                                       CreateMenuItem("Add Subscribed Channels",entityTreeType,  FontAwesome.TELEVISION, EntityTreeContextMenuAction.AddSubscribedChannels),
                                        new SeparatorMenuItem(),
                                        CreateMenuItem("Update Channels",entityTreeType,  FontAwesome.REFRESH, EntityTreeContextMenuAction.UpdateChannels));
                 break;
 
             case Videos:
-            case MyVideos:
-            case SubscribedVideos:
                 menu.getItems().addAll(CreateMenuItem("Add Video", entityTreeType, FontAwesome.YOUTUBE_PLAY, EntityTreeContextMenuAction.AddVideo),
                                        CreateMenuItem("Add Video Group", entityTreeType, FontAwesome.TAG, EntityTreeContextMenuAction.AddVideoGroup),
                                        new SeparatorMenuItem(),
@@ -70,15 +67,14 @@ public class EntityTreeContextMenuProvider
                 break;
 
             case Users:
-            case MyUsers:
-                //menu.getItems().addAll(CreateMenuItem("Disk Usage (database)",entityTreeType,  FontAwesome.USER, EntityTreeContextMenuAction.DatabaseDiskUsage));
+                menu.getItems().addAll(CreateMenuItem("Add Video Group", entityTreeType, FontAwesome.USER, EntityTreeContextMenuAction.AddUserGroup));
                 break;
 
             case LiveChats:
-                //menu.getItems().addAll(CreateMenuItem("Disk Usage (database)", entityTreeType, FontAwesome.COMMENTS, EntityTreeContextMenuAction.DatabaseDiskUsage));
+                menu.getItems().addAll(CreateMenuItem("Add Video Group", entityTreeType, FontAwesome.COMMENTS_O, EntityTreeContextMenuAction.AddLiveChatGroup));
                 break;
             case Comments:
-                //menu.getItems().addAll(CreateMenuItem("Disk Usage (database)",entityTreeType,  FontAwesome.COMMENT, EntityTreeContextMenuAction.DatabaseDiskUsage));
+                menu.getItems().addAll(CreateMenuItem("Add Video Group", entityTreeType, FontAwesome.COMMENT_O, EntityTreeContextMenuAction.AddCommentGroup));
                 break;
 
             default:
@@ -88,7 +84,7 @@ public class EntityTreeContextMenuProvider
         return menu;
     }
 
-    private MenuItem CreateMenuItem(String text, EntityTreeType entityTreeType, FontAwesome glyph, EntityTreeContextMenuAction action)
+    private MenuItem CreateMenuItem(String text, EntityGroupTypes entityTreeType, FontAwesome glyph, EntityTreeContextMenuAction action)
     {
         // Some of these may require the Google API
         var container = new HBox();
@@ -134,7 +130,7 @@ public class EntityTreeContextMenuProvider
 
         var menuItem = (MenuItem)actionEvent.getSource();
         var userData = (Object[])menuItem.getUserData();
-        var entityTreeType = (EntityTreeType)userData[0];            // User Data: for the listeners
+        var entityTreeType = (EntityGroupTypes)userData[0];            // User Data: for the listeners
         var action =  (EntityTreeContextMenuAction)userData[1];
 
         for (var listener : this.listeners)

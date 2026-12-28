@@ -3,6 +3,7 @@ package com.youtubearchiver.youtubearchiver.controller;
 import YoutubeArchiverDatabase.DatabaseModel.*;
 import YoutubeArchiverDatabase.Event.EventAggregator;
 import YoutubeArchiverDatabase.Service.SearchFilterInputDeserializer;
+import YoutubeArchiverDatabase.Service.ServiceModel.EntityGroupTypes;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedRequest;
 import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
 import YoutubeArchiverDatabase.Service.YoutubeEntityService;
@@ -23,7 +24,6 @@ import com.youtubearchiver.youtubearchiver.ui.TableCellFactory;
 import com.youtubearchiver.youtubearchiver.ui.entity.EntityContextMenuAction;
 import com.youtubearchiver.youtubearchiver.ui.entity.EntityContextMenuProvider;
 import com.youtubearchiver.youtubearchiver.ui.entity.EntitySearchEvent;
-import com.youtubearchiver.youtubearchiver.ui.entity.EntityTreeType;
 import com.youtubearchiver.youtubearchiver.ui.filter.IntegerFilter;
 import javafx.application.HostServices;
 import javafx.application.Platform;
@@ -80,7 +80,7 @@ public class EntityListController implements IYoutubeArchiverController
 
     private EntityContextMenuProvider contextMenuProvider;
     private ContextMenu entityContextMenu;
-    private EntityTreeType currentType;
+    private EntityGroupTypes currentType;
     private String currentEntityShortName;
     private Class<? extends YoutubeArchiverViewBase> currentEntityType;
     private final PagerModel pagerModel;
@@ -177,7 +177,7 @@ public class EntityListController implements IYoutubeArchiverController
         InitializeSearchControls();
 
         // Initialize Table
-        Load(EntityTreeType.MyChannels, true);
+        Load(EntityGroupTypes.Channels, true);
     }
 
     private void OnContextMenuAction(EntityContextMenuAction action)
@@ -646,7 +646,7 @@ public class EntityListController implements IYoutubeArchiverController
         this.searchButton.setGraphic(icon);
     }
 
-    private <T extends YoutubeArchiverViewBase> Class<T> LoadEntityList(EntityTreeType treeType)
+    private <T extends YoutubeArchiverViewBase> Class<T> LoadEntityList(EntityGroupTypes treeType)
     {
         switch (treeType)
         {
@@ -657,32 +657,12 @@ public class EntityListController implements IYoutubeArchiverController
                 ProcessPagedRequest("Channels", ChannelView.class);
                 return (Class<T>) ChannelView.class;
 
-            case MyChannels:
-                ProcessPagedRequest("My Channels", ChannelView.class);
-                return (Class<T>) ChannelView.class;
-
-            case SubscribedChannels:
-                ProcessPagedRequest("Subscribed Channels", ChannelView.class);
-                return (Class<T>) ChannelView.class;
-
             case Videos:
                 ProcessPagedRequest("Videos", VideoView.class);
                 return (Class<T>) VideoView.class;
 
-            case MyVideos:
-                ProcessPagedRequest("My Videos", VideoView.class);
-                return (Class<T>) VideoView.class;
-
-            case SubscribedVideos:
-                ProcessPagedRequest("Subscribed Videos", VideoView.class);
-                return (Class<T>) VideoView.class;
-
             case Users:
                 ProcessPagedRequest("Users", UserView.class);
-                return (Class<T>) UserView.class;
-
-            case MyUsers:
-                ProcessPagedRequest("My Users", UserView.class);
                 return (Class<T>) UserView.class;
 
             case LiveChats:
@@ -762,7 +742,7 @@ public class EntityListController implements IYoutubeArchiverController
     }
 
     // Primary Load Method for the TableView
-    private void Load(EntityTreeType treeType, boolean forceReload)
+    private void Load(EntityGroupTypes treeType, boolean forceReload)
     {
         if (this.currentType == treeType && !forceReload)
             return;
@@ -775,7 +755,7 @@ public class EntityListController implements IYoutubeArchiverController
         }
     }
 
-    private boolean CreateListColumns(EntityTreeType treeType)
+    private boolean CreateListColumns(EntityGroupTypes treeType)
     {
         switch (treeType)
         {
@@ -783,21 +763,16 @@ public class EntityListController implements IYoutubeArchiverController
                 return false;
 
             case Channels:
-            case MyChannels:
-            case SubscribedChannels:
             {
                 CreateTableColumns(ChannelView.class);
                 return true;
             }
             case Videos:
-            case MyVideos:
-            case SubscribedVideos:
             {
                 CreateTableColumns(VideoView.class);
                 return true;
             }
             case Users:
-            case MyUsers:
             {
                 CreateTableColumns(UserView.class);
                 return true;

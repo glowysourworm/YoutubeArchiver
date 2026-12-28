@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.youtubearchiver.youtubearchiver.ui.customControl.AdvancedSearchControl?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import java.lang.Double?>
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.EntityGroupDialogController">
+
+    <fx:define>
+        <Double fx:id="DefaultRowHeight" fx:value="28" />
+    </fx:define>
+
+    <TabPane>
+        <Tab text="Basic">
+            <GridPane styleClass="grid-pane">
+                <columnConstraints>
+                    <ColumnConstraints />
+                    <ColumnConstraints hgrow="ALWAYS" />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                </rowConstraints>
+
+                <Label text="Group Type" />
+                <Label text="Group Parent Type" GridPane.rowIndex="1" />
+
+                <TextField fx:id="groupType" GridPane.columnIndex="1" GridPane.hgrow="ALWAYS" />
+                <ComboBox fx:id="groupParentType" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" />
+
+            </GridPane>
+        </Tab>
+        <Tab text="Search">
+            <GridPane fx:id="searchContainer">
+                <AdvancedSearchControl fx:id="searchControl" />
+            </GridPane>
+        </Tab>
+    </TabPane>
+
+</AnchorPane>

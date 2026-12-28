@@ -1,18 +1,22 @@
 package com.youtubearchiver.youtubearchiver.ui.entity;
 
+import YoutubeArchiverDatabase.DatabaseModel.EntityGroup;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
+import YoutubeArchiverDatabase.Service.ServiceModel.EntityGroupTypes;
 import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
-import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterTerm;
+import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 
 public class EntityTreeCellData
 {
     public final String name;
     public final Class<? extends YoutubeArchiverViewBase> entityType;
-    public final EntityTreeType treeType;
+    public final EntityGroupTypes groupType;
     public final FontAwesome openIcon;
     public final FontAwesome closedIcon;
     public final SearchFilterModel query;
+    public final SearchFilterModel filterQuery;
     public final SearchFilterModel unreadQuery;
     public final SearchFilterModel importantQuery;
     public final SearchFilterModel suspiciousQuery;
@@ -26,22 +30,24 @@ public class EntityTreeCellData
 
 
     private EntityTreeCellData(String name,
-                              Class<? extends YoutubeArchiverViewBase> entityType,
-                              EntityTreeType treeType,
+                               Class<? extends YoutubeArchiverViewBase> entityType,
+                               EntityGroupTypes groupType,
                                SearchFilterModel query,
+                               SearchFilterModel filterQuery,
                                SearchFilterModel unreadQuery,
                                SearchFilterModel importantQuery,
                                SearchFilterModel suspiciousQuery,
                                SearchFilterModel maliciousQuery,
-                              FontAwesome openIcon,
-                              FontAwesome closedIcon)
+                               FontAwesome openIcon,
+                               FontAwesome closedIcon)
     {
         this.name = name;
         this.entityType = entityType;
         this.openIcon = openIcon;
         this.closedIcon = closedIcon;
-        this.treeType = treeType;
+        this.groupType = groupType;
         this.query = query;
+        this.filterQuery = filterQuery;
         this.unreadQuery = unreadQuery;
         this.importantQuery = importantQuery;
         this.suspiciousQuery = suspiciousQuery;
@@ -51,13 +57,46 @@ public class EntityTreeCellData
         this.sizeInBytes = 0;
     }
 
-    public static <T extends YoutubeArchiverViewBase> EntityTreeCellData From(Class<T> entityType, EntityTreeType treeType)
+    public static <T extends YoutubeArchiverViewBase> EntityTreeCellData From(Class<T> entityType,
+                                                                              EntityGroupTypes groupType,
+                                                                              EntityGroup group)
     {
-        var query = EntityTreePredicates.From(treeType);
-        var unreadQuery = EntityTreePredicates.From(treeType, SearchFilterTerm.FromEquals("unread", true));
-        var importantQuery = EntityTreePredicates.From(treeType, SearchFilterTerm.FromEquals("important", true));
-        var suspiciousQuery = EntityTreePredicates.From(treeType, SearchFilterTerm.FromEquals("suspicious", true));
-        var maliciousQuery = EntityTreePredicates.From(treeType, SearchFilterTerm.FromEquals("malicious", true));
+        // Default
+        var defaultData = From(entityType, groupType);
+
+        try
+        {
+            var searchFilter = ApplicationHelpers.CreateMapper(false)
+                                             .readValue(group.searchJson, SearchFilterModel.class);
+
+            if (searchFilter == null)
+                searchFilter = SearchFilterModel.Default(entityType);
+
+            return new EntityTreeCellData(group.name,
+                                          entityType,
+                                          groupType,
+                                          defaultData.query,
+                                          searchFilter,
+                                          searchFilter.Chain(defaultData.unreadQuery),
+                                          searchFilter.Chain(defaultData.importantQuery),
+                                          searchFilter.Chain(defaultData.suspiciousQuery),
+                                          searchFilter.Chain(defaultData.maliciousQuery),
+                                          defaultData.openIcon,
+                                          defaultData.closedIcon);
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error parsing entity group search filter: " + e.getMessage(), e).Publish();
+            return defaultData;
+        }
+    }
+    public static <T extends YoutubeArchiverViewBase> EntityTreeCellData From(Class<T> entityType, EntityGroupTypes treeType)
+    {
+        var query = SearchFilterModel.Default(entityType);
+        var unreadQuery = SearchFilterModel.FromEquals(entityType, "unread", true);
+        var importantQuery = SearchFilterModel.FromEquals(entityType, "important", true);
+        var suspiciousQuery = SearchFilterModel.FromEquals(entityType, "suspicious", true);
+        var maliciousQuery = SearchFilterModel.FromEquals(entityType, "malicious", true);
 
         String name = "";
         FontAwesome openIcon = FontAwesome.DATABASE;
@@ -77,46 +116,16 @@ public class EntityTreeCellData
                 closedIcon = FontAwesome.PLUS_SQUARE_O;
                 break;
 
-            case MyChannels:
-                name = "My Channels";
-                openIcon = FontAwesome.TELEVISION;
-                closedIcon = FontAwesome.TELEVISION;
-                break;
-
-            case SubscribedChannels:
-                name = "Subscribed Channels";
-                openIcon = FontAwesome.TELEVISION;
-                closedIcon = FontAwesome.TELEVISION;
-                break;
-
             case Videos:
                 name = "Videos";
                 openIcon = FontAwesome.MINUS_SQUARE_O;
                 closedIcon = FontAwesome.PLUS_SQUARE_O;
                 break;
 
-            case MyVideos:
-                name = "My Videos";
-                openIcon = FontAwesome.YOUTUBE_PLAY;
-                closedIcon = FontAwesome.YOUTUBE_PLAY;
-                break;
-
-            case SubscribedVideos:
-                name = "Subscribed Videos";
-                openIcon = FontAwesome.YOUTUBE_PLAY;
-                closedIcon = FontAwesome.YOUTUBE_PLAY;
-                break;
-
             case Users:
                 name = "Users";
                 openIcon = FontAwesome.MINUS_SQUARE_O;
                 closedIcon = FontAwesome.PLUS_SQUARE_O;
-                break;
-
-            case MyUsers:
-                name = "My Users";
-                openIcon = FontAwesome.USER;
-                closedIcon = FontAwesome.USER_O;
                 break;
 
             case LiveChats:
@@ -139,6 +148,7 @@ public class EntityTreeCellData
                                         entityType,
                                         treeType,
                                         query,
+                                        null,
                                         unreadQuery,
                                         importantQuery,
                                         suspiciousQuery,

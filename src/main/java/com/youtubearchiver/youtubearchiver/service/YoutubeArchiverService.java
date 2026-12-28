@@ -88,7 +88,7 @@ public class YoutubeArchiverService
     {
         RunAsync(YoutubeArchiverServiceEvent.AddUpdateVideo, new FXTask<>((videoId_) ->
         {
-            var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerVideo.class, SearchFilterModel.FromEquals("videoId", videoId_));
+            var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerVideo.class, SearchFilterModel.FromEquals(ServiceRunnerVideo.class, "videoId", videoId_));
             var isDefault = serviceRunner == null;
 
             // Default Runner:  Clone and set targetId
@@ -109,7 +109,7 @@ public class YoutubeArchiverService
     {
         RunAsync(YoutubeArchiverServiceEvent.AddUpdateChannel, new FXTask<>((channelId_) ->
         {
-            var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerChannel.class, SearchFilterModel.FromEquals("channelId", channelId_));
+            var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerChannel.class, SearchFilterModel.FromEquals(ServiceRunnerChannel.class, "channelId", channelId_));
             var isDefault = serviceRunner == null;
 
             // Default Runner:  Clone and set targetId
@@ -137,7 +137,7 @@ public class YoutubeArchiverService
         RunAsync(YoutubeArchiverServiceEvent.AddUpdateChannel, new FXTask<>((channelId_) ->
         {
             // -> Youtube Archiver Service (Video Service Runner)
-            var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerChannel.class, SearchFilterModel.FromEquals("channelId", channelId_));
+            var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerChannel.class, SearchFilterModel.FromEquals(ServiceRunnerChannel.class, "channelId", channelId_));
             var isDefault = serviceRunner == null;
 
             // Default Runner:  Clone and set targetId
@@ -278,7 +278,7 @@ public class YoutubeArchiverService
         RunAsync(YoutubeArchiverServiceEvent.EntityTreeCount, new FXTask<>((input) ->
         {
             // Task Thread
-            var result = new EntityTreeCountModel(input.treeType);
+            var result = new EntityTreeCountModel(input.groupType);
 
             var countTotal = this.youtubeEntityService.GetEntityCountWhere(input.entityType, input.query);
             var unreadTotal = this.youtubeEntityService.GetEntityCountWhere(input.entityType, input.unreadQuery);
@@ -306,7 +306,7 @@ public class YoutubeArchiverService
         {
             var entity = this.youtubeEntityService.GetEntity(ChannelView.class, id);
             var label = String.format("Youtube Archiver Channel (%1s)", StringUtility.Truncate(entity.GetName(), FXHeaderFactory.MaxHeaderLength));
-            var request = new EntityPagedRequest<>(VideoView.class, SearchFilterModel.FromEquals("channelId", id),1,Integer.MAX_VALUE);
+            var request = new EntityPagedRequest<>(VideoView.class, SearchFilterModel.FromEquals(VideoView.class,"channelId", id),1,Integer.MAX_VALUE);
             var result = this.youtubeEntityService.GetEntities(request);
             var model = new ChannelModel(entity, label, result.entities);
 
@@ -323,7 +323,7 @@ public class YoutubeArchiverService
         {
             var entity = this.youtubeEntityService.GetEntity(VideoView.class, id);
             var label = String.format("Youtube Archiver Video (%1s)", StringUtility.Truncate(entity.GetName(), FXHeaderFactory.MaxHeaderLength));
-            var request = new EntityPagedRequest<>(CommentView.class, SearchFilterModel.Default(), 1, Integer.MAX_VALUE);
+            var request = new EntityPagedRequest<>(CommentView.class, SearchFilterModel.Default(VideoView.class), 1, Integer.MAX_VALUE);
             var response = this.youtubeEntityService.GetVideoComments(request, id);
             var liveChat = this.youtubeEntityService.GetVideoLiveChat(id);
             var model = new VideoModel(entity, label, response.entities, liveChat);
