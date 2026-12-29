@@ -1,0 +1,5 @@
+.grid-pane#basicContainer {
+    -fx-border-color:lightgray;
+    -fx-border-width:1px;
+    -fx-padding: 0;
+}

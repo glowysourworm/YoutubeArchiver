@@ -1,25 +1,32 @@
 package com.youtubearchiver.youtubearchiver.ui.customControl;
 
+import YoutubeArchiverDatabase.DatabaseModel.DisplayColumn;
+import YoutubeArchiverDatabase.DatabaseModel.SearchColumn;
 import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
+import YoutubeArchiverDatabase.Utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.MainApplication;
+import com.youtubearchiver.youtubearchiver.ui.PropertyGrid;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
+import javafx.beans.NamedArg;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.control.Label;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.GridPane;
 
 import java.io.IOException;
 
 public class AdvancedSearchControl extends AnchorPane implements ICustomControl<SearchFilterModel>
 {
-    @FXML GridPane container;
+    @FXML PropertyGrid propertyGrid;
+
+    public final Double labelColumnWidth;
 
     SearchFilterModel model;
 
-    public AdvancedSearchControl()
+    public AdvancedSearchControl(@NamedArg("labelColumnWidth") Double labelColumnWidth)
     {
         super();
+
+        this.labelColumnWidth = labelColumnWidth;
     }
 
     @FXML
@@ -51,14 +58,39 @@ public class AdvancedSearchControl extends AnchorPane implements ICustomControl<
     {
         this.model = model;
 
-        // Public Fields:  Add to the search property grid (this will end up being moved to a property grid control)
-        //
-        var rowIndex = 0;
-        for (var field : model.getType().getFields())
+        try
         {
-            var control = new Label(field.getName());
+            // Property Grid:  Initialize
+            this.propertyGrid.Initialize(model.getEntityType(), this.labelColumnWidth);
 
-            this.container.add(control, 0, rowIndex++);
+            // Public Fields:  Add to the search property grid
+            //
+            for (var field : model.getEntityType().getFields())
+            {
+                var searchAnnotation = field.getAnnotation(SearchColumn.class);
+                var displayAnnotation = field.getAnnotation(DisplayColumn.class);
+
+                // DataColumn  (isSearchable = true)
+                if (searchAnnotation != null &&
+                    displayAnnotation != null &&
+                    searchAnnotation.isSearchable())
+                {
+                    // Matching Search Term
+                    var searchTerm = model.getSearchTerms()
+                                          .stream()
+                                          .filter(item -> item.fieldName.equals(field.getName()))
+                                          .findFirst();
+
+                    var initialValue = searchTerm.isEmpty() ? null : searchTerm.get().fieldFilter.toString();
+
+                    // Property Grid:  Add Field (row)
+                    this.propertyGrid.AddField(field.getType(), displayAnnotation.displayName(), initialValue);
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Error creating advanced search control: " + e.getMessage(), e).Publish();
         }
     }
 

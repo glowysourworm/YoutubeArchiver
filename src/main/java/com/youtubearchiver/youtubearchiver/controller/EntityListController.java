@@ -177,7 +177,7 @@ public class EntityListController implements IYoutubeArchiverController
         InitializeSearchControls();
 
         // Initialize Table
-        Load(EntityGroupTypes.Channels, true);
+        Load(EntityGroupTypes.Channel, true);
     }
 
     private void OnContextMenuAction(EntityContextMenuAction action)
@@ -653,23 +653,23 @@ public class EntityListController implements IYoutubeArchiverController
             case Root:
                 return null;
 
-            case Channels:
+            case Channel:
                 ProcessPagedRequest("Channels", ChannelView.class);
                 return (Class<T>) ChannelView.class;
 
-            case Videos:
+            case Video:
                 ProcessPagedRequest("Videos", VideoView.class);
                 return (Class<T>) VideoView.class;
 
-            case Users:
+            case User:
                 ProcessPagedRequest("Users", UserView.class);
                 return (Class<T>) UserView.class;
 
-            case LiveChats:
+            case LiveChat:
                 ProcessPagedRequest("Live Chats", LiveChatView.class);
                 return (Class<T>) LiveChatView.class;
 
-            case Comments:
+            case Comment:
                 ProcessPagedRequest("Comments", CommentView.class);
                 return (Class<T>) CommentView.class;
 
@@ -762,27 +762,27 @@ public class EntityListController implements IYoutubeArchiverController
             case Root:
                 return false;
 
-            case Channels:
+            case Channel:
             {
                 CreateTableColumns(ChannelView.class);
                 return true;
             }
-            case Videos:
+            case Video:
             {
                 CreateTableColumns(VideoView.class);
                 return true;
             }
-            case Users:
+            case User:
             {
                 CreateTableColumns(UserView.class);
                 return true;
             }
-            case LiveChats:
+            case LiveChat:
             {
                 CreateTableColumns(LiveChatView.class);
                 return true;
             }
-            case Comments:
+            case Comment:
             {
                 CreateTableColumns(CommentView.class);
                 return true;
@@ -802,8 +802,8 @@ public class EntityListController implements IYoutubeArchiverController
 
         fields.sort((x, y) ->
         {
-            var annotation1 = x.getAnnotation(DataColumn.class);
-            var annotation2 = y.getAnnotation(DataColumn.class);
+            var annotation1 = x.getAnnotation(DisplayColumn.class);
+            var annotation2 = y.getAnnotation(DisplayColumn.class);
 
             if (annotation1 != null && annotation2 != null)
                 return Integer.compare(annotation1.order(), annotation2.order());
@@ -813,12 +813,17 @@ public class EntityListController implements IYoutubeArchiverController
 
         for (var field : fields)
         {
-            var annotation =  field.getAnnotation(DataColumn.class);
+            var annotation =  field.getAnnotation(DisplayColumn.class);
+            var styleAnnotation = field.getAnnotation(BooleanCssStyle.class);
 
-            if (annotation != null && annotation.defaultColumn())
+            if (annotation != null && annotation.isDisplayColumn())
             {
+                String rowStyle = "";
+                if (styleAnnotation != null)
+                    rowStyle = styleAnnotation.rowStyle();
+
                 // Apply to entity table
-                CreateColumn(field.getType(), field, annotation.displayName(), annotation.rowStyle());
+                CreateColumn(field.getType(), field, annotation.displayName(), rowStyle);
             }
         }
     }

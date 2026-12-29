@@ -76,11 +76,11 @@ public class EntityController implements IYoutubeArchiverController
         this.contextMenuProvider = new EntityTreeContextMenuProvider();
 
         this.rootItem = new TreeItem<>(EntityTreeCellData.From(YoutubeArchiverViewBase.class, EntityGroupTypes.Root));
-        this.channelsItem = new TreeItem<>(EntityTreeCellData.From(ChannelView.class, EntityGroupTypes.Channels));
-        this.videoItem = new TreeItem<>(EntityTreeCellData.From(VideoView.class, EntityGroupTypes.Videos));
-        this.usersItem = new TreeItem<>(EntityTreeCellData.From(UserView.class, EntityGroupTypes.Users));
-        this.liveChatsItem = new TreeItem<>(EntityTreeCellData.From(LiveChatView.class, EntityGroupTypes.LiveChats));
-        this.commentsItem = new TreeItem<>(EntityTreeCellData.From(CommentView.class, EntityGroupTypes.Comments));
+        this.channelsItem = new TreeItem<>(EntityTreeCellData.From(ChannelView.class, EntityGroupTypes.Channel));
+        this.videoItem = new TreeItem<>(EntityTreeCellData.From(VideoView.class, EntityGroupTypes.Video));
+        this.usersItem = new TreeItem<>(EntityTreeCellData.From(UserView.class, EntityGroupTypes.User));
+        this.liveChatsItem = new TreeItem<>(EntityTreeCellData.From(LiveChatView.class, EntityGroupTypes.LiveChat));
+        this.commentsItem = new TreeItem<>(EntityTreeCellData.From(CommentView.class, EntityGroupTypes.Comment));
 
         this.entityTreeCountToken = EventAggregator.GetEvent(LoadEntityTreeCountCompletedEvent.class)
                                                    .Subscribe(this::OnEntityTreeCountResult);
@@ -228,6 +228,7 @@ public class EntityController implements IYoutubeArchiverController
                 throw new IllegalStateException("Unhandled entity context menu action: " + action);
         }
     }
+
     private DiskUsageDialogModel GetDiskUsageModel(EntityGroupTypes entityGroupType)
     {
         List<YoutubeArchiverDiskSpace> diskUsages = null;
@@ -242,29 +243,29 @@ public class EntityController implements IYoutubeArchiverController
             }
             break;
 
-            case Channels:
+            case Channel:
                 tables.add(YoutubeChannel.class.getSimpleName());
 
             break;
-            case Videos:
+            case Video:
             {
                 tables.add(YoutubeVideo.class.getSimpleName());
                 tables.add(YoutubeVideoExtension.class.getSimpleName());
             }
             break;
 
-            case Users:
+            case User:
             {
                 tables.add(YoutubeUser.class.getSimpleName());
                 tables.add(YoutubeUserChannelMap.class.getSimpleName());
             }
             break;
 
-            case LiveChats:
+            case LiveChat:
                 tables.add(YoutubeChat.class.getSimpleName());
             break;
 
-            case Comments:
+            case Comment:
                 tables.add(YoutubeComment.class.getSimpleName());
             break;
 
@@ -324,9 +325,29 @@ public class EntityController implements IYoutubeArchiverController
             throw new IllegalStateException("Unable to show modal dialog", e);
         }
     }
-    private void AddEntityGroup(Class<? extends YoutubeArchiverViewBase> entityType, EntityGroupTypes entityGroupType)
+    private void AddEntityGroup(Class<? extends YoutubeArchiverViewBase> entityType,
+                                EntityGroupTypes entityGroupType)
     {
-        ShowModal(new EntityGroupDialogModel(SearchFilterModel.Default(entityType), "Add Group"));
+        // Procedure:  The entity group will be formed based on the branch of the entity tree. The
+        //             list of available types will be anything based on the base entity.
+        //
+        // The EntityGroupTypes enum matches the name of the enum table EntityGroupType using toString.
+        //
+        var parentGroupType = this.youtubeEntityService.GetEntityWhere(EntityGroupType.class,
+                                                                       SearchFilterModel.FromEquals(EntityGroupType.class,"name", entityGroupType.toString()));
+
+        if (parentGroupType == null)
+        {
+            ApplicationLog.System().Error("Cannot find entity group type for: " + entityGroupType).Publish();
+            return;
+        }
+
+        var branchEntities = this.youtubeEntityService.GetEntitiesWhere(EntityGroup.class,
+                                                                        SearchFilterModel.FromEquals(EntityGroup.class,  "typeId", parentGroupType.id));
+
+        var title = "Add " + entityGroupType.toString() + " Group";
+
+        ShowModal(new EntityGroupDialogModel(branchEntities, SearchFilterModel.Default(entityType), entityGroupType, title));
     }
     private void UpdateVideos()
     {

@@ -110,31 +110,31 @@ public class EntityTreeCellData
                 closedIcon = FontAwesome.DATABASE;
                 break;
 
-            case Channels:
+            case Channel:
                 name = "Channels";
                 openIcon = FontAwesome.MINUS_SQUARE_O;
                 closedIcon = FontAwesome.PLUS_SQUARE_O;
                 break;
 
-            case Videos:
+            case Video:
                 name = "Videos";
                 openIcon = FontAwesome.MINUS_SQUARE_O;
                 closedIcon = FontAwesome.PLUS_SQUARE_O;
                 break;
 
-            case Users:
+            case User:
                 name = "Users";
                 openIcon = FontAwesome.MINUS_SQUARE_O;
                 closedIcon = FontAwesome.PLUS_SQUARE_O;
                 break;
 
-            case LiveChats:
+            case LiveChat:
                 name = "Live Chats";
                 openIcon = FontAwesome.COMMENTS;
                 closedIcon = FontAwesome.COMMENTS_O;
                 break;
 
-            case Comments:
+            case Comment:
                 name = "Comments";
                 openIcon = FontAwesome.COMMENT;
                 closedIcon = FontAwesome.COMMENT_O;

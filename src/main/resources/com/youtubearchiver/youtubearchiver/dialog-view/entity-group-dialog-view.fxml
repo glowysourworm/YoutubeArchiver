@@ -4,38 +4,110 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import java.lang.Double?>
+<?import javafx.geometry.Insets?>
+
+<?import com.sun.javafx.scene.control.DoubleField?>
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.EntityGroupDialogController">
+            stylesheets="@../styles/style.css, @../styles/property-grid.css, @../styles/entity-group-dialog.css"
+            fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.EntityGroupDialogController"
+            maxHeight="400" minHeight="400" maxWidth="550" minWidth="550">
 
     <fx:define>
+        <Double fx:id="LabelColumnWidth" fx:value="140" />
         <Double fx:id="DefaultRowHeight" fx:value="28" />
     </fx:define>
 
-    <TabPane>
-        <Tab text="Basic">
-            <GridPane styleClass="grid-pane">
-                <columnConstraints>
-                    <ColumnConstraints />
-                    <ColumnConstraints hgrow="ALWAYS" />
-                </columnConstraints>
-                <rowConstraints>
-                    <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
-                </rowConstraints>
+    <GridPane AnchorPane.topAnchor="0"
+              AnchorPane.rightAnchor="0"
+              AnchorPane.leftAnchor="0"
+              AnchorPane.bottomAnchor="0">
 
-                <Label text="Group Type" />
-                <Label text="Group Parent Type" GridPane.rowIndex="1" />
+        <rowConstraints>
+            <RowConstraints />
+            <RowConstraints vgrow="ALWAYS" />
+        </rowConstraints>
 
-                <TextField fx:id="groupType" GridPane.columnIndex="1" GridPane.hgrow="ALWAYS" />
-                <ComboBox fx:id="groupParentType" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS" />
+        <GridPane fx:id="basicContainer" styleClass="grid-pane" GridPane.hgrow="ALWAYS">
 
-            </GridPane>
-        </Tab>
-        <Tab text="Search">
-            <GridPane fx:id="searchContainer">
-                <AdvancedSearchControl fx:id="searchControl" />
-            </GridPane>
-        </Tab>
-    </TabPane>
+            <GridPane.margin>
+                <Insets left="0" right="0" top="0" bottom="0" />
+            </GridPane.margin>
 
+            <columnConstraints>
+                <ColumnConstraints minWidth="$LabelColumnWidth" maxWidth="$LabelColumnWidth" />
+                <ColumnConstraints hgrow="ALWAYS" />
+            </columnConstraints>
+            <rowConstraints>
+                <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+                <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+            </rowConstraints>
+
+            <Region styleClass="separator" GridPane.rowIndex="0" GridPane.columnSpan="2" />
+
+            <Region styleClass="even-row-region" GridPane.rowIndex="1" GridPane.columnSpan="2" />
+            <Region styleClass="odd-row-region" GridPane.rowIndex="2" GridPane.columnSpan="2" />
+            <Region styleClass="even-row-region" GridPane.rowIndex="3" GridPane.columnSpan="2" />
+
+            <Region styleClass="separator" GridPane.rowIndex="4" GridPane.columnSpan="2" />
+
+            <Label text="Basic">
+                <GridPane.margin>
+                    <Insets top="5" bottom="5" right="5" left="5" />
+                </GridPane.margin>
+            </Label>
+            <Label text="Group Name" GridPane.rowIndex="1">
+                <GridPane.margin>
+                    <Insets top="5" bottom="5" right="5" left="5" />
+                </GridPane.margin>
+            </Label>
+            <Label text="Group Type" GridPane.rowIndex="2">
+                <GridPane.margin>
+                    <Insets top="5" bottom="5" right="5" left="5" />
+                </GridPane.margin>
+            </Label>
+            <Label text="Group Parent" GridPane.rowIndex="3">
+                <GridPane.margin>
+                    <Insets top="5" bottom="5" right="5" left="5" />
+                </GridPane.margin>
+            </Label>
+            <Label text="Search Fields" GridPane.rowIndex="4">
+                <GridPane.margin>
+                    <Insets top="5" bottom="5" right="5" left="5" />
+                </GridPane.margin>
+            </Label>
+
+            <TextField fx:id="groupName" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.hgrow="ALWAYS">
+                <GridPane.margin>
+                    <Insets top="5" bottom="5" right="15" left="5" />
+                </GridPane.margin>
+            </TextField>
+
+            <TextField fx:id="groupType" GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.hgrow="ALWAYS" disable="true">
+                <GridPane.margin>
+                    <Insets top="5" bottom="5" right="15" left="5" />
+                </GridPane.margin>
+            </TextField>
+
+            <ComboBox fx:id="groupParent" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3" GridPane.hgrow="ALWAYS">
+                <GridPane.margin>
+                    <Insets top="5" bottom="5" right="15" left="5" />
+                </GridPane.margin>
+            </ComboBox>
+
+        </GridPane>
+
+        <ScrollPane fx:id="searchScroll"
+                    fitToHeight="true"
+                    fitToWidth="true"
+                    GridPane.rowIndex="1"
+                    GridPane.vgrow="ALWAYS"
+                    GridPane.hgrow="ALWAYS">
+            <AdvancedSearchControl labelColumnWidth="$LabelColumnWidth" fx:id="searchControl" />
+        </ScrollPane>
+
+    </GridPane>
 </AnchorPane>

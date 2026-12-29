@@ -8,5 +8,8 @@
 
 .grid-pane .separator {
     -fx-font-weight: bolder;
-    -fx-background-color: rgba(230, 230, 230, 1);
+    -fx-background-color: rgba(230, 230, 230, 1) !important;
+}
+.grid-pane {
+    -fx-background-color: white;
 }

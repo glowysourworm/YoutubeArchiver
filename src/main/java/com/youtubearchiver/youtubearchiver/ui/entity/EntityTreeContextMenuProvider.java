@@ -51,7 +51,7 @@ public class EntityTreeContextMenuProvider
                                        CreateMenuItem("Disk Usage (media files)", entityTreeType, FontAwesome.FLOPPY_O, EntityTreeContextMenuAction.SystemDiskUsage));
                 break;
 
-            case Channels:
+            case Channel:
                 menu.getItems().addAll(CreateMenuItem("Add Channel",entityTreeType, FontAwesome.TELEVISION, EntityTreeContextMenuAction.AddChannel),
                                        CreateMenuItem("Add Channel Group",entityTreeType,  FontAwesome.TAG, EntityTreeContextMenuAction.AddChannelGroup),
                                        CreateMenuItem("Add Subscribed Channels",entityTreeType,  FontAwesome.TELEVISION, EntityTreeContextMenuAction.AddSubscribedChannels),
@@ -59,22 +59,22 @@ public class EntityTreeContextMenuProvider
                                        CreateMenuItem("Update Channels",entityTreeType,  FontAwesome.REFRESH, EntityTreeContextMenuAction.UpdateChannels));
                 break;
 
-            case Videos:
+            case Video:
                 menu.getItems().addAll(CreateMenuItem("Add Video", entityTreeType, FontAwesome.YOUTUBE_PLAY, EntityTreeContextMenuAction.AddVideo),
                                        CreateMenuItem("Add Video Group", entityTreeType, FontAwesome.TAG, EntityTreeContextMenuAction.AddVideoGroup),
                                        new SeparatorMenuItem(),
                                        CreateMenuItem("Update Videos", entityTreeType, FontAwesome.REFRESH, EntityTreeContextMenuAction.UpdateVideos));
                 break;
 
-            case Users:
-                menu.getItems().addAll(CreateMenuItem("Add Video Group", entityTreeType, FontAwesome.USER, EntityTreeContextMenuAction.AddUserGroup));
+            case User:
+                menu.getItems().addAll(CreateMenuItem("Add User Group", entityTreeType, FontAwesome.USER, EntityTreeContextMenuAction.AddUserGroup));
                 break;
 
-            case LiveChats:
-                menu.getItems().addAll(CreateMenuItem("Add Video Group", entityTreeType, FontAwesome.COMMENTS_O, EntityTreeContextMenuAction.AddLiveChatGroup));
+            case LiveChat:
+                menu.getItems().addAll(CreateMenuItem("Add Live Chat Group", entityTreeType, FontAwesome.COMMENTS_O, EntityTreeContextMenuAction.AddLiveChatGroup));
                 break;
-            case Comments:
-                menu.getItems().addAll(CreateMenuItem("Add Video Group", entityTreeType, FontAwesome.COMMENT_O, EntityTreeContextMenuAction.AddCommentGroup));
+            case Comment:
+                menu.getItems().addAll(CreateMenuItem("Add Comment Group", entityTreeType, FontAwesome.COMMENT_O, EntityTreeContextMenuAction.AddCommentGroup));
                 break;
 
             default:

@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.ui;
 
-import YoutubeArchiverDatabase.DatabaseModel.DataColumn;
+import YoutubeArchiverDatabase.DatabaseModel.BooleanCssStyle;
 import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
 import javafx.scene.control.TableRow;
 
@@ -28,7 +28,7 @@ public class StyledTableRow extends TableRow<YoutubeArchiverViewBase>
         //
         for (var field : item.getClass().getDeclaredFields())
         {
-            var annotation = field.getAnnotation(DataColumn.class);
+            var annotation = field.getAnnotation(BooleanCssStyle.class);
 
             if (annotation != null && annotation.rowStyle() != null && !annotation.rowStyle().isBlank())
             {
