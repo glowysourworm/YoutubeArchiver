@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.controller.video;
 
-import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverStageController;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;

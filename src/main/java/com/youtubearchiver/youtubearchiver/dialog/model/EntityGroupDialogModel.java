@@ -1,8 +1,8 @@
 package com.youtubearchiver.youtubearchiver.dialog.model;
 
-import YoutubeArchiverDatabase.DatabaseModel.EntityGroup;
-import YoutubeArchiverDatabase.Service.ServiceModel.EntityGroupTypes;
-import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
+import YoutubeArchiverDatabase.database.model.EntityGroup;
+import YoutubeArchiverDatabase.database.enumTable.EntityGroupTypes;
+import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 
 import java.util.List;

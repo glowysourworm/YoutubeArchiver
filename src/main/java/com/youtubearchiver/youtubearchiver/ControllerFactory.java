@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver;
 
-import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import org.hibernate.AnnotationException;
 

@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.event;
 
-import YoutubeArchiverDatabase.Event.RegisterableEvent;
+import YoutubeArchiverDatabase.event.RegisterableEvent;
 
 /// Requests that the application be shut down. This will send a message to
 /// the Main Application to begin the shutdown sequence:

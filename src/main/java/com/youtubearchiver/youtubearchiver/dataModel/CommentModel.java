@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.dataModel;
 
-import YoutubeArchiverDatabase.DatabaseModel.*;
+import YoutubeArchiverDatabase.database.model.CommentView;
 import javafx.beans.property.*;
 
 import java.time.Instant;

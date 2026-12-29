@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.utility;
 
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.MainApplication;
 import javafx.scene.image.Image;
 import javafx.scene.image.WritableImage;

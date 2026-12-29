@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.utility;
 
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
 import javafx.application.Platform;
 
 import java.util.concurrent.atomic.AtomicReference;

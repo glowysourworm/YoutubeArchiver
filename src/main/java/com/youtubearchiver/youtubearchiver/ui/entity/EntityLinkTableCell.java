@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.ui.entity;
 
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
+import YoutubeArchiverDatabase.database.model.YoutubeArchiverViewBase;
 import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;

@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.ui;
 
-import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
+import YoutubeArchiverDatabase.logging.LogMessage;
+import YoutubeArchiverDatabase.utility.DateTimeHelpers;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.layout.ColumnConstraints;

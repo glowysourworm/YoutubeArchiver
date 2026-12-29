@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver;
 
-import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.event.EventAggregator;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverStageController;
 import com.youtubearchiver.youtubearchiver.controller.MainController;

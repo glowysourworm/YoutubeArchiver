@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.controller.video;
 
-import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderResponse;
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.model.shellRunner.event.YoutubeDownloaderResponse;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;

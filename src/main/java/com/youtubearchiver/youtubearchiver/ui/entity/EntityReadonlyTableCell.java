@@ -1,8 +1,8 @@
 package com.youtubearchiver.youtubearchiver.ui.entity;
 
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
-import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
-import YoutubeArchiverDatabase.Utility.StringUtility;
+import YoutubeArchiverDatabase.database.model.YoutubeArchiverViewBase;
+import YoutubeArchiverDatabase.utility.DateTimeHelpers;
+import YoutubeArchiverDatabase.utility.StringUtility;
 import javafx.geometry.Pos;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TableCell;

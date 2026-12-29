@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.ui.entity;
 
-import YoutubeArchiverDatabase.Service.ServiceModel.EntityGroupTypes;
+import YoutubeArchiverDatabase.database.enumTable.EntityGroupTypes;
 
 public class EntityTreeCountModel
 {

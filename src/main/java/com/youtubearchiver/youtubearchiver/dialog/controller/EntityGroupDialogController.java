@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.dialog.controller;
 
-import YoutubeArchiverDatabase.DatabaseModel.EntityGroup;
+import YoutubeArchiverDatabase.database.model.EntityGroup;
 import com.youtubearchiver.youtubearchiver.dialog.model.EntityGroupDialogModel;
 import com.youtubearchiver.youtubearchiver.ui.customControl.AdvancedSearchControl;
 import javafx.collections.FXCollections;

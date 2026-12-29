@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.model;
 
-import YoutubeArchiverDatabase.DatabaseModel.VideoView;
+import YoutubeArchiverDatabase.database.model.VideoView;
 
 public class CommentThreadModelVideo extends CommentThreadModel<VideoView>
 {

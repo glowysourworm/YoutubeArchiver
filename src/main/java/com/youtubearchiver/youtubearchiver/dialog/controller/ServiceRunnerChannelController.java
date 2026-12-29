@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.dialog.controller;
 
-import YoutubeArchiverDatabase.Service.YoutubeEntityService;
+import YoutubeArchiverDatabase.service.YoutubeEntityService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.model.ServiceRunnerChannelDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.model.ServiceRunnerVideoDialogModel;

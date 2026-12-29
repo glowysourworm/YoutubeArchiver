@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.ui;
 
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.database.model.YoutubeArchiverViewBase;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.ui.entity.EntityReadonlyTableCell;
 import javafx.beans.property.*;
 import javafx.beans.value.ObservableValue;

@@ -1,11 +1,11 @@
 package com.youtubearchiver.youtubearchiver.ui.entity;
 
-import YoutubeArchiverDatabase.DatabaseModel.EntityGroup;
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
-import YoutubeArchiverDatabase.Service.ServiceModel.EntityGroupTypes;
-import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.database.model.EntityGroup;
+import YoutubeArchiverDatabase.database.model.YoutubeArchiverViewBase;
+import YoutubeArchiverDatabase.database.enumTable.EntityGroupTypes;
+import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
+import YoutubeArchiverDatabase.utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 
 public class EntityTreeCellData

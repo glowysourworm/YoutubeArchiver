@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.ui;
 
-import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
+import YoutubeArchiverDatabase.utility.DateTimeHelpers;
 import javafx.beans.property.ObjectProperty;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;

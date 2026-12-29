@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.controller.video;
 
-import YoutubeArchiverDatabase.DatabaseModel.VideoView;
-import YoutubeArchiverDatabase.Utility.DateTimeHelpers;
+import YoutubeArchiverDatabase.database.model.VideoView;
+import YoutubeArchiverDatabase.utility.DateTimeHelpers;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogStyleClassNames;

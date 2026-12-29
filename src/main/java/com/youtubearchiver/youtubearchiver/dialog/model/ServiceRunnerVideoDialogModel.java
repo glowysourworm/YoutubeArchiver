@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.dialog.model;
 
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo;
+import YoutubeArchiverDatabase.database.model.ServiceRunnerVideo;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 
 public class ServiceRunnerVideoDialogModel extends DialogModelBase

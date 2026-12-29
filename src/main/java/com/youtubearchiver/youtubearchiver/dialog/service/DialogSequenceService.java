@@ -1,10 +1,10 @@
 package com.youtubearchiver.youtubearchiver.dialog.service;
 
-import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
-import YoutubeArchiverDatabase.DatabaseModel.VideoView;
-import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
-import YoutubeArchiverDatabase.Service.YoutubeEntityService;
-import YoutubeArchiverDatabase.Utility.YoutubeUrlParser;
+import YoutubeArchiverDatabase.database.model.ChannelView;
+import YoutubeArchiverDatabase.database.model.VideoView;
+import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
+import YoutubeArchiverDatabase.service.YoutubeEntityService;
+import YoutubeArchiverDatabase.utility.youtube.YoutubeUrlParser;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfirmationDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogData;

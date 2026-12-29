@@ -1,13 +1,13 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
-import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.DatabaseModel.*;
-import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Service.ServiceModel.EntityGroupTypes;
-import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
-import YoutubeArchiverDatabase.Service.YoutubeEntityService;
-import YoutubeArchiverDatabase.Utility.ApplicationHelpers;
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.event.EventAggregator;
+import YoutubeArchiverDatabase.database.enumTable.EntityGroupTypes;
+import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
+import YoutubeArchiverDatabase.service.YoutubeEntityService;
+import YoutubeArchiverDatabase.utility.ApplicationHelpers;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
+import YoutubeArchiverDatabase.database.model.*;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfirmationDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogModelBase;
 import com.youtubearchiver.youtubearchiver.dialog.model.DiskUsageDialogModel;

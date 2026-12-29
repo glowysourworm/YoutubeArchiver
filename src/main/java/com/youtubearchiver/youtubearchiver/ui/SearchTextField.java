@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.ui;
 
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
+import YoutubeArchiverDatabase.database.model.YoutubeArchiverViewBase;
 import com.youtubearchiver.youtubearchiver.ui.entity.EntitySearchEvent;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;

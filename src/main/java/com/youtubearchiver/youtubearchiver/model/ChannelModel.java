@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.model;
 
-import YoutubeArchiverDatabase.DatabaseModel.ChannelView;
-import YoutubeArchiverDatabase.DatabaseModel.VideoView;
+import YoutubeArchiverDatabase.database.model.ChannelView;
+import YoutubeArchiverDatabase.database.model.VideoView;
 
 import java.util.ArrayList;
 import java.util.List;

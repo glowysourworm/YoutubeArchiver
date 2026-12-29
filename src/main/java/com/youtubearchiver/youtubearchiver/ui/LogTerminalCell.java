@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.ui;
 
-import YoutubeArchiverDatabase.Logging.TerminalLogMessage;
+import YoutubeArchiverDatabase.logging.TerminalLogMessage;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 

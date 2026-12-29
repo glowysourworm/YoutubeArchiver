@@ -1,8 +1,8 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
-import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.event.EventAggregator;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.ExitApplicationEvent;

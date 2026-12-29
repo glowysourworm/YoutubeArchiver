@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.controller.channel;
 
-import YoutubeArchiverDatabase.DatabaseModel.VideoView;
-import YoutubeArchiverDatabase.Event.EventAggregator;
+import YoutubeArchiverDatabase.database.model.VideoView;
+import YoutubeArchiverDatabase.event.EventAggregator;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.event.LoadChannelVideoDetailsRequestEvent;
 import com.youtubearchiver.youtubearchiver.event.eventModel.ChannelSelectedVideoModel;

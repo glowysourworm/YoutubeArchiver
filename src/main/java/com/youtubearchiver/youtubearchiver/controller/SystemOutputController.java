@@ -1,13 +1,13 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
-import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Event.LogMessageEvent;
-import YoutubeArchiverDatabase.Logging.LogLevel;
-import YoutubeArchiverDatabase.Logging.LogMessage;
-import YoutubeArchiverDatabase.Logging.LogOutputType;
-import YoutubeArchiverDatabase.Logging.TerminalLogMessage;
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.event.EventAggregator;
+import YoutubeArchiverDatabase.event.LogMessageEvent;
+import YoutubeArchiverDatabase.logging.LogLevel;
+import YoutubeArchiverDatabase.logging.LogMessage;
+import YoutubeArchiverDatabase.logging.LogOutputType;
+import YoutubeArchiverDatabase.logging.TerminalLogMessage;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import com.youtubearchiver.youtubearchiver.ui.LogListCell;
 import com.youtubearchiver.youtubearchiver.ui.LogTerminalCell;

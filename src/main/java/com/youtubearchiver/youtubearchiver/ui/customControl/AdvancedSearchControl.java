@@ -1,9 +1,9 @@
 package com.youtubearchiver.youtubearchiver.ui.customControl;
 
-import YoutubeArchiverDatabase.DatabaseModel.DisplayColumn;
-import YoutubeArchiverDatabase.DatabaseModel.SearchColumn;
-import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
+import YoutubeArchiverDatabase.database.annotation.DisplayColumn;
+import YoutubeArchiverDatabase.database.annotation.SearchColumn;
+import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.MainApplication;
 import com.youtubearchiver.youtubearchiver.ui.PropertyGrid;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;

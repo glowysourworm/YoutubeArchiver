@@ -6,7 +6,6 @@
 <?import java.lang.Double?>
 <?import javafx.geometry.Insets?>
 
-<?import com.sun.javafx.scene.control.DoubleField?>
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             stylesheets="@../styles/style.css, @../styles/property-grid.css, @../styles/entity-group-dialog.css"

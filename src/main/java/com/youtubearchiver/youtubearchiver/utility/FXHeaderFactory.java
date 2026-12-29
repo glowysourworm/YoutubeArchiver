@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.utility;
 
-import YoutubeArchiverDatabase.DatabaseModel.*;
+import YoutubeArchiverDatabase.database.model.*;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;

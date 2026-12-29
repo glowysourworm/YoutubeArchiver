@@ -1,10 +1,12 @@
 package com.youtubearchiver.youtubearchiver;
 
-import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
-import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Event.LogMessageEvent;
-import YoutubeArchiverDatabase.Service.*;
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.event.DatabaseChangedEvent;
+import YoutubeArchiverDatabase.event.EventAggregator;
+import YoutubeArchiverDatabase.event.LogMessageEvent;
+import YoutubeArchiverDatabase.model.service.YoutubeArchiverConfigurationService;
+import YoutubeArchiverDatabase.service.*;
+import YoutubeArchiverDatabase.service.YoutubeEntityService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.*;

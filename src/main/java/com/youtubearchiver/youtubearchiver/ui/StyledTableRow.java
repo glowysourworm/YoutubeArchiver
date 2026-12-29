@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.ui;
 
-import YoutubeArchiverDatabase.DatabaseModel.BooleanCssStyle;
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
+import YoutubeArchiverDatabase.database.annotation.BooleanCssStyle;
+import YoutubeArchiverDatabase.database.model.YoutubeArchiverViewBase;
 import javafx.scene.control.TableRow;
 
 public class StyledTableRow extends TableRow<YoutubeArchiverViewBase>

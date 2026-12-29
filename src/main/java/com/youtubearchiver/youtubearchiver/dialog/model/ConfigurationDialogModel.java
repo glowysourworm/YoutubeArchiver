@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.dialog.model;
 
-import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
 
 public class ConfigurationDialogModel extends DialogModelBase
 {

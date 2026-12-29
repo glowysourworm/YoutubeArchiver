@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.model;
 
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverViewBase;
-import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
+import YoutubeArchiverDatabase.database.model.YoutubeArchiverViewBase;
+import YoutubeArchiverDatabase.service.model.EntityPagedResult;
 
 public class PagerModel
 {

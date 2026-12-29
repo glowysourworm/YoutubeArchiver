@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.event;
 
-import YoutubeArchiverDatabase.Event.RegisterableEvent;
+import YoutubeArchiverDatabase.event.RegisterableEvent;
 
 public class ReInitializeDataEvent extends RegisterableEvent<Boolean>
 {

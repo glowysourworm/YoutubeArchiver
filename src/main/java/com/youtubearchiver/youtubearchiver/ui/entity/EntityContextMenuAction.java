@@ -1,6 +1,8 @@
 package com.youtubearchiver.youtubearchiver.ui.entity;
 
-import YoutubeArchiverDatabase.DatabaseModel.*;
+import YoutubeArchiverDatabase.database.model.CommentView;
+import YoutubeArchiverDatabase.database.model.UserView;
+import YoutubeArchiverDatabase.database.model.YoutubeArchiverViewBase;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationIconFactory;
 import com.youtubearchiver.youtubearchiver.utility.FXHeaderFactory;
 import org.kordamp.ikonli.fontawesome.FontAwesome;

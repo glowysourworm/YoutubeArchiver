@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.dialog.controller;
 
-import YoutubeArchiverDatabase.Service.YoutubeArchiverConfigurationService;
-import YoutubeArchiverDatabase.Service.YoutubeEntityService;
+import YoutubeArchiverDatabase.model.service.YoutubeArchiverConfigurationService;
+import YoutubeArchiverDatabase.service.YoutubeEntityService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel;
 import com.youtubearchiver.youtubearchiver.ui.FilePickerField;

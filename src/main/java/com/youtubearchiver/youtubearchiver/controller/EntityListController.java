@@ -1,14 +1,16 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
-import YoutubeArchiverDatabase.DatabaseModel.*;
-import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Service.SearchFilterInputDeserializer;
-import YoutubeArchiverDatabase.Service.ServiceModel.EntityGroupTypes;
-import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedRequest;
-import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedResult;
-import YoutubeArchiverDatabase.Service.YoutubeEntityService;
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
-import YoutubeArchiverDatabase.Utility.YoutubeUrlFormatter;
+import YoutubeArchiverDatabase.event.EventAggregator;
+import YoutubeArchiverDatabase.model.service.SearchFilterInputDeserializer;
+import YoutubeArchiverDatabase.database.enumTable.EntityGroupTypes;
+import YoutubeArchiverDatabase.service.model.EntityPagedRequest;
+import YoutubeArchiverDatabase.service.model.EntityPagedResult;
+import YoutubeArchiverDatabase.service.YoutubeEntityService;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
+import YoutubeArchiverDatabase.utility.youtube.YoutubeUrlFormatter;
+import YoutubeArchiverDatabase.database.annotation.BooleanCssStyle;
+import YoutubeArchiverDatabase.database.annotation.DisplayColumn;
+import YoutubeArchiverDatabase.database.model.*;
 import com.youtubearchiver.youtubearchiver.dialog.model.AddLocalCommentDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogModelBase;
 import com.youtubearchiver.youtubearchiver.dialog.model.GroupDialogModel;

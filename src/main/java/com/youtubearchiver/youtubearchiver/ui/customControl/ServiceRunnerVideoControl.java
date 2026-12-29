@@ -1,9 +1,9 @@
 package com.youtubearchiver.youtubearchiver.ui.customControl;
 
-import YoutubeArchiverDatabase.DatabaseModel.Language;
-import YoutubeArchiverDatabase.DatabaseModel.ServiceRunnerVideo;
-import YoutubeArchiverDatabase.Service.YoutubeEntityService;
-import YoutubeArchiverDatabase.Utility.ApplicationData;
+import YoutubeArchiverDatabase.database.model.Language;
+import YoutubeArchiverDatabase.database.model.ServiceRunnerVideo;
+import YoutubeArchiverDatabase.service.YoutubeEntityService;
+import YoutubeArchiverDatabase.utility.ApplicationData;
 import com.youtubearchiver.youtubearchiver.IocContainer;
 import com.youtubearchiver.youtubearchiver.MainApplication;
 import com.youtubearchiver.youtubearchiver.ui.DurationPicker;

@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.dialog.model;
 
-import YoutubeArchiverDatabase.DatabaseModel.YoutubeArchiverEntityBase;
+import YoutubeArchiverDatabase.database.model.YoutubeArchiverEntityBase;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 
 public class AddLocalCommentDialogModel<T extends YoutubeArchiverEntityBase> extends DialogModelBase

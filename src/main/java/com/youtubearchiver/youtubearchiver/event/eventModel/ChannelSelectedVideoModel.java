@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.event.eventModel;
 
-import YoutubeArchiverDatabase.DatabaseModel.VideoView;
+import YoutubeArchiverDatabase.database.model.VideoView;
 
 public class ChannelSelectedVideoModel
 {

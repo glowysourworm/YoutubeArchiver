@@ -1,19 +1,21 @@
 package com.youtubearchiver.youtubearchiver.service;
 
-import YoutubeArchiverDatabase.Configuration.YoutubeArchiverConfiguration;
-import YoutubeArchiverDatabase.DatabaseModel.*;
-import YoutubeArchiverDatabase.Event.DatabaseChangedEvent;
-import YoutubeArchiverDatabase.Event.DatabaseChangedEventData;
-import YoutubeArchiverDatabase.Event.EventAggregator;
-import YoutubeArchiverDatabase.Service.EventModel.YoutubeDownloaderRequest;
-import YoutubeArchiverDatabase.Service.ServiceModel.EntityPagedRequest;
-import YoutubeArchiverDatabase.Service.ServiceModel.SearchFilterModel;
-import YoutubeArchiverDatabase.Service.ServiceModel.YoutubeChannelIdResult;
-import YoutubeArchiverDatabase.Service.*;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderBrowserType;
-import YoutubeArchiverDatabase.ServiceRunner.ServiceRunnerModel.YoutubeDownloader.YoutubeDownloaderRunType;
-import YoutubeArchiverDatabase.Utility.ApplicationLog;
-import YoutubeArchiverDatabase.Utility.StringUtility;
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.event.DatabaseChangedEvent;
+import YoutubeArchiverDatabase.event.DatabaseChangedEventData;
+import YoutubeArchiverDatabase.event.EventAggregator;
+import YoutubeArchiverDatabase.model.shellRunner.event.YoutubeDownloaderRequest;
+import YoutubeArchiverDatabase.service.model.EntityPagedRequest;
+import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
+import YoutubeArchiverDatabase.model.shellRunner.event.YoutubeChannelIdResult;
+import YoutubeArchiverDatabase.service.*;
+import YoutubeArchiverDatabase.model.shellRunner.YoutubeDownloader.YoutubeDownloaderBrowserType;
+import YoutubeArchiverDatabase.model.shellRunner.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
+import YoutubeArchiverDatabase.utility.StringUtility;
+import YoutubeArchiverDatabase.database.model.*;
+import YoutubeArchiverDatabase.service.YoutubeEntityMapper;
+import YoutubeArchiverDatabase.service.YoutubeEntityService;
 import com.youtubearchiver.youtubearchiver.MainUIService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
@@ -306,7 +308,7 @@ public class YoutubeArchiverService
         {
             var entity = this.youtubeEntityService.GetEntity(ChannelView.class, id);
             var label = String.format("Youtube Archiver Channel (%1s)", StringUtility.Truncate(entity.GetName(), FXHeaderFactory.MaxHeaderLength));
-            var request = new EntityPagedRequest<>(VideoView.class, SearchFilterModel.FromEquals(VideoView.class,"channelId", id),1,Integer.MAX_VALUE);
+            var request = new EntityPagedRequest<>(VideoView.class, SearchFilterModel.FromEquals(VideoView.class, "channelId", id), 1, Integer.MAX_VALUE);
             var result = this.youtubeEntityService.GetEntities(request);
             var model = new ChannelModel(entity, label, result.entities);
 

@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.utility;
 
-import YoutubeArchiverDatabase.DatabaseModel.*;
+import YoutubeArchiverDatabase.database.model.*;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
