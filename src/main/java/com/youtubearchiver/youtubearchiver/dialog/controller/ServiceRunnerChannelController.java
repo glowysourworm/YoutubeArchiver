@@ -3,7 +3,6 @@ package com.youtubearchiver.youtubearchiver.dialog.controller;
 import YoutubeArchiverDatabase.service.YoutubeArchiverEntityService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.model.ServiceRunnerChannelDialogModel;
-import com.youtubearchiver.youtubearchiver.dialog.model.ServiceRunnerVideoDialogModel;
 import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerChannelControl;
 import javafx.fxml.FXML;
 
@@ -15,7 +14,7 @@ public class ServiceRunnerChannelController extends DialogControllerBase<Service
     @FXML ServiceRunnerChannelControl serviceRunnerControl;
 
     // Primary Model
-    private ServiceRunnerVideoDialogModel model;
+    private ServiceRunnerChannelDialogModel model;
 
     @IocConstructor
     public ServiceRunnerChannelController(YoutubeArchiverEntityService youtubeEntityService)
@@ -32,12 +31,11 @@ public class ServiceRunnerChannelController extends DialogControllerBase<Service
     }
 
     @Override
-    public void InitializeDialog()
+    public void Initialize(ServiceRunnerChannelDialogModel model)
     {
-        super.InitializeDialog();
+        super.Initialize(model);
 
-        // Our model is now ready
-        var model = this.GetModel();
+        this.model = model;
 
         // Initialize Custom Control (model)
         this.serviceRunnerControl.Initialize(model.serviceRunner);

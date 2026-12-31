@@ -31,12 +31,11 @@ public class ServiceRunnerVideoController extends DialogControllerBase<ServiceRu
     }
 
     @Override
-    public void InitializeDialog()
+    public void Initialize(ServiceRunnerVideoDialogModel model)
     {
-        super.InitializeDialog();
+        super.Initialize(model);
 
-        // Our model is now ready
-        var model = this.GetModel();
+        this.model = model;
 
         // Initialize Custom Control (model)
         this.serviceRunnerControl.Initialize(model.serviceRunner);

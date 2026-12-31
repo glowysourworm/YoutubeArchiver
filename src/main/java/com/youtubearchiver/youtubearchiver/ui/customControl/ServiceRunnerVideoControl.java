@@ -50,10 +50,16 @@ public class ServiceRunnerVideoControl extends AnchorPane implements ICustomCont
         this.youtubeEntityService = IocContainer.Get(YoutubeArchiverEntityService.class);
     }
 
+    public ServiceRunnerVideo getModel()
+    {
+        return this.model;
+    }
+
     /// Loads and initializes the custom control
     public void LoadFXML()
     {
-        var loader = new FXMLLoader(MainApplication.class.getResource(ApplicationViewNames.ServiceRunnerVideoControlView));
+        var loader = new FXMLLoader(
+                MainApplication.class.getResource(ApplicationViewNames.ServiceRunnerVideoControlView));
 
         loader.setRoot(this);
         loader.setController(this);
@@ -68,17 +74,48 @@ public class ServiceRunnerVideoControl extends AnchorPane implements ICustomCont
         }
     }
 
-    /// Disposes of any referenced controls or components held by the control
-    @Override
-    public void Dispose()
-    {
-        this.youtubeEntityService = null;
-    }
-
     @FXML
     public void initialize()
     {
-        // UI Initialization Code
+        // Language ISO / Subtitles (yt-dlp)
+        var languages = this.youtubeEntityService.GetEntities(Language.class);
+        var subtitleFormats = ApplicationData.GetSubtitleFormats();
+
+        this.subtitleFormat.setItems(FXCollections.observableList(Arrays.stream(subtitleFormats)
+                                                                        .toList()));
+        this.subtitleLanguage.setItems(FXCollections.observableList(languages.stream()
+                                                                             .map(Language::GetName)
+                                                                             .sorted()
+                                                                             .toList()));
+
+        // Initialize to current language
+        var currentLanguage = Locale.getDefault().getLanguage();
+        var languageMatch = languages.stream()
+                                     .filter(item -> item.iso6391.equals(currentLanguage))
+                                     .findFirst();
+
+        languageMatch.ifPresent(language -> this.subtitleLanguage.setValue(language.GetName()));
+
+        this.subtitleFormat.setValue(subtitleFormats[0]);
+
+        // Margin
+        this.container
+            .getChildren()
+            .forEach(control ->
+                     {
+                         if (control instanceof Label)
+                         {
+                             GridPane.setMargin(control, new Insets(0, 5, 0, 5));
+                         }
+                         else if (control instanceof TextField ||
+                                 control instanceof Button ||
+                                 control instanceof ToggleButton ||
+                                 control instanceof FolderPickerField ||
+                                 control instanceof FilePickerField)
+                         {
+                             GridPane.setMargin(control, new Insets(0, 5, 0, 0));
+                         }
+                     });
     }
 
     @Override
@@ -86,24 +123,31 @@ public class ServiceRunnerVideoControl extends AnchorPane implements ICustomCont
     {
         this.model = model;
 
-        // Language ISO / Subtitles (yt-dlp)
-        var languages = this.youtubeEntityService.GetEntities(Language.class);
-        var subtitleFormats = ApplicationData.GetSubtitleFormats();
-
-        this.subtitleFormat.setItems(FXCollections.observableList(Arrays.stream(subtitleFormats).toList()));
-        this.subtitleLanguage.setItems(FXCollections.observableList(languages.stream().map(Language::GetName).sorted().toList()));
-
-        // Initialize to current language
-        var currentLanguage = Locale.getDefault().getLanguage();
-        var languageMatch = languages.stream().filter(item -> item.iso6391.equals(currentLanguage)).findFirst();
-
-        languageMatch.ifPresent(language -> this.subtitleLanguage.setValue(language.GetName()));
-
-        this.subtitleFormat.setValue(subtitleFormats[0]);
-
         this.attemptRetryLimit.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 5, this.model.attemptRetryCount));
-        this.attemptFrequency.setValue(Duration.ofSeconds(this.model.attemptFrequencySeconds));
 
+        this.attemptRetryLimit.valueProperty().addListener((observable, oldValue, newValue) -> FromUI());
+        this.attemptFrequency.getValueProperty().addListener((observable, oldValue, newValue) -> FromUI());
+        this.includeComments.selectedProperty().addListener((observable, oldValue, newValue) -> FromUI());
+        this.includeDescription.selectedProperty().addListener((observable, oldValue, newValue) -> FromUI());
+        this.includeLiveChat.selectedProperty().addListener((observable, oldValue, newValue) -> FromUI());
+        this.includeFormatInfo.selectedProperty().addListener((observable, oldValue, newValue) -> FromUI());
+        this.includeSubtitleInfo.selectedProperty().addListener((observable, oldValue, newValue) -> FromUI());
+        this.downloadMedia.selectedProperty().addListener((observable, oldValue, newValue) -> FromUI());
+        this.downloadAsAudio.selectedProperty().addListener((observable, oldValue, newValue) -> FromUI());
+        this.embedSubtitles.selectedProperty().addListener((observable, oldValue, newValue) -> FromUI());
+    }
+
+    @Override
+    public void Update(ServiceRunnerVideo model)
+    {
+        this.model = model;
+
+        ToUI();
+    }
+
+    private void ToUI()
+    {
+        this.attemptFrequency.setValue(Duration.ofSeconds(this.model.attemptFrequencySeconds));
         this.includeComments.setSelected(this.model.includeComments);
         this.includeDescription.setSelected(this.model.includeDescription);
         this.includeLiveChat.setSelected(this.model.includeLiveChat);
@@ -112,67 +156,25 @@ public class ServiceRunnerVideoControl extends AnchorPane implements ICustomCont
         this.downloadMedia.setSelected(this.model.includeMediaFile);
         this.downloadAsAudio.setSelected(this.model.audioOnly);
         this.embedSubtitles.setSelected(this.model.embedSubtitles);
+    }
 
-        // Listeners
+    private void FromUI()
+    {
+        this.model.attemptRetryCount = this.attemptRetryLimit.getValue();
+        this.model.attemptFrequencySeconds = (int)this.attemptFrequency.getValue().toSeconds();
+        this.model.includeComments = this.includeComments.isSelected();
+        this.model.includeDescription = this.includeDescription.isSelected();
+        this.model.includeLiveChat = this.includeLiveChat.isSelected();
+        this.model.includeFormats = this.includeFormatInfo.isSelected();
+        this.model.includeSubtitles = this.includeSubtitleInfo.isSelected();
+        this.model.includeMediaFile = this.downloadMedia.isSelected();
+        this.model.audioOnly = this.downloadAsAudio.isSelected();
+        this.model.embedSubtitles = this.embedSubtitles.isSelected();
+    }
 
-        this.attemptRetryLimit.valueProperty().addListener((observable, oldValue, newValue) ->
-                                                           {
-                                                               this.model.attemptRetryCount = newValue;
-                                                           });
-        this.attemptFrequency.getValueProperty().addListener((observable, oldValue, newValue) ->
-                                                           {
-                                                               this.model.attemptFrequencySeconds = (int)newValue.toSeconds();
-                                                           });
-        this.includeComments.selectedProperty().addListener((observable, oldValue, newValue) ->
-                                                            {
-                                                                this.model.includeComments = newValue;
-                                                            });
-        this.includeDescription.selectedProperty().addListener((observable, oldValue, newValue) ->
-                                                            {
-                                                                this.model.includeDescription = newValue;
-                                                            });
-        this.includeLiveChat.selectedProperty().addListener((observable, oldValue, newValue) ->
-                                                            {
-                                                                this.model.includeLiveChat = newValue;
-                                                            });
-        this.includeFormatInfo.selectedProperty().addListener((observable, oldValue, newValue) ->
-                                                              {
-                                                                  this.model.includeFormats = newValue;
-                                                              });
-        this.includeSubtitleInfo.selectedProperty().addListener((observable, oldValue, newValue) ->
-                                                                {
-                                                                    this.model.includeSubtitles = newValue;
-                                                                });
-        this.downloadMedia.selectedProperty().addListener((observable, oldValue, newValue) ->
-                                                          {
-                                                              this.model.includeMediaFile = newValue;
-                                                          });
-        this.downloadAsAudio.selectedProperty().addListener((observable, oldValue, newValue) ->
-                                                            {
-                                                                this.model.audioOnly = newValue;
-                                                            });
-        this.embedSubtitles.selectedProperty().addListener((observable, oldValue, newValue) ->
-                                                           {
-                                                               this.model.embedSubtitles = newValue;
-                                                           });
-
-        // Margin
-        this.container
-            .getChildren()
-            .forEach(control ->
-        {
-             if (control instanceof Label)
-             {
-                 GridPane.setMargin(control, new Insets(0, 5, 0, 5));
-             }
-             else if (control instanceof TextField ||
-                     control instanceof Button ||
-                     control instanceof ToggleButton ||
-                     control instanceof FolderPickerField ||
-                     control instanceof FilePickerField)
-             {
-                 GridPane.setMargin(control,new Insets(0, 5, 0, 0));
-             }
-        });
+    @Override
+    public void Dispose()
+    {
+        this.youtubeEntityService = null;
     }
 }

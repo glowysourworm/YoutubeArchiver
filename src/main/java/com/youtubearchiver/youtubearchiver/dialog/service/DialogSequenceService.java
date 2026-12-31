@@ -1,51 +1,48 @@
 package com.youtubearchiver.youtubearchiver.dialog.service;
 
-import YoutubeArchiverDatabase.database.model.ChannelView;
-import YoutubeArchiverDatabase.database.model.VideoView;
-import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.service.YoutubeArchiverEntityService;
-import YoutubeArchiverDatabase.utility.youtube.YoutubeUrlParser;
+import YoutubeArchiverDatabase.service.YoutubeEntityMapper;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
+import com.youtubearchiver.youtubearchiver.dialog.model.AddChannelDialogModel;
+import com.youtubearchiver.youtubearchiver.dialog.model.AddVideoDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfirmationDialogModel;
-import com.youtubearchiver.youtubearchiver.dialog.model.DialogData;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogSequenceResult;
-import com.youtubearchiver.youtubearchiver.dialog.model.TextFieldDialogModel;
-import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 
 /// Component that performs shared dialog sequences related to normal user
 /// interaction:  Video Actions; Channel Actions; User Actions; etc...
 public class DialogSequenceService
 {
+    private final YoutubeArchiverConfiguration configuration;
     private final YoutubeArchiverEntityService youtubeEntityService;
     private final DialogService dialogService;
 
     @IocConstructor
-    public DialogSequenceService(YoutubeArchiverEntityService youtubeEntityService, DialogService dialogService)
+    public DialogSequenceService(YoutubeArchiverConfiguration configuration,
+                                 YoutubeArchiverEntityService youtubeEntityService,
+                                 DialogService dialogService)
     {
+        this.configuration = configuration;
         this.youtubeEntityService = youtubeEntityService;
         this.dialogService = dialogService;
     }
 
     /// Shows video request dialog; and verifies existing video. Returns the result along with the
     /// input video ID
-    public DialogSequenceResult<DialogData> GetVideoDialogSequence()
+    public DialogSequenceResult<AddVideoDialogModel> GetVideoDialogSequence()
     {
         try
         {
             // User Input:  Video URL (or ID)
-            var videoDialogData = GetVideoId();
+            var videoDialogData = ShowAddUpdateVideoDialog();
 
             if (videoDialogData == null)
                 return new DialogSequenceResult<>(false, videoDialogData);
 
-            // Check Existing Video
-            var existingVideo = this.youtubeEntityService.GetEntity(VideoView.class, videoDialogData.processedData);
-
-            // Check Is Downloaded
-            if (existingVideo != null && existingVideo.isDownloaded)
+            // Alrady Exists
+            if (videoDialogData.isExisting())
             {
-                // TODO: Navigate to video option
-                if (ShowConfirmation("Video media file already exists", "Would you like to re-download this video?"))
+                if (ShowConfirmation("Video media file already exists", "Would you like to apply these setting and execute its service runner?"))
                     return new DialogSequenceResult<>(true, videoDialogData);
 
                 else
@@ -60,23 +57,19 @@ public class DialogSequenceService
         }
     }
 
-    public DialogSequenceResult<DialogData> GetChannelNameDialogSequence()
+    public DialogSequenceResult<AddChannelDialogModel> GetChannelDialogSequence()
     {
         try
         {
             // User Input:  Channel URL (or @ChannelName)
-            var dialogData = GetChannelName();
+            var dialogData = ShowAddUpdateChannelDialog();
 
             if (dialogData == null)
                 return new DialogSequenceResult<>(false, null);
 
-            // Check Existing Channel
-            var existingChannel = this.youtubeEntityService.GetEntityWhere(ChannelView.class, SearchFilterModel.FromEquals(ChannelView.class,"name", dialogData.processedData));
-
-            if (existingChannel != null)
+            if (dialogData.isExisting())
             {
-                // TODO: Navigate to video option
-                if (ShowConfirmation("Channel already exists", "Would you like to overwrite this channel?"))
+                if (ShowConfirmation("Channel already exists", "Would you like to apply these settings and execute this service runner?"))
                     return new DialogSequenceResult<>(true, dialogData);
 
                 else
@@ -112,27 +105,24 @@ public class DialogSequenceService
     }
 
 
-    /// Returns video ID from user input (either URL or raw video ID)
-    /// @return Video ID from a url parser
+    /// Returns video and service runner information from user interactive dialog
     /// @throws IllegalStateException Related to illegal dialog events
-    private DialogData GetVideoId() throws IllegalStateException
+    private AddVideoDialogModel ShowAddUpdateVideoDialog() throws IllegalStateException
     {
         try
         {
+            // Default Runner (gets modified by the dialog based on queries for the videoId)
+            var initialRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultVideoRunner, null);
+
             // Model
-            var model = new TextFieldDialogModel(ApplicationViewNames.TextFieldDialogView,
-                                                 "",
-                                                 "Video URL",
-                                                 "Add Youtube Video");
+            var model = new AddVideoDialogModel(initialRunner, "Add Youtube Video");
+
             // Show Modal
             this.dialogService.ShowModalDialog(model);
 
-            // Youtube Url Parser
-            var parser = new YoutubeUrlParser();
-
             // -> Result
-            if (model.getConfirm() && parser.ParseVideoId(model.GetText()))
-                return new DialogData(parser.GetResult(), model.GetText());
+            if (model.getConfirm())
+                return model;
 
             return null;
         }
@@ -142,28 +132,24 @@ public class DialogSequenceService
         }
     }
 
-    /// Returns channel name (@ChannelName) from user input (either URL or raw channel name)
-    /// @return Channel name from a url parser
+    /// Returns channel and service runner information from user interactive dialog
     /// @throws IllegalStateException Related to illegal dialog events
-    private DialogData GetChannelName() throws IllegalStateException
+    private AddChannelDialogModel ShowAddUpdateChannelDialog() throws IllegalStateException
     {
         try
         {
+            // Default Runner (gets modified by the dialog based on queries for the videoId)
+            var initialRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultChannelRunner, null);
+
             // Model
-            var model = new TextFieldDialogModel(ApplicationViewNames.TextFieldDialogView,
-                                                 "",
-                                                 "Channel URL",
-                                                 "Add Youtube Channel");
+            var model = new AddChannelDialogModel(initialRunner, "Add Youtube Channel");
+
             // Show Modal
             this.dialogService.ShowModalDialog(model);
 
-            // Youtube Url Parser
-            var parser = new YoutubeUrlParser();
-
-
             // -> Result
-            if (model.getConfirm() && parser.ParseChannelName(model.GetText()))
-                return new DialogData(parser.GetResult(), model.GetText());
+            if (model.getConfirm())
+                return model;
 
             return null;
         }

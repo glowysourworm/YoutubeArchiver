@@ -9,7 +9,7 @@ import javafx.scene.layout.AnchorPane;
 public class DialogControllerBase<T extends DialogModelBase>
 {
     // Dialog Data Model (for all controllers derived from DialogControllerBase)
-    private T dialogModel;
+    private T model;
 
     @FXML AnchorPane childContainer;
 
@@ -19,9 +19,9 @@ public class DialogControllerBase<T extends DialogModelBase>
 
     }
 
-    public void Initialize(Object dataModel)
+    public void Initialize(T model)
     {
-        // Nothing to do (override)
+        this.model = model;
     }
 
     public void ProcessResult(ButtonType result)
@@ -38,21 +38,10 @@ public class DialogControllerBase<T extends DialogModelBase>
         this.childContainer.getChildren().add(fxNode);
     }
 
-    /// Dialog Controllers Only:  Sets the data model for the controller (for all controllers derived from DialogControllerBase)
-    public void SetModel(T model)
-    {
-        this.dialogModel = model;
-    }
-
     /// Dialog Controllers Only:  Gets the data model for the controller
-    public T GetModel()
+    protected T GetModel()
     {
-        return this.dialogModel;
-    }
-
-    /// Extra initialization step for dialog controllers
-    public void InitializeDialog()
-    {
+        return this.model;
     }
 
     public void Dispose()

@@ -15,7 +15,6 @@ import YoutubeArchiverDatabase.utility.ApplicationLog;
 import YoutubeArchiverDatabase.utility.StringUtility;
 import com.youtubearchiver.youtubearchiver.MainUIService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
-import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.event.LoadEntityTreeCountCompletedEvent;
 import com.youtubearchiver.youtubearchiver.event.eventModel.EntityTreeCountResult;
 import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
@@ -39,7 +38,6 @@ public class YoutubeArchiverService
     private final YoutubeArchiverEntityService youtubeEntityService;
     private final YoutubeDownloaderService youtubeDownloaderService;
     private final YoutubeGoogleService youtubeGoogleService;
-    private final DialogSequenceService dialogSequenceService;
     private final MainUIService mainUIService;
 
     private final HashMap<String, ChannelModel> loadedChannels;
@@ -57,7 +55,6 @@ public class YoutubeArchiverService
                                   YoutubeServiceRunner youtubeServiceRunner,
                                   YoutubeDownloaderService youtubeDownloaderService,
                                   YoutubeGoogleService youtubeGoogleService,
-                                  DialogSequenceService dialogSequenceService,
                                   MainUIService mainUIService)
     {
         this.configuration = configuration;
@@ -65,7 +62,6 @@ public class YoutubeArchiverService
         this.youtubeServiceRunner = youtubeServiceRunner;
         this.youtubeDownloaderService = youtubeDownloaderService;
         this.youtubeGoogleService = youtubeGoogleService;
-        this.dialogSequenceService = dialogSequenceService;
         this.mainUIService = mainUIService;
 
         this.loadedChannels = new HashMap<>();
@@ -116,33 +112,27 @@ public class YoutubeArchiverService
 
         }, channelId));
     }
-    public void AddUpdateChannel_ByName()
+    public void AddUpdateChannel(String rawUrl, String channelName)
     {
         // Executes:  Dialog Sequence, Synchronous (async/await) call to yt-dlp, Handles UI
-        var channelId = GetChannelId();
+        var request = YoutubeDownloaderRequest.ChannelName(YoutubeDownloaderRunType.ChannelId,
+                                                           YoutubeDownloaderBrowserType.Firefox,
+                                                           rawUrl,
+                                                           channelName);
 
-        if (channelId == null)
-            return;
+        var result = (YoutubeChannelIdResult) this.youtubeDownloaderService.ExecuteRequest(request);
 
-        RunAsync(YoutubeArchiverServiceEvent.AddUpdateChannel, new FXTask<>((channelId_) ->
+        if (result == null)
         {
-            // -> Youtube Archiver Service (Video Service Runner)
-            var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerChannel.class, SearchFilterModel.FromEquals(ServiceRunnerChannel.class, "channelId", channelId_));
-            var isDefault = serviceRunner == null;
+            ApplicationLog.System()
+                          .Error("Error getting channel ID for %1s using yt-dlp. Please see log for details.")
+                          .FormatWith(channelName)
+                          .Publish();
 
-            // Default Runner:  Clone and set targetId
-            if (isDefault)
-            {
-                serviceRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultChannelRunner, channelId_);
+            return;
+        }
 
-                // Persist Runner
-                this.youtubeEntityService.AddUpdateEntity(ServiceRunnerChannel.class, serviceRunner);
-            }
-
-            // -> Execute Service Runner
-            return this.youtubeServiceRunner.RunChannel(serviceRunner);
-
-        }, channelId));
+        AddUpdateChannel(result.GetChannelId());
     }
     public void GoogleAPI_GetSubscribedChannels()
     {
@@ -178,34 +168,6 @@ public class YoutubeArchiverService
     public void DeleteLocalComment(String localCommentId)
     {
 
-    }
-
-    private String GetChannelId()
-    {
-        try
-        {
-            // User Enters URL / Channel Name
-            var dialogResult = this.dialogSequenceService.GetChannelNameDialogSequence();
-
-            // -> Result
-            if (dialogResult.result)
-            {
-                // We need to fetch the channel ID using the yt-dlp service
-                var request = YoutubeDownloaderRequest.ChannelName(YoutubeDownloaderRunType.ChannelId,
-                                                                   YoutubeDownloaderBrowserType.Firefox,
-                                                                   dialogResult.userData.rawData,
-                                                                   dialogResult.userData.processedData);
-
-                var result = (YoutubeChannelIdResult)this.youtubeDownloaderService.ExecuteRequest(request);
-
-                return result.GetChannelId();
-            }
-        }
-        catch (Exception e)
-        {
-            throw new IllegalStateException("Unable to show modal dialog", e);
-        }
-        return null;
     }
 
     public ChannelModel GetChannelModel(String id)

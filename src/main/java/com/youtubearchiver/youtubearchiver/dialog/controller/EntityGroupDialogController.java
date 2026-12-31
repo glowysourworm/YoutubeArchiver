@@ -32,12 +32,11 @@ public class EntityGroupDialogController extends DialogControllerBase<EntityGrou
     }
 
     @Override
-    public void InitializeDialog()
+    public void Initialize(EntityGroupDialogModel model)
     {
-        super.InitializeDialog();
+        super.Initialize(model);
 
-        // Our model is now ready
-        this.model = (EntityGroupDialogModel)this.GetModel();
+        this.model = model;
 
         // Basic
         this.groupType.setText(this.model.groupType.toString());

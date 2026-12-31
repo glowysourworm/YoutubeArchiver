@@ -1,0 +1,18 @@
+.label#validationMessage {
+    -fx-wrap-text: true;
+    -fx-text-fill: red;
+}
+.url-field.error .ikonli-font-icon {
+    -fx-icon-color: red;
+}
+.error .text-field {
+    -fx-border-color:red;
+    -fx-border-width:1px;
+}
+.label#resultMessage {
+    -fx-font-size:12;
+
+    -fx-text-fill: #444444;
+    -fx-font-weight: bold;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.75), 3, 0.0, 0, 1);
+}

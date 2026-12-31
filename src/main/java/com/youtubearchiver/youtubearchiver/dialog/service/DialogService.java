@@ -144,9 +144,8 @@ public class DialogService
         // -> Controller:  Initialization (extra step after FXML initialize)
         //                 SetDialogView (embed the child view into the parent view)
         //
-        controller.SetModel(model);
         controller.SetDialogView(childRoot);
-        controller.InitializeDialog();
+        controller.Initialize(model);
 
         // Finally, show window
         this.dialogStage = new Stage();

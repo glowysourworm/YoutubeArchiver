@@ -12,6 +12,8 @@ public class ApplicationViewNames
     public static final String AdvancedSearchControlView = "control-view/advanced-search-control-view.fxml";
 
     public static final String AddLocalCommentDialogView = "dialog-view/add-local-comment-dialog-view.fxml";
+    public static final String AddVideoDialogView = "dialog-view/add-video-dialog-view.fxml";
+    public static final String AddChannelDialogView = "dialog-view/add-channel-dialog-view.fxml";
     public static final String ConfigurationDialogView = "dialog-view/configuration-dialog-view.fxml";
     public static final String ConfirmationDialogView = "dialog-view/confirmation-dialog-view.fxml";
     public static final String DialogViewBase = "dialog-view/dialog-view-base.fxml";

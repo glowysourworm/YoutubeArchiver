@@ -115,13 +115,12 @@ public class MainApplication extends Application
         this.youtubeArchiverEntityService = new YoutubeArchiverEntityService();
         this.youtubeGoogleService = new YoutubeGoogleService();
         this.youtubeServiceRunner = new YoutubeServiceRunner(this.configuration, this.youtubeDownloaderService, this.youtubeArchiverEntityService);
-        this.dialogSequenceService = new DialogSequenceService(this.youtubeArchiverEntityService, this.dialogService);
+        this.dialogSequenceService = new DialogSequenceService(this.configuration, this.youtubeArchiverEntityService, this.dialogService);
         this.youtubeArchiverService = new YoutubeArchiverService(this.configuration,
                                                                  this.youtubeArchiverEntityService,
                                                                  this.youtubeServiceRunner,
                                                                  this.youtubeDownloaderService,
                                                                  this.youtubeGoogleService,
-                                                                 this.dialogSequenceService,
                                                                  this.mainUIService);
 
         IocContainer.Set(HostServices.class, getHostServices());

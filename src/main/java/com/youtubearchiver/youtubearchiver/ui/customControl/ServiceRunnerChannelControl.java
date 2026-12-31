@@ -54,17 +54,27 @@ public class ServiceRunnerChannelControl extends AnchorPane implements ICustomCo
         }
     }
 
-    /// Disposes of any referenced controls or components held by the control
-    @Override
-    public void Dispose()
-    {
-        this.youtubeEntityService = null;
-    }
-
     @FXML
     public void initialize()
     {
-        // UI Initialization Code
+        // Margin
+        this.container
+                .getChildren()
+                .forEach(control ->
+        {
+             if (control instanceof Label)
+             {
+                 GridPane.setMargin(control, new Insets(0, 5, 0, 5));
+             }
+             else if (control instanceof TextField ||
+                     control instanceof Button ||
+                     control instanceof ToggleButton ||
+                     control instanceof FolderPickerField ||
+                     control instanceof FilePickerField)
+             {
+                 GridPane.setMargin(control, new Insets(0, 5, 0, 0));
+             }
+        });
     }
 
     @Override
@@ -73,42 +83,33 @@ public class ServiceRunnerChannelControl extends AnchorPane implements ICustomCo
         this.model = model;
 
         this.attemptRetryLimit.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 5, this.model.attemptRetryCount));
+
+        this.attemptRetryLimit.valueProperty().addListener((observable, oldValue, newValue) -> FromUI());
+        this.attemptFrequency.getValueProperty().addListener((observable, oldValue, newValue) -> FromUI());
+    }
+
+    @Override
+    public void Update(ServiceRunnerChannel model)
+    {
+        this.model = model;
+
+        ToUI();
+    }
+
+    private void ToUI()
+    {
         this.attemptFrequency.setValue(Duration.ofSeconds(this.model.attemptFrequencySeconds));
+    }
 
-        this.createDefaultVideoRunners.setSelected(this.model.includeVideoRunners);
+    private void FromUI()
+    {
+        this.model.attemptRetryCount = this.attemptRetryLimit.getValue();
+        this.model.attemptFrequencySeconds = (int)this.attemptFrequency.getValue().toSeconds();
+    }
 
-        // Listeners
-
-        this.attemptRetryLimit.valueProperty().addListener((observable, oldValue, newValue) ->
-        {
-            this.model.attemptRetryCount = newValue;
-        });
-        this.attemptFrequency.getValueProperty().addListener((observable, oldValue, newValue) ->
-        {
-            this.model.attemptFrequencySeconds = (int)newValue.toSeconds();
-        });
-        this.createDefaultVideoRunners.selectedProperty().addListener((observable, oldValue, newValue) ->
-        {
-            this.model.includeVideoRunners = newValue;
-        });
-
-        // Margin
-        this.container
-            .getChildren()
-            .forEach(control ->
-        {
-            if (control instanceof Label)
-            {
-                GridPane.setMargin(control, new Insets(0, 5, 0, 5));
-            }
-            else if (control instanceof TextField ||
-                 control instanceof Button ||
-                 control instanceof ToggleButton ||
-                 control instanceof FolderPickerField ||
-                 control instanceof FilePickerField)
-            {
-                GridPane.setMargin(control,new Insets(0, 5, 0, 0));
-            }
-        });
+    @Override
+    public void Dispose()
+    {
+        this.youtubeEntityService = null;
     }
 }

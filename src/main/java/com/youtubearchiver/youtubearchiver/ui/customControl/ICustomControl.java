@@ -15,6 +15,9 @@ public interface ICustomControl<T>
     /// Provides an initialize function that passes the model to the control
     void Initialize(T model);
 
+    /// Provides an update to the model - resetting the UI
+    void Update(T model);
+
     /// Disposes of any referenced controls or components held by the control
     void Dispose();
 }

@@ -8,6 +8,7 @@ import YoutubeArchiverDatabase.service.YoutubeArchiverEntityService;
 import YoutubeArchiverDatabase.utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.utility.ApplicationLog;
 import YoutubeArchiverDatabase.database.model.*;
+import YoutubeArchiverDatabase.utility.youtube.YoutubeUrlType;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfirmationDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogModelBase;
 import com.youtubearchiver.youtubearchiver.dialog.model.DiskUsageDialogModel;
@@ -302,8 +303,28 @@ public class EntityController implements IYoutubeArchiverController
 
     private void GetChannel() throws IllegalStateException
     {
-        // -> Youtube Archiver Service (Channel Service Runner) (Event Aggregator reports)
-        this.youtubeArchiverService.AddUpdateChannel_ByName();
+        try
+        {
+            var dialogResult = this.dialogSequenceService.GetChannelDialogSequence();
+
+            // Confirm Get Video
+            if (dialogResult.result)
+            {
+                // -> Youtube Archiver Service (Channel Service Runner) (Event Aggregator reports)
+                if (dialogResult.userData.getUrlType() == YoutubeUrlType.ChannelName)
+                    this.youtubeArchiverService.AddUpdateChannel(dialogResult.userData.getChannelUrl(), dialogResult.userData.getChannelName());
+
+                else if (dialogResult.userData.getUrlType() == YoutubeUrlType.ChannelId)
+                    this.youtubeArchiverService.AddUpdateChannel(dialogResult.userData.getChannelUrl(), dialogResult.userData.getChannelId());
+
+                else
+                    throw new IllegalStateException("Unhandled channel url type: " + dialogResult.userData.getUrlType());
+            }
+        }
+        catch (Exception e)
+        {
+            ApplicationLog.System().Error("Unable to show modal dialog", e).Publish();
+        }
     }
 
     private void GetVideo()
@@ -316,12 +337,12 @@ public class EntityController implements IYoutubeArchiverController
             if (dialogResult.result)
             {
                 // -> Youtube Archiver Service (Update Video) (Event Aggregator Reports)
-                this.youtubeArchiverService.AddUpdateVideo(dialogResult.userData.processedData);
+                this.youtubeArchiverService.AddUpdateVideo(dialogResult.userData.getVideoId());
             }
         }
         catch (Exception e)
         {
-            throw new IllegalStateException("Unable to show modal dialog", e);
+            ApplicationLog.System().Error("Unable to show modal dialog", e).Publish();
         }
     }
     private void AddEntityGroup(Class<? extends YoutubeArchiverViewBase> entityType,

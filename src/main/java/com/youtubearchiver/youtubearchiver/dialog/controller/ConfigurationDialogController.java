@@ -66,12 +66,12 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
 
     /// Dialog requires the model - which is not ready until initialization is complete for the FX stack
     @Override
-    public void InitializeDialog()
+    public void Initialize(ConfigurationDialogModel model)
     {
-        super.InitializeDialog();
+        super.Initialize(model);
 
         // Our model is now ready
-        this.model = this.GetModel();
+        this.model = model;
 
         var portFormatter = new TextFormatter<>(new IntegerFilter(false, 0, 65535));
 

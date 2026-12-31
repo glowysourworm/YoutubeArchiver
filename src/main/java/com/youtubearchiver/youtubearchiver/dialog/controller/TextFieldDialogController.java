@@ -27,12 +27,9 @@ public class TextFieldDialogController extends DialogControllerBase<TextFieldDia
 
     /// Dialog requires the model - which is not ready until initialization is complete for the FX stack
     @Override
-    public void InitializeDialog()
+    public void Initialize(TextFieldDialogModel model)
     {
-        super.InitializeDialog();
-
-        // Our model is now ready
-        var model = this.GetModel();
+        super.Initialize(model);
 
         // UI Bindings
         this.textInput.textProperty()

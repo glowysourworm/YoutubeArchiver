@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerVideoControl?>
+<?import com.youtubearchiver.youtubearchiver.ui.YoutubeUrlTextField?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.*?>
+<?import YoutubeArchiverDatabase.utility.youtube.YoutubeUrlType?>
+<?import java.lang.Double?>
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            stylesheets="@../styles/style.css, @../styles/property-grid.css, @../styles/add-video-dialog.css"
+            fx:controller="com.youtubearchiver.youtubearchiver.dialog.controller.AddVideoDialogController"
+            maxHeight="400">
+
+    <fx:define>
+        <YoutubeUrlType fx:id="VideoUrlType" fx:constant="Video" />
+        <Double fx:id="DefaultRowHeight" fx:value="28" />
+    </fx:define>
+
+    <GridPane fx:id="container"
+              styleClass="grid-pane"
+              AnchorPane.bottomAnchor="0"
+              AnchorPane.leftAnchor="0"
+              AnchorPane.rightAnchor="0"
+              AnchorPane.topAnchor="0">
+
+        <columnConstraints>
+            <ColumnConstraints />
+            <ColumnConstraints hgrow="ALWAYS" />
+        </columnConstraints>
+
+        <rowConstraints>
+            <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+            <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+            <RowConstraints vgrow="ALWAYS" />
+        </rowConstraints>
+
+        <Region styleClass="even-row-region" GridPane.rowIndex="0" GridPane.columnSpan="2" />
+
+        <Region styleClass="separator" GridPane.rowIndex="1" GridPane.columnSpan="2" />
+
+        <Label text="Youtube Video URL" GridPane.rowIndex="0">
+            <padding>
+                <Insets top="0" bottom="0" left="5" right="5" />
+            </padding>
+        </Label>
+        <Label text="Service Runner" GridPane.rowIndex="1">
+            <padding>
+                <Insets top="0" bottom="0" left="5" right="5" />
+            </padding>
+        </Label>
+        <Label fx:id="resultMessage" GridPane.rowIndex="1" GridPane.columnIndex="1"  GridPane.halignment="RIGHT">
+            <padding>
+                <Insets top="0" bottom="0" left="5" right="5" />
+            </padding>
+        </Label>
+
+        <!-- Video URL -->
+        <YoutubeUrlTextField fx:id="youtubeVideoUrl" styleClass="url-field" urlType="$VideoUrlType" GridPane.rowIndex="0" GridPane.columnIndex="1">
+            <padding>
+                <Insets top="0" bottom="0" left="5" right="5" />
+            </padding>
+        </YoutubeUrlTextField>
+
+        <!-- Service Runner -->
+        <ScrollPane GridPane.rowIndex="2" GridPane.columnSpan="2" hbarPolicy="NEVER" fitToWidth="true" fitToHeight="true">
+            <ServiceRunnerVideoControl fx:id="serviceRunnerControl" />
+        </ScrollPane>
+
+    </GridPane>
+
+</AnchorPane>

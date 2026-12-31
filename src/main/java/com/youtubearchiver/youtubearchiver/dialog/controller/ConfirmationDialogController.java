@@ -20,12 +20,9 @@ public class ConfirmationDialogController extends DialogControllerBase<Confirmat
 
     /// Dialog requires the model - which is not ready until initialization is complete for the FX stack
     @Override
-    public void InitializeDialog()
+    public void Initialize(ConfirmationDialogModel model)
     {
-        super.InitializeDialog();
-
-        // Our model is now ready
-        var model = this.GetModel();
+        super.Initialize(model);
 
         this.messageText.setText(model.message);
     }

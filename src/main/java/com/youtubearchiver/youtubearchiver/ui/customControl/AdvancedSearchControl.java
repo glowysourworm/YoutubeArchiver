@@ -94,6 +94,15 @@ public class AdvancedSearchControl extends AnchorPane implements ICustomControl<
         }
     }
 
+    /// Provides an update to the model - resetting the UI
+    ///
+    /// @param model
+    @Override
+    public void Update(SearchFilterModel model)
+    {
+
+    }
+
     @Override
     public void Dispose()
     {
