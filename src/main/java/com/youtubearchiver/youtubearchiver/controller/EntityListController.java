@@ -1,16 +1,16 @@
 package com.youtubearchiver.youtubearchiver.controller;
 
-import YoutubeArchiverDatabase.event.EventAggregator;
-import YoutubeArchiverDatabase.model.service.SearchFilterInputDeserializer;
-import YoutubeArchiverDatabase.database.enumTable.EntityGroupTypes;
-import YoutubeArchiverDatabase.service.model.EntityPagedRequest;
-import YoutubeArchiverDatabase.service.model.EntityPagedResult;
-import YoutubeArchiverDatabase.service.YoutubeEntityService;
-import YoutubeArchiverDatabase.utility.ApplicationLog;
-import YoutubeArchiverDatabase.utility.youtube.YoutubeUrlFormatter;
 import YoutubeArchiverDatabase.database.annotation.BooleanCssStyle;
 import YoutubeArchiverDatabase.database.annotation.DisplayColumn;
+import YoutubeArchiverDatabase.database.enumTable.EntityGroupTypes;
 import YoutubeArchiverDatabase.database.model.*;
+import YoutubeArchiverDatabase.event.EventAggregator;
+import YoutubeArchiverDatabase.model.service.SearchFilterInputDeserializer;
+import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
+import YoutubeArchiverDatabase.service.YoutubeArchiverEntityService;
+import YoutubeArchiverDatabase.service.model.EntityPageData;
+import YoutubeArchiverDatabase.utility.ApplicationLog;
+import YoutubeArchiverDatabase.utility.youtube.YoutubeUrlFormatter;
 import com.youtubearchiver.youtubearchiver.dialog.model.AddLocalCommentDialogModel;
 import com.youtubearchiver.youtubearchiver.dialog.model.DialogModelBase;
 import com.youtubearchiver.youtubearchiver.dialog.model.GroupDialogModel;
@@ -50,7 +50,7 @@ import java.util.List;
 
 public class EntityListController implements IYoutubeArchiverController
 {
-    private final YoutubeEntityService youtubeEntityService;
+    private final YoutubeArchiverEntityService youtubeEntityService;
     private final YoutubeArchiverService youtubeArchiverService;
     private final DialogService dialogService;
     private final HostServices hostServices;
@@ -89,7 +89,7 @@ public class EntityListController implements IYoutubeArchiverController
 
     @IocConstructor
     public EntityListController(YoutubeArchiverService youtubeArchiverService,
-                                YoutubeEntityService youtubeEntityService,
+                                YoutubeArchiverEntityService youtubeEntityService,
                                 DialogService dialogService,
                                 HostServices hostServices)
     {
@@ -686,20 +686,26 @@ public class EntityListController implements IYoutubeArchiverController
 
         if (request != null)
         {
-            var result = this.youtubeEntityService.GetEntities(request);
+            var result = this.youtubeEntityService.GetEntitiesPaged(request);
 
             this.tableViewListSource.clear();
-            this.tableViewListSource.addAll(result.entities);
-            this.pagerModel.Update(result);
+            this.tableViewListSource.addAll(result.GetPayload(entityType));
 
             this.searchLabel.setText(searchHeader);
-            this.searchStatusLabel.setText(FormatSearchResult(result));
-            this.textFilter.setLimits(1, result.pageSize);
-            this.currentPageText.setText(String.format("%d", result.pageIndex + 1));
+
+            if (result.HasPaging(entityType))
+            {
+                var pageData = result.CalculatePageInfo(entityType,request.getPageNumber(), request.getPageSize());
+
+                this.searchStatusLabel.setText(FormatSearchResult(pageData));
+                this.textFilter.setLimits(1, pageData.totalSearchPageCount);
+                this.currentPageText.setText(String.format("%d", pageData.pageIndex + 1));
+                this.pagerModel.Update(pageData);
+            }
         }
     }
 
-    private <T extends YoutubeArchiverEntityBase> String FormatSearchResult(EntityPagedResult<T> result)
+    private <T extends YoutubeArchiverEntityBase> String FormatSearchResult(EntityPageData result)
     {
         var firstResult = 0;
         var lastResult = 0;
@@ -723,7 +729,7 @@ public class EntityListController implements IYoutubeArchiverController
         }
     }
 
-    private <T extends YoutubeArchiverViewBase> EntityPagedRequest<T> GetEntityPagedRequest(Class<T> type)
+    private <T extends YoutubeArchiverViewBase> SearchFilterModel GetEntityPagedRequest(Class<T> type)
     {
         try
         {
@@ -731,8 +737,11 @@ public class EntityListController implements IYoutubeArchiverController
             var serializer = new SearchFilterInputDeserializer();
             var searchModel = serializer.Deserialize(filterText, type);
 
-            return new EntityPagedRequest<T>(type, searchModel, this.pagerModel.GetPageNumber(),
-                                             this.pagerModel.GetPageSize());
+            searchModel.setPageNumber(this.pagerModel.GetPageNumber());
+            searchModel.setPageSize(this.pagerModel.GetPageSize());
+            searchModel.setUsePaging(true);
+
+            return searchModel;
         }
         catch (Exception ex)
         {

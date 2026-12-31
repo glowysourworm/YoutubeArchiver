@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.model;
 
 import YoutubeArchiverDatabase.database.model.YoutubeArchiverViewBase;
-import YoutubeArchiverDatabase.service.model.EntityPagedResult;
+import YoutubeArchiverDatabase.service.model.EntityPageData;
 
 public class PagerModel
 {
@@ -20,7 +20,7 @@ public class PagerModel
         this.entityTotal = 0;
     }
 
-    public <T extends YoutubeArchiverViewBase> void Update(EntityPagedResult<T> pageResult)
+    public <T extends YoutubeArchiverViewBase> void Update(EntityPageData pageResult)
     {
         this.pageNumber = pageResult.pageIndex + 1;
         this.pageTotal = pageResult.totalSearchPageCount;

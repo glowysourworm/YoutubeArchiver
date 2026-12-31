@@ -3,7 +3,7 @@ package com.youtubearchiver.youtubearchiver.dialog.service;
 import YoutubeArchiverDatabase.database.model.ChannelView;
 import YoutubeArchiverDatabase.database.model.VideoView;
 import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
-import YoutubeArchiverDatabase.service.YoutubeEntityService;
+import YoutubeArchiverDatabase.service.YoutubeArchiverEntityService;
 import YoutubeArchiverDatabase.utility.youtube.YoutubeUrlParser;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfirmationDialogModel;
@@ -16,11 +16,11 @@ import com.youtubearchiver.youtubearchiver.utility.ApplicationViewNames;
 /// interaction:  Video Actions; Channel Actions; User Actions; etc...
 public class DialogSequenceService
 {
-    private final YoutubeEntityService youtubeEntityService;
+    private final YoutubeArchiverEntityService youtubeEntityService;
     private final DialogService dialogService;
 
     @IocConstructor
-    public DialogSequenceService(YoutubeEntityService youtubeEntityService, DialogService dialogService)
+    public DialogSequenceService(YoutubeArchiverEntityService youtubeEntityService, DialogService dialogService)
     {
         this.youtubeEntityService = youtubeEntityService;
         this.dialogService = dialogService;

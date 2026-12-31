@@ -2,7 +2,7 @@ package com.youtubearchiver.youtubearchiver.ui.customControl;
 
 import YoutubeArchiverDatabase.database.model.Language;
 import YoutubeArchiverDatabase.database.model.ServiceRunnerVideo;
-import YoutubeArchiverDatabase.service.YoutubeEntityService;
+import YoutubeArchiverDatabase.service.YoutubeArchiverEntityService;
 import YoutubeArchiverDatabase.utility.ApplicationData;
 import com.youtubearchiver.youtubearchiver.IocContainer;
 import com.youtubearchiver.youtubearchiver.MainApplication;
@@ -28,7 +28,7 @@ import java.util.Locale;
 public class ServiceRunnerVideoControl extends AnchorPane implements ICustomControl<ServiceRunnerVideo>
 {
     // Readonly Services
-    private YoutubeEntityService youtubeEntityService;
+    private YoutubeArchiverEntityService youtubeEntityService;
     private ServiceRunnerVideo model;
 
     @FXML GridPane container;
@@ -47,7 +47,7 @@ public class ServiceRunnerVideoControl extends AnchorPane implements ICustomCont
 
     public ServiceRunnerVideoControl()
     {
-        this.youtubeEntityService = IocContainer.Get(YoutubeEntityService.class);
+        this.youtubeEntityService = IocContainer.Get(YoutubeArchiverEntityService.class);
     }
 
     /// Loads and initializes the custom control

@@ -6,7 +6,8 @@ import YoutubeArchiverDatabase.event.EventAggregator;
 import YoutubeArchiverDatabase.event.LogMessageEvent;
 import YoutubeArchiverDatabase.model.service.YoutubeArchiverConfigurationService;
 import YoutubeArchiverDatabase.service.*;
-import YoutubeArchiverDatabase.service.YoutubeEntityService;
+import YoutubeArchiverDatabase.service.YoutubeArchiverEntityService;
+import YoutubeArchiverDatabase.service.databaseSession.YoutubeArchiverSessionFactory;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogService;
 import com.youtubearchiver.youtubearchiver.event.*;
@@ -30,7 +31,7 @@ public class MainApplication extends Application
     private DialogService dialogService;
     private DialogSequenceService dialogSequenceService;
     private YoutubeGoogleService youtubeGoogleService;
-    private YoutubeEntityService youtubeEntityService;
+    private YoutubeArchiverEntityService youtubeArchiverEntityService;
     private YoutubeServiceRunner youtubeServiceRunner;
     private YoutubeDownloaderService youtubeDownloaderService;
     private YoutubeArchiverService youtubeArchiverService;
@@ -111,12 +112,12 @@ public class MainApplication extends Application
         this.dialogService = new DialogService(this.controllerFactory, mainStage);
 
         this.youtubeDownloaderService = new YoutubeDownloaderService();
-        this.youtubeEntityService = new YoutubeEntityService();
+        this.youtubeArchiverEntityService = new YoutubeArchiverEntityService();
         this.youtubeGoogleService = new YoutubeGoogleService();
-        this.youtubeServiceRunner = new YoutubeServiceRunner(this.configuration, this.youtubeDownloaderService, this.youtubeEntityService);
-        this.dialogSequenceService = new DialogSequenceService(this.youtubeEntityService, this.dialogService);
+        this.youtubeServiceRunner = new YoutubeServiceRunner(this.configuration, this.youtubeDownloaderService, this.youtubeArchiverEntityService);
+        this.dialogSequenceService = new DialogSequenceService(this.youtubeArchiverEntityService, this.dialogService);
         this.youtubeArchiverService = new YoutubeArchiverService(this.configuration,
-                                                                 this.youtubeEntityService,
+                                                                 this.youtubeArchiverEntityService,
                                                                  this.youtubeServiceRunner,
                                                                  this.youtubeDownloaderService,
                                                                  this.youtubeGoogleService,
@@ -131,15 +132,16 @@ public class MainApplication extends Application
         IocContainer.Set(DialogSequenceService.class, this.dialogSequenceService);
         IocContainer.Set(YoutubeDownloaderService.class, this.youtubeDownloaderService);
         IocContainer.Set(YoutubeServiceRunner.class, this.youtubeServiceRunner);
-        IocContainer.Set(YoutubeEntityService.class, this.youtubeEntityService);
+        IocContainer.Set(YoutubeArchiverEntityService.class, this.youtubeArchiverEntityService);
         IocContainer.Set(YoutubeGoogleService.class, this.youtubeGoogleService);
         IocContainer.Set(YoutubeArchiverService.class, this.youtubeArchiverService);
         IocContainer.Set(YoutubeArchiverConfigurationService.class, this.youtubeArchiverConfigurationService);
 
         // Initialize Services
-        var initialized = this.youtubeGoogleService.Initialize(this.configuration);
+        var initialized = YoutubeArchiverSessionFactory.Initialize(this.configuration);
+        initialized = this.youtubeGoogleService.Initialize(this.configuration);
         initialized &= this.youtubeDownloaderService.Initialize(this.configuration);
-        initialized &= this.youtubeEntityService.Initialize(this.configuration);
+        initialized &= this.youtubeArchiverEntityService.Initialize(this.configuration);
 
         // Initialize Main Stage -> Show Main Stage
         if (!initialized || !this.mainUIService.InitializeMainStage())

@@ -1,8 +1,8 @@
 package com.youtubearchiver.youtubearchiver.model;
 
 import YoutubeArchiverDatabase.database.model.CommentView;
+import YoutubeArchiverDatabase.database.model.LiveChatView;
 import YoutubeArchiverDatabase.database.model.VideoView;
-import YoutubeArchiverDatabase.database.model.YoutubeChat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.List;
 public class VideoModel extends DisplayDataModelBase<VideoView>
 {
     public final CommentThreadModel<VideoView> comments;
-    public final List<YoutubeChat> liveChat;
+    public final List<LiveChatView> liveChat;
 
     public VideoModel()
     {
@@ -20,7 +20,7 @@ public class VideoModel extends DisplayDataModelBase<VideoView>
         this.liveChat = new ArrayList<>();
     }
 
-    public VideoModel(VideoView entity, String header, List<CommentView> comments, List<YoutubeChat> liveChat)
+    public VideoModel(VideoView entity, String header, List<CommentView> comments, List<LiveChatView> liveChat)
     {
         super(entity, header);
 

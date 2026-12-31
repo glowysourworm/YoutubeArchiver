@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.dialog.controller;
 
-import YoutubeArchiverDatabase.service.YoutubeEntityService;
+import YoutubeArchiverDatabase.service.YoutubeArchiverEntityService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.model.ServiceRunnerVideoDialogModel;
 import com.youtubearchiver.youtubearchiver.ui.customControl.ServiceRunnerVideoControl;
@@ -9,7 +9,7 @@ import javafx.fxml.FXML;
 public class ServiceRunnerVideoController extends DialogControllerBase<ServiceRunnerVideoDialogModel>
 {
     // Readonly Services
-    private final YoutubeEntityService youtubeEntityService;
+    private final YoutubeArchiverEntityService youtubeEntityService;
 
     @FXML ServiceRunnerVideoControl serviceRunnerControl;
 
@@ -17,7 +17,7 @@ public class ServiceRunnerVideoController extends DialogControllerBase<ServiceRu
     private ServiceRunnerVideoDialogModel model;
 
     @IocConstructor
-    public ServiceRunnerVideoController(YoutubeEntityService youtubeEntityService)
+    public ServiceRunnerVideoController(YoutubeArchiverEntityService youtubeEntityService)
     {
         super();
 

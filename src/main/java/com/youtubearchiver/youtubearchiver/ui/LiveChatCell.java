@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.ui;
 
-import YoutubeArchiverDatabase.database.model.YoutubeChat;
+import YoutubeArchiverDatabase.database.model.LiveChatView;
 import YoutubeArchiverDatabase.utility.DateTimeHelpers;
 import com.youtubearchiver.youtubearchiver.utility.FXImageFactory;
 import javafx.geometry.HPos;
@@ -18,7 +18,7 @@ import javafx.scene.text.TextFlow;
 import org.kordamp.ikonli.fontawesome.FontAwesome;
 import org.kordamp.ikonli.javafx.FontIcon;
 
-public class LiveChatCell extends ListCell<YoutubeChat>
+public class LiveChatCell extends ListCell<LiveChatView>
 {
     private final GridPane layoutRoot = new GridPane();
     private final HBox userIcon = new HBox();
@@ -101,7 +101,7 @@ public class LiveChatCell extends ListCell<YoutubeChat>
     }
 
     @Override
-    public void updateItem(YoutubeChat item, boolean empty)
+    public void updateItem(LiveChatView item, boolean empty)
     {
         super.updateItem(item, empty);
 

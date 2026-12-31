@@ -1,6 +1,6 @@
 package com.youtubearchiver.youtubearchiver.controller.video;
 
-import YoutubeArchiverDatabase.database.model.YoutubeChat;
+import YoutubeArchiverDatabase.database.model.LiveChatView;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import com.youtubearchiver.youtubearchiver.model.VideoModel;
@@ -12,9 +12,9 @@ import javafx.scene.control.ListView;
 
 public class VideoLiveChatController implements IYoutubeArchiverController
 {
-    @FXML ListView<YoutubeChat> liveChatListView;
+    @FXML ListView<LiveChatView> liveChatListView;
 
-    private ObservableList<YoutubeChat> liveChatListSource;
+    private ObservableList<LiveChatView> liveChatListSource;
 
     public VideoLiveChatController()
     {

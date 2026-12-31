@@ -4,7 +4,7 @@ import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.event.EventAggregator;
 import YoutubeArchiverDatabase.database.enumTable.EntityGroupTypes;
 import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
-import YoutubeArchiverDatabase.service.YoutubeEntityService;
+import YoutubeArchiverDatabase.service.YoutubeArchiverEntityService;
 import YoutubeArchiverDatabase.utility.ApplicationHelpers;
 import YoutubeArchiverDatabase.utility.ApplicationLog;
 import YoutubeArchiverDatabase.database.model.*;
@@ -38,7 +38,7 @@ public class EntityController implements IYoutubeArchiverController
     // Components: Configuration, UI Services
     private final YoutubeArchiverConfiguration configuration;
     private final YoutubeArchiverService youtubeArchiverService;
-    private final YoutubeEntityService youtubeEntityService;
+    private final YoutubeArchiverEntityService youtubeEntityService;
     private final DialogService dialogService;
     private final DialogSequenceService dialogSequenceService;
 
@@ -64,7 +64,7 @@ public class EntityController implements IYoutubeArchiverController
                             DialogService dialogService,
                             DialogSequenceService dialogSequenceService,
                             YoutubeArchiverService youtubeArchiverService,
-                            YoutubeEntityService youtubeEntityService)
+                            YoutubeArchiverEntityService youtubeEntityService)
     {
         this.configuration = configuration;
         this.dialogService = dialogService;
@@ -238,7 +238,7 @@ public class EntityController implements IYoutubeArchiverController
         {
             case Root:
             {
-                diskUsages = this.youtubeEntityService.GetEntities(YoutubeArchiverDiskSpace.class).stream().toList();
+                diskUsages = this.youtubeEntityService.GetEntities(YoutubeArchiverDiskSpace.class);
                 tables.addAll(diskUsages.stream().map(item -> item.table).toList());
             }
             break;
@@ -273,12 +273,11 @@ public class EntityController implements IYoutubeArchiverController
                 throw new IllegalArgumentException("Unhandled entity group type: " + entityGroupType);
         }
 
-        var result = this.youtubeEntityService
-                         .GetEntities(YoutubeArchiverDiskSpace.class)
-                         .stream()
-                         .filter(item -> tables.contains(item.table))
-                         .mapToDouble(item -> item.totalMB != null ? item.totalMB : 0.0)
-                         .sum();
+        var result = this.youtubeEntityService.GetEntities(YoutubeArchiverDiskSpace.class)
+                                              .stream()
+                                              .filter(item -> tables.contains(item.table))
+                                              .mapToDouble(item -> item.totalMB != null ? item.totalMB : 0.0)
+                                              .sum();
 
         return new DiskUsageDialogModel("Youtube Archiver Disk Usage", result, tables.toArray(new String[0]));
     }

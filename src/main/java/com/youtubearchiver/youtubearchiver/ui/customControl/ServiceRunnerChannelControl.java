@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.ui.customControl;
 
 import YoutubeArchiverDatabase.database.model.ServiceRunnerChannel;
-import YoutubeArchiverDatabase.service.YoutubeEntityService;
+import YoutubeArchiverDatabase.service.YoutubeArchiverEntityService;
 import com.youtubearchiver.youtubearchiver.IocContainer;
 import com.youtubearchiver.youtubearchiver.MainApplication;
 import com.youtubearchiver.youtubearchiver.ui.DurationPicker;
@@ -23,7 +23,7 @@ import java.time.Duration;
 public class ServiceRunnerChannelControl extends AnchorPane implements ICustomControl<ServiceRunnerChannel>
 {
     // Readonly Services
-    private YoutubeEntityService youtubeEntityService;
+    private YoutubeArchiverEntityService youtubeEntityService;
     private ServiceRunnerChannel model;
 
     @FXML GridPane container;
@@ -33,7 +33,7 @@ public class ServiceRunnerChannelControl extends AnchorPane implements ICustomCo
 
     public ServiceRunnerChannelControl()
     {
-        this.youtubeEntityService = IocContainer.Get(YoutubeEntityService.class);
+        this.youtubeEntityService = IocContainer.Get(YoutubeArchiverEntityService.class);
     }
 
     /// Loads and initializes the custom control

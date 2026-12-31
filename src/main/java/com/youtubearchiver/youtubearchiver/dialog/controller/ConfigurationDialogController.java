@@ -1,7 +1,7 @@
 package com.youtubearchiver.youtubearchiver.dialog.controller;
 
 import YoutubeArchiverDatabase.model.service.YoutubeArchiverConfigurationService;
-import YoutubeArchiverDatabase.service.YoutubeEntityService;
+import YoutubeArchiverDatabase.service.YoutubeArchiverEntityService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.model.ConfigurationDialogModel;
 import com.youtubearchiver.youtubearchiver.ui.FilePickerField;
@@ -20,7 +20,7 @@ import org.kordamp.ikonli.javafx.FontIcon;
 
 public class ConfigurationDialogController extends DialogControllerBase<ConfigurationDialogModel>
 {
-    private final YoutubeEntityService youtubeEntityService;
+    private final YoutubeArchiverEntityService youtubeEntityService;
     private final YoutubeArchiverConfigurationService youtubeArchiverConfigurationService;
 
     @FXML ScrollPane serviceRunnerScroll;
@@ -43,7 +43,7 @@ public class ConfigurationDialogController extends DialogControllerBase<Configur
     public ConfigurationDialogModel model;
 
     @IocConstructor
-    public ConfigurationDialogController(YoutubeEntityService youtubeEntityService, YoutubeArchiverConfigurationService youtubeArchiverConfigurationService)
+    public ConfigurationDialogController(YoutubeArchiverEntityService youtubeEntityService, YoutubeArchiverConfigurationService youtubeArchiverConfigurationService)
     {
         this.youtubeEntityService = youtubeEntityService;
         this.youtubeArchiverConfigurationService = youtubeArchiverConfigurationService;

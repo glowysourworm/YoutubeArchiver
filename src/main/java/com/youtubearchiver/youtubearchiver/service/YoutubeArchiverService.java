@@ -1,21 +1,18 @@
 package com.youtubearchiver.youtubearchiver.service;
 
-import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
+import YoutubeArchiverDatabase.database.model.*;
 import YoutubeArchiverDatabase.event.DatabaseChangedEvent;
-import YoutubeArchiverDatabase.event.DatabaseChangedEventData;
 import YoutubeArchiverDatabase.event.EventAggregator;
-import YoutubeArchiverDatabase.model.shellRunner.event.YoutubeDownloaderRequest;
-import YoutubeArchiverDatabase.service.model.EntityPagedRequest;
+import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.model.service.search.SearchFilterModel;
-import YoutubeArchiverDatabase.model.shellRunner.event.YoutubeChannelIdResult;
-import YoutubeArchiverDatabase.service.*;
 import YoutubeArchiverDatabase.model.shellRunner.YoutubeDownloader.YoutubeDownloaderBrowserType;
 import YoutubeArchiverDatabase.model.shellRunner.YoutubeDownloader.YoutubeDownloaderRunType;
+import YoutubeArchiverDatabase.model.shellRunner.event.YoutubeChannelIdResult;
+import YoutubeArchiverDatabase.model.shellRunner.event.YoutubeDownloaderRequest;
+import YoutubeArchiverDatabase.service.*;
+import YoutubeArchiverDatabase.service.model.EntityResult;
 import YoutubeArchiverDatabase.utility.ApplicationLog;
 import YoutubeArchiverDatabase.utility.StringUtility;
-import YoutubeArchiverDatabase.database.model.*;
-import YoutubeArchiverDatabase.service.YoutubeEntityMapper;
-import YoutubeArchiverDatabase.service.YoutubeEntityService;
 import com.youtubearchiver.youtubearchiver.MainUIService;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
 import com.youtubearchiver.youtubearchiver.dialog.service.DialogSequenceService;
@@ -39,7 +36,7 @@ public class YoutubeArchiverService
 {
     private final YoutubeArchiverConfiguration configuration;
     private final YoutubeServiceRunner youtubeServiceRunner;
-    private final YoutubeEntityService youtubeEntityService;
+    private final YoutubeArchiverEntityService youtubeEntityService;
     private final YoutubeDownloaderService youtubeDownloaderService;
     private final YoutubeGoogleService youtubeGoogleService;
     private final DialogSequenceService dialogSequenceService;
@@ -56,7 +53,7 @@ public class YoutubeArchiverService
 
     @IocConstructor
     public YoutubeArchiverService(YoutubeArchiverConfiguration configuration,
-                                  YoutubeEntityService youtubeEntityService,
+                                  YoutubeArchiverEntityService youtubeEntityService,
                                   YoutubeServiceRunner youtubeServiceRunner,
                                   YoutubeDownloaderService youtubeDownloaderService,
                                   YoutubeGoogleService youtubeGoogleService,
@@ -93,16 +90,12 @@ public class YoutubeArchiverService
             var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerVideo.class, SearchFilterModel.FromEquals(ServiceRunnerVideo.class, "videoId", videoId_));
             var isDefault = serviceRunner == null;
 
-            // Default Runner:  Clone and set targetId
+            // Default Runner:  Clone and set targetId. Runner may not be persisted until the video
+            //                  exists in the database!
             if (isDefault)
-            {
                 serviceRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultVideoRunner, videoId_);
 
-                // Persist Runner
-                this.youtubeEntityService.AddUpdateEntity(serviceRunner);
-            }
-
-            // -> Execute Service Runner
+            // -> Execute Service Runner (Service Runner persisted during the run)
             return this.youtubeServiceRunner.RunVideo(serviceRunner);
 
         }, videoId));
@@ -112,18 +105,13 @@ public class YoutubeArchiverService
         RunAsync(YoutubeArchiverServiceEvent.AddUpdateChannel, new FXTask<>((channelId_) ->
         {
             var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerChannel.class, SearchFilterModel.FromEquals(ServiceRunnerChannel.class, "channelId", channelId_));
-            var isDefault = serviceRunner == null;
 
-            // Default Runner:  Clone and set targetId
-            if (isDefault)
-            {
+            // Default Runner:  Clone and set targetId. Runner may not be persisted until the channel
+            //                  exists in the database!
+            if (serviceRunner == null)
                 serviceRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultChannelRunner, channelId_);
 
-                // Persist Runner
-                this.youtubeEntityService.AddUpdateEntity(serviceRunner);
-            }
-
-            // -> Execute Service Runner
+            // -> Execute Service Runner (Service Runner persisted during the run)
             return this.youtubeServiceRunner.RunChannel(serviceRunner);
 
         }, channelId));
@@ -148,7 +136,7 @@ public class YoutubeArchiverService
                 serviceRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultChannelRunner, channelId_);
 
                 // Persist Runner
-                this.youtubeEntityService.AddUpdateEntity(serviceRunner);
+                this.youtubeEntityService.AddUpdateEntity(ServiceRunnerChannel.class, serviceRunner);
             }
 
             // -> Execute Service Runner
@@ -164,7 +152,7 @@ public class YoutubeArchiverService
             var channels = this.youtubeGoogleService.GetMyChannels();
 
             // Adds YoutubeChannel instances using bulk insert
-            return this.youtubeEntityService.AddUpdateEntitiesBulk(ChannelView.class, channels);
+            return this.youtubeEntityService.AddUpdateChannels(channels);
 
         }, true));
     }
@@ -308,9 +296,9 @@ public class YoutubeArchiverService
         {
             var entity = this.youtubeEntityService.GetEntity(ChannelView.class, id);
             var label = String.format("Youtube Archiver Channel (%1s)", StringUtility.Truncate(entity.GetName(), FXHeaderFactory.MaxHeaderLength));
-            var request = new EntityPagedRequest<>(VideoView.class, SearchFilterModel.FromEquals(VideoView.class, "channelId", id), 1, Integer.MAX_VALUE);
-            var result = this.youtubeEntityService.GetEntities(request);
-            var model = new ChannelModel(entity, label, result.entities);
+            var request = SearchFilterModel.FromEquals(VideoView.class, "channelId", id);
+            var entities = this.youtubeEntityService.GetEntitiesWhere(VideoView.class, request);
+            var model = new ChannelModel(entity, label, entities);
 
             this.loadedChannels.put(id, model);
         }
@@ -325,10 +313,9 @@ public class YoutubeArchiverService
         {
             var entity = this.youtubeEntityService.GetEntity(VideoView.class, id);
             var label = String.format("Youtube Archiver Video (%1s)", StringUtility.Truncate(entity.GetName(), FXHeaderFactory.MaxHeaderLength));
-            var request = new EntityPagedRequest<>(CommentView.class, SearchFilterModel.Default(VideoView.class), 1, Integer.MAX_VALUE);
-            var response = this.youtubeEntityService.GetVideoComments(request, id);
-            var liveChat = this.youtubeEntityService.GetVideoLiveChat(id);
-            var model = new VideoModel(entity, label, response.entities, liveChat);
+            var commentsResult = this.youtubeEntityService.GetVideoComments(1, Integer.MAX_VALUE, id);
+            var liveChatResult = this.youtubeEntityService.GetVideoLiveChat(id);
+            var model = new VideoModel(entity, label, commentsResult.GetPayload(CommentView.class), liveChatResult.GetPayload(LiveChatView.class));
 
             this.loadedVideos.put(id, model);
         }
@@ -393,9 +380,9 @@ public class YoutubeArchiverService
                       .Publish();
     }
 
-    private void OnDatabaseChanged(DatabaseChangedEventData event)
+    private void OnDatabaseChanged(EntityResult result)
     {
-        this.databaseChanged |= event.result.GetChangesMade();
+        this.databaseChanged |= result.HasChanges();
 
         // Evict Cache
         this.loadedChannels.clear();
