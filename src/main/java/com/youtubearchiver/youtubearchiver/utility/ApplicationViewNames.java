@@ -7,10 +7,13 @@ public class ApplicationViewNames
     public static final String OutputView = "component-view/system-output-view.fxml";
     public static final String ServiceOutputView = "component-view/service-output-view.fxml";
 
+    // Custom Controls
     public static final String ServiceRunnerVideoControlView = "control-view/service-runner-video-control-view.fxml";
     public static final String ServiceRunnerChannelControlView = "control-view/service-runner-channel-control-view.fxml";
     public static final String AdvancedSearchControlView = "control-view/advanced-search-control-view.fxml";
+    public static final String CommentThreadControlView = "control-view/comment-thread-control-view.fxml";
 
+    // Dialog
     public static final String AddLocalCommentDialogView = "dialog-view/add-local-comment-dialog-view.fxml";
     public static final String AddVideoDialogView = "dialog-view/add-video-dialog-view.fxml";
     public static final String AddChannelDialogView = "dialog-view/add-channel-dialog-view.fxml";

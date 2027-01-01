@@ -19,6 +19,7 @@
 
     <fx:include source="video-live-chat-view.fxml" fx:id="videoLiveChatView" />
     <fx:include source="video-player-view.fxml" fx:id="videoPlayerView" />
+    <fx:include source="../comment/comment-thread-view.fxml" fx:id="videoCommentsView" />
 
     <rowConstraints>
         <!-- See FXHeaderFactory:  This had to be set manually -->

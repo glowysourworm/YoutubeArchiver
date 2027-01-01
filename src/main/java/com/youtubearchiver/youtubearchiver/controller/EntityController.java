@@ -312,10 +312,10 @@ public class EntityController implements IYoutubeArchiverController
             {
                 // -> Youtube Archiver Service (Channel Service Runner) (Event Aggregator reports)
                 if (dialogResult.userData.getUrlType() == YoutubeUrlType.ChannelName)
-                    this.youtubeArchiverService.AddUpdateChannel(dialogResult.userData.getChannelUrl(), dialogResult.userData.getChannelName());
+                    this.youtubeArchiverService.AddUpdateChannel(dialogResult.userData.getServiceRunner(), dialogResult.userData.getChannelUrl(), dialogResult.userData.getChannelName());
 
                 else if (dialogResult.userData.getUrlType() == YoutubeUrlType.ChannelId)
-                    this.youtubeArchiverService.AddUpdateChannel(dialogResult.userData.getChannelUrl(), dialogResult.userData.getChannelId());
+                    this.youtubeArchiverService.AddUpdateChannel(dialogResult.userData.getServiceRunner());
 
                 else
                     throw new IllegalStateException("Unhandled channel url type: " + dialogResult.userData.getUrlType());
@@ -336,8 +336,13 @@ public class EntityController implements IYoutubeArchiverController
             // Confirm Get Video
             if (dialogResult.result)
             {
+                var serviceRunner = dialogResult.userData.getServiceRunner();
+
+                // ServiceRunner:  videoId (gets set during the run)
+                serviceRunner.videoId = dialogResult.userData.getVideoId();
+
                 // -> Youtube Archiver Service (Update Video) (Event Aggregator Reports)
-                this.youtubeArchiverService.AddUpdateVideo(dialogResult.userData.getVideoId());
+                this.youtubeArchiverService.AddUpdateVideo(serviceRunner);
             }
         }
         catch (Exception e)

@@ -8,10 +8,12 @@ import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServi
 import com.youtubearchiver.youtubearchiver.model.VideoModel;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationResources;
 import com.youtubearchiver.youtubearchiver.utility.FXImageFactory;
+import com.youtubearchiver.youtubearchiver.utility.FXTooltipFactory;
 import javafx.beans.Observable;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.scene.control.Slider;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
@@ -34,7 +36,6 @@ public class VideoPlayerController implements IYoutubeArchiverController
     @FXML GridPane layoutContainer;
     @FXML GridPane controlPanel;
     @FXML RowConstraints controlPanelRow;
-    @FXML HBox liveChatToggleButton;
 
     @FXML StackPane mediaContainer;
     @FXML MediaView mediaView;
@@ -45,6 +46,8 @@ public class VideoPlayerController implements IYoutubeArchiverController
     @FXML FontIcon stopButton;
     @FXML FontIcon pauseButton;
     @FXML FontIcon volumeButton;
+    @FXML FontIcon liveChatButton;
+    @FXML FontIcon commentsButton;
     @FXML Slider playbackSlider;
     @FXML Slider volumeSlider;
     @FXML Text playbackTimeText;
@@ -72,6 +75,10 @@ public class VideoPlayerController implements IYoutubeArchiverController
 
         this.imageView.setImage(this.mediaThumbnail);
         this.imageView.setPreserveRatio(true);
+
+        // Control Panel
+        Tooltip.install(this.liveChatButton, FXTooltipFactory.CreateTooltip("Toggle Live Chat"));
+        Tooltip.install(this.commentsButton, FXTooltipFactory.CreateTooltip("Toggle Comments"));
 
         this.layoutContainer
             .layoutBoundsProperty()
@@ -254,6 +261,11 @@ public class VideoPlayerController implements IYoutubeArchiverController
     }
 
     public void OnLiveChatToggle(MouseEvent mouseEvent)
+    {
+
+    }
+
+    public void OnCommentsToggle(MouseEvent mouseEvent)
     {
 
     }

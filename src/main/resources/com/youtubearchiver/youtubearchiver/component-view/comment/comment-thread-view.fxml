@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<?import com.youtubearchiver.youtubearchiver.ui.SearchTextField?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<AnchorPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.youtubearchiver.youtubearchiver.controller.comment.CommentThreadController">
+
+    <fx:define>
+        <Double fx:value="28" fx:id="DefaultRowHeight" />
+    </fx:define>
+
+    <GridPane fx:id="container"
+              AnchorPane.topAnchor="0"
+              AnchorPane.bottomAnchor="0"
+              AnchorPane.leftAnchor="0"
+              AnchorPane.rightAnchor="0">
+
+        <columnConstraints>
+            <ColumnConstraints />
+            <ColumnConstraints hgrow="ALWAYS" />
+            <ColumnConstraints />
+        </columnConstraints>
+
+        <rowConstraints>
+            <RowConstraints minHeight="$DefaultRowHeight" maxHeight="$DefaultRowHeight" />
+            <RowConstraints vgrow="ALWAYS" />
+        </rowConstraints>
+
+        <Label text="Search Comments" />
+        <SearchTextField fx:id="searchField" GridPane.columnIndex="1" GridPane.hgrow="ALWAYS" />
+        <Button fx:id="searchButton" GridPane.columnIndex="2" onAction="#OnSearchClicked">
+            <graphic>
+                <FontIcon iconLiteral="fa-search" iconColor="gray" />
+            </graphic>
+        </Button>
+
+        <ListView fx:id="commentThreadList" GridPane.rowIndex="1" GridPane.columnSpan="3" GridPane.vgrow="ALWAYS" />
+
+    </GridPane>
+
+</AnchorPane>

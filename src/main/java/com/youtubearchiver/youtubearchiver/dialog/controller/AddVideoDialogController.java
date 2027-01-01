@@ -114,6 +114,12 @@ public class AddVideoDialogController extends DialogControllerBase<AddVideoDialo
                     this.model.setServiceRunner(this.currentServiceRunner);
                     this.model.setExisting(this.currentVideo != null);
                 }
+                else
+                {
+                    this.model.setVideoId(this.youtubeVideoUrl.urlDataProperty.getValue());
+                    this.model.getServiceRunner().videoId = this.youtubeVideoUrl.urlDataProperty.getValue();
+                    this.model.setExisting(false);
+                }
             }
             break;
             case CANCEL_CLOSE:

@@ -14,36 +14,44 @@ public class CommentModel
     private List<CommentModel> children;
 
     // Data (modifiable)
-    public final ReadOnlyStringProperty id;
-    public final SimpleStringProperty text;
-    public final ReadOnlyObjectProperty<Instant> dateCreated;
-    public final SimpleObjectProperty<Instant> dateModified;
-    //public final ReadOnlyObjectProperty<Instant> dateDeletedOnline;
-    //public final SimpleBooleanProperty isSuspicious;
-    //public final SimpleBooleanProperty isMalicious;
-    public final ReadOnlyBooleanProperty isApiCreated;
-    public final ReadOnlyBooleanProperty isLocal;
-
-    // Field(s) have been modified
-    public final SimpleBooleanProperty isDirty;
+    public final String id;
+    public final String userName;
+    public final String userIconURL;
+    public final String text;
+    public final boolean isFavorited;
+    public final boolean isPinned;
+    public final int likeCount;
+    public final boolean important;
+    public final boolean unread;
+    public final boolean suspicious;
+    public final boolean malicious;
+    public final Instant dateCreated;
+    public final Instant dateModified;
+    public final Instant dateDeleted;
+    public final Instant dateDeletedOnline;
+    public final String note;
 
     public CommentModel(CommentView data)
     {
         this.parent = null;
         this.children = new ArrayList<>();
 
-        this.id = new ReadOnlyStringWrapper(data.GetId());
-        this.text = new SimpleStringProperty(data.text);
-
-        this.dateCreated = new ReadOnlyObjectWrapper<Instant>(data.getDateCreated());
-        this.dateModified = new SimpleObjectProperty<Instant>(data.getDateModified());
-        //this.dateDeletedOnline = new ReadOnlyObjectWrapper<Instant>(data.getDateDeletedOnline());
-        //this.isSuspicious = new  SimpleBooleanProperty(false);
-        //this.isMalicious = new  SimpleBooleanProperty(false);
-        this.isApiCreated = new  ReadOnlyBooleanWrapper(false);
-        this.isLocal = new  ReadOnlyBooleanWrapper(false);
-
-        this.isDirty = new  SimpleBooleanProperty(false);
+        this.id = data.id;
+        this.userName = data.userName;
+        this.userIconURL = data.userIconURL;
+        this.text = data.text;
+        this.isFavorited = data.isFavorited;
+        this.isPinned = data.isPinned;
+        this.likeCount = data.likeCount;
+        this.important = data.important;
+        this.unread = data.unread;
+        this.suspicious = data.suspicious;
+        this.malicious = data.malicious;
+        this.dateCreated = data.dateCreated;
+        this.dateModified = data.dateModified;
+        this.dateDeleted = data.dateDeleted;
+        this.dateDeletedOnline = data.dateDeletedOnline;
+        this.note = data.note;
     }
 
     public CommentModel getParent()

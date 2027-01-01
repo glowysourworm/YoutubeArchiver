@@ -4,7 +4,6 @@ import YoutubeArchiverDatabase.database.model.CommentView;
 import YoutubeArchiverDatabase.database.model.YoutubeArchiverEntityBase;
 import com.youtubearchiver.youtubearchiver.dataModel.CommentModel;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -38,25 +37,15 @@ public class CommentThreadModel<T extends YoutubeArchiverEntityBase> extends Dis
         this.rootComments.clear();
         this.allComments.clear();
 
-        // Any Node:  Node -> Immediate Children
-        var allNodes = new HashMap<String, CommentView>();
-        var childNodes = new HashMap<String, List<CommentView>>();
-
         // Initialize Hash Table
         for (CommentView comment : comments)
         {
-            allNodes.put(comment.GetId(), comment);
-            childNodes.put(comment.GetId(), new  ArrayList<>());
+            var commentModel = new CommentModel(comment);
 
-            // -> Children (if parent is present)
-            if (comment.parentId != null &&
-                allNodes.containsKey(comment.parentId))
-            {
-                var children = childNodes.get(comment.parentId);
+            this.allComments.put(comment.GetId(), commentModel);
 
-                // -> Add (child node)
-                children.add(comment);
-            }
+            if (comment.parentId == null)
+                this.rootComments.put(comment.GetId(), commentModel);
         }
 
         // Complete Branches:  Some of the tree won't be filled out due to the
@@ -69,55 +58,13 @@ public class CommentThreadModel<T extends YoutubeArchiverEntityBase> extends Dis
             // -> Children (if parent is present)
             if (comment.parentId != null)
             {
-                if (!childNodes.containsKey(comment.parentId))
-                    throw new IllegalStateException("Comment collection has a missing parent node");
+                var model = this.allComments.get(comment.GetId());
+                var parent = this.allComments.get(comment.parentId);
 
-                var children = childNodes.get(comment.parentId);
-
-                // -> Add (child node)
-                if (!children.contains(comment))
-                    children.add(comment);
+                // Set Child / Set Parent
+                parent.getChildren().add(model);
+                model.setParent(parent);
             }
-        }
-
-        // Populate Local Data:
-        //
-        // 1) Initialize Nodes
-        // 2) Link Nodes
-        //
-        for (String commentId : allNodes.keySet())
-        {
-            var comment = allNodes.get(commentId);
-            var parent = comment.parentId != null ? new CommentModel(comment) : null;
-
-            // Parent:  Set just the parent because the child nodes will
-            //          linked via the parent
-            //
-            var result = new CommentModel(comment);
-
-            // -> Parent
-            result.setParent(parent);
-
-            // Final Collections
-            this.allComments.put(result.id.get(), result);
-
-            // Root Nodes
-            if (parent == null)
-                this.rootComments.put(result.id.get(), result);
-        }
-
-        // Link Nodes
-        for (String commentId : this.allComments.keySet())
-        {
-            // Map child nodes from already existing result nodes
-            var comment = this.allComments.get(commentId);
-            var children = childNodes.get(commentId)
-                                     .stream()
-                                     .map(item -> this.allComments.get(item.GetId()))
-                                     .toList();
-
-            // -> Children
-            comment.setChildren(children);
         }
     }
 }

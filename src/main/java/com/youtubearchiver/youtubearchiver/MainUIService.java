@@ -1,13 +1,17 @@
 package com.youtubearchiver.youtubearchiver;
 
 import YoutubeArchiverDatabase.event.EventAggregator;
+import YoutubeArchiverDatabase.exception.UnhandledTypeException;
 import YoutubeArchiverDatabase.utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverStageController;
 import com.youtubearchiver.youtubearchiver.controller.MainController;
 import com.youtubearchiver.youtubearchiver.controller.channel.ChannelController;
+import com.youtubearchiver.youtubearchiver.controller.comment.CommentThreadController;
 import com.youtubearchiver.youtubearchiver.controller.video.VideoController;
 import com.youtubearchiver.youtubearchiver.controller.video.VideoDetailsController;
+import com.youtubearchiver.youtubearchiver.controller.video.VideoLiveChatController;
+import com.youtubearchiver.youtubearchiver.controller.video.VideoPlayerController;
 import com.youtubearchiver.youtubearchiver.event.LoadChannelRequestEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadChannelVideoDetailsRequestEvent;
 import com.youtubearchiver.youtubearchiver.event.LoadVideoRequestEvent;
@@ -561,7 +565,18 @@ public class MainUIService
                 var nextController = (IYoutubeArchiverController)this.CreateControllerImpl(model.id, (Class<? extends IYoutubeArchiverController>) type);
 
                 // Video Controller (initialize)(store instance)
-                nextController.Initialize(model);
+                if (nextController.getClass() == VideoController.class ||
+                    nextController.getClass() == VideoDetailsController.class ||
+                    nextController.getClass() == VideoPlayerController.class ||
+                    nextController.getClass() == VideoLiveChatController.class)
+                    nextController.Initialize(model);
+
+
+                else if (nextController.getClass() == CommentThreadController.class)
+                    nextController.Initialize(model.comments);
+
+                else
+                    throw new UnhandledTypeException("Unhandled video controller type: " +  nextController.getClass());
 
                 // Video Controller (store instance)
                 this.videoControllers.get(model.id).add(nextController);

@@ -81,38 +81,49 @@ public class YoutubeArchiverService
 
     public void AddUpdateVideo(String videoId)
     {
-        RunAsync(YoutubeArchiverServiceEvent.AddUpdateVideo, new FXTask<>((videoId_) ->
+        var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerVideo.class,
+                                                                     SearchFilterModel.FromEquals(ServiceRunnerVideo.class, "videoId",videoId));
+
+        if (serviceRunner == null)
         {
-            var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerVideo.class, SearchFilterModel.FromEquals(ServiceRunnerVideo.class, "videoId", videoId_));
-            var isDefault = serviceRunner == null;
+            serviceRunner = new ServiceRunnerVideo();
+            serviceRunner.videoId = videoId;
+        }
 
-            // Default Runner:  Clone and set targetId. Runner may not be persisted until the video
-            //                  exists in the database!
-            if (isDefault)
-                serviceRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultVideoRunner, videoId_);
-
+        AddUpdateVideo(serviceRunner);
+    }
+    public void AddUpdateVideo(ServiceRunnerVideo serviceRunner)
+    {
+        RunAsync(YoutubeArchiverServiceEvent.AddUpdateVideo, new FXTask<>((serviceRunner_) ->
+        {
             // -> Execute Service Runner (Service Runner persisted during the run)
-            return this.youtubeServiceRunner.RunVideo(serviceRunner);
+            return this.youtubeServiceRunner.RunVideo(serviceRunner_);
 
-        }, videoId));
+        }, serviceRunner));
     }
     public void AddUpdateChannel(String channelId)
     {
-        RunAsync(YoutubeArchiverServiceEvent.AddUpdateChannel, new FXTask<>((channelId_) ->
+        var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerChannel.class,
+                                                                     SearchFilterModel.FromEquals(ServiceRunnerChannel.class, "channelId", channelId));
+
+        if (serviceRunner == null)
         {
-            var serviceRunner = this.youtubeEntityService.GetEntityWhere(ServiceRunnerChannel.class, SearchFilterModel.FromEquals(ServiceRunnerChannel.class, "channelId", channelId_));
+            serviceRunner = new ServiceRunnerChannel();
+            serviceRunner.channelId = channelId;
+        }
 
-            // Default Runner:  Clone and set targetId. Runner may not be persisted until the channel
-            //                  exists in the database!
-            if (serviceRunner == null)
-                serviceRunner = YoutubeEntityMapper.CreateNew(this.configuration.defaultChannelRunner, channelId_);
-
-            // -> Execute Service Runner (Service Runner persisted during the run)
-            return this.youtubeServiceRunner.RunChannel(serviceRunner);
-
-        }, channelId));
+        AddUpdateChannel(serviceRunner);
     }
-    public void AddUpdateChannel(String rawUrl, String channelName)
+    public void AddUpdateChannel(ServiceRunnerChannel serviceRunner)
+    {
+        RunAsync(YoutubeArchiverServiceEvent.AddUpdateChannel, new FXTask<>((serviceRunner_) ->
+        {
+            // -> Execute Service Runner (Service Runner persisted during the run)
+            return this.youtubeServiceRunner.RunChannel(serviceRunner_);
+
+        }, serviceRunner));
+    }
+    public void AddUpdateChannel(ServiceRunnerChannel serviceRunner, String rawUrl, String channelName)
     {
         // Executes:  Dialog Sequence, Synchronous (async/await) call to yt-dlp, Handles UI
         var request = YoutubeDownloaderRequest.ChannelName(YoutubeDownloaderRunType.ChannelId,
@@ -132,7 +143,10 @@ public class YoutubeArchiverService
             return;
         }
 
-        AddUpdateChannel(result.GetChannelId());
+        // ServiceRunner:  channelId (gets set during the run)
+        serviceRunner.channelId = request.getChannelId();
+
+        AddUpdateChannel(serviceRunner);
     }
     public void GoogleAPI_GetSubscribedChannels()
     {

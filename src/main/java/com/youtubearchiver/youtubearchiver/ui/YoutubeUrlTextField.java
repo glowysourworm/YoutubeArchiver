@@ -57,7 +57,7 @@ public class YoutubeUrlTextField extends StackPane
         {
             var text = this.textField.getText();
 
-            if (text != null && !text.isEmpty() && this.urlParser.Parse(text))
+            if (text != null && !text.isBlank() && this.urlParser.Parse(text))
             {
                 // Update Url Data (parsed)
                 this.urlDataProperty.setValue(this.urlParser.GetResult());

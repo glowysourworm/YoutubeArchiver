@@ -55,7 +55,8 @@
                 <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
                 <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
                 <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
-                <ColumnConstraints />
+                <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
+                <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
             </columnConstraints>
 
             <Slider fx:id="playbackSlider" GridPane.hgrow="ALWAYS">
@@ -88,13 +89,16 @@
                     <Insets left="5" right="10" top="10" bottom="5" />
                 </GridPane.margin>
             </FontIcon>
-            <HBox fx:id="liveChatToggleButton" onMouseClicked="#OnLiveChatToggle" GridPane.columnIndex="5">
+            <FontIcon fx:id="commentsButton" styleClass="icon-button" iconLiteral="fa-comment-o" onMouseClicked="#OnCommentsToggle" GridPane.columnIndex="5">
                 <GridPane.margin>
                     <Insets left="5" right="10" top="10" bottom="5" />
                 </GridPane.margin>
-                <Label text="Open Live Chat" HBox.hgrow="ALWAYS" />
-                <FontIcon iconLiteral="fa-commenting-o" styleClass="icon-button" />
-            </HBox>
+            </FontIcon>
+            <FontIcon fx:id="liveChatButton" styleClass="icon-button" iconLiteral="fa-comments-o" onMouseClicked="#OnLiveChatToggle" GridPane.columnIndex="6">
+                <GridPane.margin>
+                    <Insets left="5" right="10" top="10" bottom="5" />
+                </GridPane.margin>
+            </FontIcon>
         </GridPane>
 
     </GridPane>
