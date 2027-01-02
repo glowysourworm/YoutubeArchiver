@@ -53,6 +53,7 @@ module com.youtubearchiver.youtubearchiver
     exports com.youtubearchiver.youtubearchiver.controller.video;
     exports com.youtubearchiver.youtubearchiver.controller.channel;
     exports com.youtubearchiver.youtubearchiver.controller.comment;
+    exports com.youtubearchiver.youtubearchiver.ui.customControl.event;
 
     opens com.youtubearchiver.youtubearchiver to javafx.fxml;
     opens com.youtubearchiver.youtubearchiver.ui to javafx.fxml;
@@ -62,7 +63,9 @@ module com.youtubearchiver.youtubearchiver
     opens com.youtubearchiver.youtubearchiver.controller.channel to javafx.fxml;
     opens com.youtubearchiver.youtubearchiver.controller.comment to javafx.fxml;
     opens com.youtubearchiver.youtubearchiver.dialog.controller to javafx.fxml;
-    exports com.youtubearchiver.youtubearchiver.ui.entity;
     opens com.youtubearchiver.youtubearchiver.ui.entity to javafx.fxml;
+
+    exports com.youtubearchiver.youtubearchiver.ui.entity;
+    exports com.youtubearchiver.youtubearchiver.controller.event;
 
 }

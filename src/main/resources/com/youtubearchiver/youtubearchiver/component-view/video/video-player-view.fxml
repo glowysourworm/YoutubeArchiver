@@ -26,7 +26,6 @@
 
         <rowConstraints>
             <RowConstraints vgrow="ALWAYS" />
-            <RowConstraints fx:id="controlPanelRow" minHeight="60" maxHeight="60" />
         </rowConstraints>
 
         <!-- Left Pane -->
@@ -43,63 +42,6 @@
             </ImageView>
 
         </StackPane>
-
-        <!-- Control Panel -->
-        <GridPane fx:id="controlPanel" styleClass="control-panel" GridPane.rowIndex="1">
-            <rowConstraints>
-                <RowConstraints vgrow="ALWAYS" valignment="CENTER" />
-            </rowConstraints>
-            <columnConstraints>
-                <ColumnConstraints hgrow="ALWAYS" />
-                <ColumnConstraints maxWidth="160" minWidth="160" />
-                <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
-                <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
-                <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
-                <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
-                <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
-            </columnConstraints>
-
-            <Slider fx:id="playbackSlider" GridPane.hgrow="ALWAYS">
-                <GridPane.margin>
-                    <Insets left="5" right="10" />
-                </GridPane.margin>
-            </Slider>
-
-            <HBox fx:id="volumeControls" styleClass="control-panel" GridPane.columnIndex="1" spacing="5" alignment="CENTER">
-                <GridPane.margin>
-                    <Insets left="5" right="10" top="10" bottom="5" />
-                </GridPane.margin>
-                <FontIcon fx:id="volumeButton" iconLiteral="fa-volume-up" styleClass="icon-button" GridPane.columnIndex="2" />
-                <Slider fx:id="volumeSlider" HBox.hgrow="ALWAYS" />
-                <Text fx:id="playbackTimeText" styleClass="text" text="00:00" />
-            </HBox>
-
-            <FontIcon fx:id="playButton" styleClass="icon-button" iconLiteral="fa-play-circle" GridPane.columnIndex="2">
-                <GridPane.margin>
-                    <Insets left="5" right="10" top="10" bottom="5" />
-                </GridPane.margin>
-            </FontIcon>
-            <FontIcon fx:id="stopButton" styleClass="icon-button" iconLiteral="fa-stop-circle" GridPane.columnIndex="3">
-                <GridPane.margin>
-                    <Insets left="5" right="10" top="10" bottom="5" />
-                </GridPane.margin>
-            </FontIcon>
-            <FontIcon fx:id="pauseButton" styleClass="icon-button" iconLiteral="fa-pause-circle" GridPane.columnIndex="4">
-                <GridPane.margin>
-                    <Insets left="5" right="10" top="10" bottom="5" />
-                </GridPane.margin>
-            </FontIcon>
-            <FontIcon fx:id="commentsButton" styleClass="icon-button" iconLiteral="fa-comment-o" onMouseClicked="#OnCommentsToggle" GridPane.columnIndex="5">
-                <GridPane.margin>
-                    <Insets left="5" right="10" top="10" bottom="5" />
-                </GridPane.margin>
-            </FontIcon>
-            <FontIcon fx:id="liveChatButton" styleClass="icon-button" iconLiteral="fa-comments-o" onMouseClicked="#OnLiveChatToggle" GridPane.columnIndex="6">
-                <GridPane.margin>
-                    <Insets left="5" right="10" top="10" bottom="5" />
-                </GridPane.margin>
-            </FontIcon>
-        </GridPane>
 
     </GridPane>
 </AnchorPane>

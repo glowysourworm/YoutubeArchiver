@@ -1,10 +1,15 @@
 package com.youtubearchiver.youtubearchiver.controller.video;
 
 import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
+import com.youtubearchiver.youtubearchiver.MainUIService;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverStageController;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
+import com.youtubearchiver.youtubearchiver.controller.event.MediaPlayerEvent;
 import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
+import com.youtubearchiver.youtubearchiver.model.VideoModel;
+import com.youtubearchiver.youtubearchiver.ui.customControl.VideoControlPanel;
+import com.youtubearchiver.youtubearchiver.ui.customControl.event.VideoControlEvent;
 import com.youtubearchiver.youtubearchiver.utility.FXHeaderFactory;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -24,6 +29,7 @@ import org.snapfx.model.DockPosition;
 public class VideoController implements IYoutubeArchiverController, IYoutubeArchiverStageController
 {
     private final YoutubeArchiverConfiguration configuration;
+    private final MainUIService mainUIService;
 
     @FXML HeaderBar headerBar;
     @FXML GridPane layoutRoot;
@@ -31,6 +37,7 @@ public class VideoController implements IYoutubeArchiverController, IYoutubeArch
     @FXML Node videoLiveChatView;
     @FXML Node videoPlayerView;
     @FXML Node videoCommentsView;
+    @FXML VideoControlPanel videoControlPanel;
     @FXML RowConstraints headerBarRow;
 
     // SnapFX
@@ -39,21 +46,37 @@ public class VideoController implements IYoutubeArchiverController, IYoutubeArch
     DockNode commentsNode;
     DockNode playerNode;
 
+    // Model
+    VideoModel model;
+
     @IocConstructor
-    public VideoController(YoutubeArchiverConfiguration configuration)
+    public VideoController(YoutubeArchiverConfiguration configuration,  MainUIService mainUIService)
     {
         this.configuration = configuration;
+        this.mainUIService = mainUIService;
     }
 
     @FXML
     private void initialize()
     {
+        this.videoControlPanel.LoadFXML();
+        this.videoControlPanel.Initialize(this.model.model);
 
+        // UI Events
+        this.layoutRoot.addEventHandler(MediaPlayerEvent.VolumeChanged, this::OnMediaPlayerEvent);
+        this.layoutRoot.addEventHandler(MediaPlayerEvent.TimeChanged, this::OnMediaPlayerEvent);
+        this.layoutRoot.addEventHandler(MediaPlayerEvent.StatusChanged, this::OnMediaPlayerEvent);
+
+        this.layoutRoot.addEventHandler(VideoControlEvent.ChangeCurrentTime, this::OnVideoControlEvent);
+        this.layoutRoot.addEventHandler(VideoControlEvent.ChangeState, this::OnVideoControlEvent);
+        this.layoutRoot.addEventHandler(VideoControlEvent.ChangeVolume, this::OnVideoControlEvent);
+        this.layoutRoot.addEventHandler(VideoControlEvent.ToggleLiveChat, this::OnVideoToggleLiveChat);
+        this.layoutRoot.addEventHandler(VideoControlEvent.ToggleComments, this::OnVideoToggleComments);
     }
 
     public void Initialize(Object dataModel)
     {
-
+        this.model = (VideoModel) dataModel;
     }
 
     public void ReInitializeData()
@@ -131,17 +154,39 @@ public class VideoController implements IYoutubeArchiverController, IYoutubeArch
             this.snapFX.hide(node);
     }
 
+    private void OnMediaPlayerEvent(MediaPlayerEvent event)
+    {
+        this.videoControlPanel.SetFromMediaPlayer(event);
+    }
+    private void OnVideoControlEvent(VideoControlEvent event)
+    {
+        this.mainUIService
+            .GetController(VideoPlayerController.class, this.model.id)
+            .ApplyVideoControlEvent(event);
+    }
+    private void OnVideoToggleComments(VideoControlEvent event)
+    {
+        this.ToggleView(this.commentsNode);
+    }
+    private void OnVideoToggleLiveChat(VideoControlEvent event)
+    {
+        this.ToggleView(this.liveChatNode);
+    }
     public void BeginUpdate(YoutubeArchiverServiceEvent event)
     {
     }
-
     public void EndUpdate(YoutubeArchiverServiceEvent event)
     {
     }
-
     public void Dispose()
     {
-        // Unhook Listeners
-        //this.youtubeDownloaderService.AddListener_VideoDownloadComplete(this::OnYoutubeVideoDownloadComplete);
+        this.layoutRoot.removeEventHandler(MediaPlayerEvent.TimeChanged, this::OnMediaPlayerEvent);
+        this.layoutRoot.removeEventHandler(MediaPlayerEvent.StatusChanged, this::OnMediaPlayerEvent);
+
+        this.layoutRoot.removeEventHandler(VideoControlEvent.ChangeCurrentTime, this::OnVideoControlEvent);
+        this.layoutRoot.removeEventHandler(VideoControlEvent.ChangeState, this::OnVideoControlEvent);
+        this.layoutRoot.removeEventHandler(VideoControlEvent.ChangeVolume, this::OnVideoControlEvent);
+        this.layoutRoot.removeEventHandler(VideoControlEvent.ToggleLiveChat, this::OnVideoToggleLiveChat);
+        this.layoutRoot.removeEventHandler(VideoControlEvent.ToggleComments, this::OnVideoToggleComments);
     }
 }

@@ -311,6 +311,41 @@ public class MainUIService
         }
     }
 
+    /// Returns controller for the specified model - which must derive from DisplayDataModelBase (whose id is a key for
+    /// the controllers of a given stage)
+    /// @param controllerType Controller type - must be a controller for the stage's main view
+    /// @param modelId Model id property from the DisplayDataModelBase
+    /// @param <T> Type of controller
+    public <T extends IYoutubeArchiverController> T GetController(Class<T> controllerType, String modelId)
+    {
+        if (this.videoControllers.containsKey(modelId))
+        {
+            for (var controller : this.videoControllers.get(modelId))
+            {
+                if (controller.getClass().equals(controllerType))
+                    return (T)controller;
+            }
+        }
+        if (this.channelControllers.containsKey(modelId))
+        {
+            for (var controller : this.channelControllers.get(modelId))
+            {
+                if (controller.getClass().equals(controllerType))
+                    return (T)controller;
+            }
+        }
+        if (this.mainControllers.containsKey(modelId))
+        {
+            for (var controller : this.mainControllers.get(modelId))
+            {
+                if (controller.getClass().equals(controllerType))
+                    return (T)controller;
+            }
+        }
+
+        throw new IllegalArgumentException("Controller not found for type: " + controllerType.getSimpleName());
+    }
+
     public void BeginUpdate(YoutubeArchiverServiceEvent event)
     {
         this.mainController.BeginUpdate(event);

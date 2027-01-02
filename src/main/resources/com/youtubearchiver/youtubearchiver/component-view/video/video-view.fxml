@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.*?>
+<?import com.youtubearchiver.youtubearchiver.ui.customControl.VideoControlPanel?>
 <?import javafx.scene.layout.*?>
-<?import org.kordamp.ikonli.javafx.*?>
-
-<?import com.sun.javafx.scene.control.ContextMenuContent.MenuBox?>
-<?import com.sun.javafx.scene.control.DoubleField?>
 <GridPane xmlns="http://javafx.com/javafx"
           xmlns:fx="http://javafx.com/fxml"
           stylesheets="@../../styles/style.css, @../../styles/control-panel.css, @../../styles/video-view.css"
@@ -25,6 +21,7 @@
         <!-- See FXHeaderFactory:  This had to be set manually -->
         <RowConstraints fx:id="headerBarRow" minHeight="30" maxHeight="30" />
         <RowConstraints vgrow="ALWAYS" />
+        <RowConstraints />
     </rowConstraints>
 
     <!-- Title, Menu (custom window header bar) -->
@@ -34,5 +31,9 @@
     <AnchorPane fx:id="dockPane" GridPane.rowIndex="1" GridPane.vgrow="ALWAYS">
 
     </AnchorPane>
+
+    <VideoControlPanel fx:id="videoControlPanel" GridPane.rowIndex="2" GridPane.hgrow="ALWAYS">
+
+    </VideoControlPanel>
 
 </GridPane>

@@ -1,31 +1,28 @@
 package com.youtubearchiver.youtubearchiver.controller.video;
 
+import YoutubeArchiverDatabase.exception.UnhandledTypeException;
 import YoutubeArchiverDatabase.model.configuration.YoutubeArchiverConfiguration;
 import YoutubeArchiverDatabase.model.shellRunner.event.YoutubeDownloaderResponse;
 import com.youtubearchiver.youtubearchiver.controller.IYoutubeArchiverController;
 import com.youtubearchiver.youtubearchiver.controller.IocConstructor;
+import com.youtubearchiver.youtubearchiver.controller.event.MediaPlayerEvent;
+import com.youtubearchiver.youtubearchiver.controller.event.MediaPlayerEventData;
 import com.youtubearchiver.youtubearchiver.event.eventModel.YoutubeArchiverServiceEvent;
 import com.youtubearchiver.youtubearchiver.model.VideoModel;
+import com.youtubearchiver.youtubearchiver.ui.customControl.event.VideoControlEvent;
 import com.youtubearchiver.youtubearchiver.utility.ApplicationResources;
 import com.youtubearchiver.youtubearchiver.utility.FXImageFactory;
-import com.youtubearchiver.youtubearchiver.utility.FXTooltipFactory;
 import javafx.beans.Observable;
+import javafx.event.EventType;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
-import javafx.scene.control.Slider;
-import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.RowConstraints;
 import javafx.scene.layout.StackPane;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
-import javafx.scene.text.Text;
-import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.nio.file.Path;
 
@@ -34,24 +31,10 @@ public class VideoPlayerController implements IYoutubeArchiverController
     private final YoutubeArchiverConfiguration configuration;
 
     @FXML GridPane layoutContainer;
-    @FXML GridPane controlPanel;
-    @FXML RowConstraints controlPanelRow;
 
     @FXML StackPane mediaContainer;
     @FXML MediaView mediaView;
     @FXML ImageView imageView;
-
-    @FXML FontIcon downloadButton;
-    @FXML FontIcon playButton;
-    @FXML FontIcon stopButton;
-    @FXML FontIcon pauseButton;
-    @FXML FontIcon volumeButton;
-    @FXML FontIcon liveChatButton;
-    @FXML FontIcon commentsButton;
-    @FXML Slider playbackSlider;
-    @FXML Slider volumeSlider;
-    @FXML Text playbackTimeText;
-    @FXML HBox volumeControls;
 
     // Media (video player)
     private MediaPlayer mediaPlayer;
@@ -67,18 +50,11 @@ public class VideoPlayerController implements IYoutubeArchiverController
     @FXML
     public void initialize()
     {
-        // Media UI
-        this.volumeControls.setPadding(new Insets(5));
-
         // Media Image View:  Show thumbnail or placeholder image
         this.mediaThumbnail = FXImageFactory.GetImageResource(ApplicationResources.VideoPlaceholderImage, (int)this.mediaView.getFitWidth(), (int)this.mediaView.getFitHeight());
 
         this.imageView.setImage(this.mediaThumbnail);
         this.imageView.setPreserveRatio(true);
-
-        // Control Panel
-        Tooltip.install(this.liveChatButton, FXTooltipFactory.CreateTooltip("Toggle Live Chat"));
-        Tooltip.install(this.commentsButton, FXTooltipFactory.CreateTooltip("Toggle Comments"));
 
         this.layoutContainer
             .layoutBoundsProperty()
@@ -92,7 +68,7 @@ public class VideoPlayerController implements IYoutubeArchiverController
                  var resizeHeight = 0.0;
 
                  // Grow
-                 if (height <= newValue.getHeight() - this.controlPanelRow.getMinHeight())
+                 if (height <= newValue.getHeight())
                  {
                      resizeHeight = height;
                  }
@@ -100,7 +76,7 @@ public class VideoPlayerController implements IYoutubeArchiverController
                  // Shrink
                  else
                  {
-                     resizeHeight = newValue.getHeight() - this.controlPanelRow.getMinHeight();
+                     resizeHeight = newValue.getHeight();
                      resizeWidth = aspectRatio * resizeHeight;
                  }
 
@@ -111,9 +87,6 @@ public class VideoPlayerController implements IYoutubeArchiverController
 
                  this.mediaView.setFitHeight(resizeHeight);
                  this.imageView.setFitHeight(resizeHeight);
-
-                 this.controlPanel.setPrefWidth(resizeWidth);
-                 //this.controlPanel.setPrefHeight(FXApplicationHelpers.DebounceUI(newValue.getHeight() - resizeHeight));
              });
     }
 
@@ -158,6 +131,46 @@ public class VideoPlayerController implements IYoutubeArchiverController
         //this.liveChatContainer.resize(rightPaneWidth, this.liveChatContainer.getHeight());
         this.imageView.setFitWidth(leftPaneWidth);
         this.imageView.setFitHeight(this.mediaContainer.getHeight());
+    }
+    public void ApplyVideoControlEvent(VideoControlEvent event)
+    {
+        if (event.getEventType() == VideoControlEvent.ChangeCurrentTime)
+        {
+            if (this.mediaPlayer != null)
+                this.mediaPlayer.seek(event.time);
+        }
+        else if (event.getEventType() == VideoControlEvent.ChangeState)
+        {
+            if (this.mediaPlayer != null)
+            {
+                if (event.play)
+                    this.mediaPlayer.play();
+
+                else if (event.stop)
+                    this.mediaPlayer.stop();
+
+                else if (event.pause)
+                    this.mediaPlayer.pause();
+
+                else
+                    throw new IllegalStateException("Improper video control event (player) state");
+            }
+        }
+        else if (event.getEventType() == VideoControlEvent.ChangeVolume)
+        {
+            if (this.mediaPlayer != null)
+                this.mediaPlayer.setVolume(event.volume);
+        }
+        else if (event.getEventType() == VideoControlEvent.ToggleComments)
+        {
+            // Nothing to do
+        }
+        else if (event.getEventType() == VideoControlEvent.ToggleLiveChat)
+        {
+            // Nothing to do
+        }
+        else
+            throw new UnhandledTypeException("Unhandled event type:  " + event.getEventType());
     }
     public void OnPlaceholderMouseClicked(MouseEvent mouseEvent)
     {
@@ -228,24 +241,40 @@ public class VideoPlayerController implements IYoutubeArchiverController
         DisposeMediaPlayer();
 
         var media = new Media(mediaPath.toFile().toURI().toString());
-        this.playbackTimeText.setText(media.getDuration().toString());
         this.mediaPlayer = new MediaPlayer(media);
         this.mediaView.setMediaPlayer(mediaPlayer);
         this.imageView.setVisible(false);
         this.imageView.setOpacity(0);
 
         this.mediaPlayer
-                .currentTimeProperty()
-                .addListener(this::OnMediaPlayerTimeChanged);
+            .currentTimeProperty()
+            .addListener(this::OnMediaPlayerTimeChanged);
+
+        this.mediaPlayer
+            .statusProperty()
+            .addListener(this::OnMediaPlayerStatusChanged);
     }
+
+    private void OnMediaPlayerStatusChanged(Observable observable)
+    {
+        OnMediaPlayerChange(MediaPlayerEvent.StatusChanged);
+    }
+
     private void OnMediaPlayerTimeChanged(Observable observable)
     {
-        var media = this.mediaPlayer.getMedia();
-        var currentTime = this.mediaPlayer.getCurrentTime();
-        var totalTime = media.getDuration();
+        OnMediaPlayerChange(MediaPlayerEvent.TimeChanged);
+    }
 
-        this.playbackTimeText.setText(currentTime + " / " + totalTime);
-        this.playbackSlider.setValue(currentTime.toSeconds() / totalTime.toSeconds());
+    private void OnMediaPlayerChange(EventType<MediaPlayerEvent> type)
+    {
+        var eventData = new MediaPlayerEventData(this.mediaPlayer.getMedia(),
+                                                 this.mediaPlayer.getCurrentTime(),
+                                                 this.mediaPlayer.getTotalDuration(),
+                                                 this.mediaPlayer.getStatus(),
+                                                 this.mediaPlayer.getVolume());
+
+        // Fire event for (UI) listeners in this control's scope
+        this.layoutContainer.fireEvent(new MediaPlayerEvent(type, eventData));
     }
 
     private void DisposeMediaPlayer()

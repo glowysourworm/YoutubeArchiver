@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Text?>
+<?import org.kordamp.ikonli.javafx.*?>
+
+<fx:root xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml"
+         type="AnchorPane"
+         stylesheets="@../styles/style.css, @../styles/control-panel.css, @../styles/icon-button.css"
+         AnchorPane.topAnchor="0"
+         AnchorPane.bottomAnchor="0"
+         AnchorPane.leftAnchor="0"
+         AnchorPane.rightAnchor="0"
+         minWidth="0">
+
+    <GridPane fx:id="controlPanel"
+              styleClass="control-panel"
+              GridPane.rowIndex="1"
+              AnchorPane.topAnchor="0"
+              AnchorPane.bottomAnchor="0"
+              AnchorPane.leftAnchor="0"
+              AnchorPane.rightAnchor="0">
+        <rowConstraints>
+            <RowConstraints vgrow="ALWAYS" valignment="CENTER" />
+        </rowConstraints>
+        <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS" />
+            <ColumnConstraints maxWidth="160" minWidth="160" />
+            <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
+            <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
+            <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
+            <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
+            <ColumnConstraints hgrow="NEVER" maxWidth="50" minWidth="50" />
+        </columnConstraints>
+
+        <Slider fx:id="playbackSlider" GridPane.hgrow="ALWAYS">
+            <GridPane.margin>
+                <Insets left="5" right="10" />
+            </GridPane.margin>
+        </Slider>
+
+        <HBox fx:id="volumeControls" styleClass="control-panel" GridPane.columnIndex="1" spacing="5" alignment="CENTER">
+            <GridPane.margin>
+                <Insets left="5" right="10" top="10" bottom="5" />
+            </GridPane.margin>
+            <ToggleButton fx:id="volumeButton" styleClass="icon-button" GridPane.columnIndex="2">
+                <graphic>
+                    <FontIcon iconLiteral="fa-volume-up" />
+                </graphic>
+            </ToggleButton>
+            <Slider fx:id="volumeSlider" HBox.hgrow="ALWAYS" />
+            <Text fx:id="playbackTimeText" styleClass="text" text="00:00" />
+        </HBox>
+
+        <ToggleButton fx:id="playButton" styleClass="icon-button" GridPane.columnIndex="2">
+            <graphic>
+                <FontIcon iconLiteral="fa-play-circle" />
+            </graphic>
+            <GridPane.margin>
+                <Insets left="5" right="10" top="10" bottom="5" />
+            </GridPane.margin>
+        </ToggleButton>
+        <ToggleButton fx:id="stopButton" styleClass="icon-button" GridPane.columnIndex="3">
+            <graphic>
+                <FontIcon iconLiteral="fa-stop-circle" />
+            </graphic>
+            <GridPane.margin>
+                <Insets left="5" right="10" top="10" bottom="5" />
+            </GridPane.margin>
+        </ToggleButton>
+        <ToggleButton fx:id="pauseButton" styleClass="icon-button" GridPane.columnIndex="4">
+            <graphic>
+                <FontIcon iconLiteral="fa-pause-circle" />
+            </graphic>
+            <GridPane.margin>
+                <Insets left="5" right="10" top="10" bottom="5" />
+            </GridPane.margin>
+        </ToggleButton>
+        <ToggleButton fx:id="commentsButton" styleClass="icon-button" GridPane.columnIndex="5">
+            <graphic>
+                <FontIcon iconLiteral="fa-comment-o" />
+            </graphic>
+            <GridPane.margin>
+                <Insets left="5" right="10" top="10" bottom="5" />
+            </GridPane.margin>
+        </ToggleButton>
+        <ToggleButton fx:id="liveChatButton" styleClass="icon-button" GridPane.columnIndex="6">
+            <graphic>
+                <FontIcon iconLiteral="fa-comments-o" />
+            </graphic>
+            <GridPane.margin>
+                <Insets left="5" right="10" top="10" bottom="5" />
+            </GridPane.margin>
+        </ToggleButton>
+    </GridPane>
+</fx:root>
