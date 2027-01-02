@@ -11,7 +11,6 @@ public class ApplicationViewNames
     public static final String ServiceRunnerVideoControlView = "control-view/service-runner-video-control-view.fxml";
     public static final String ServiceRunnerChannelControlView = "control-view/service-runner-channel-control-view.fxml";
     public static final String AdvancedSearchControlView = "control-view/advanced-search-control-view.fxml";
-    public static final String CommentThreadControlView = "control-view/comment-thread-control-view.fxml";
 
     // Dialog
     public static final String AddLocalCommentDialogView = "dialog-view/add-local-comment-dialog-view.fxml";
