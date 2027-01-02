@@ -1,19 +1,44 @@
 package com.youtubearchiver.youtubearchiver.ui;
 
 import com.youtubearchiver.youtubearchiver.dataModel.CommentModel;
-import com.youtubearchiver.youtubearchiver.ui.customControl.CommentThreadControl;
+import javafx.geometry.Insets;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
-import javafx.scene.layout.Region;
+import org.kordamp.ikonli.fontawesome.FontAwesome;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 public class CommentThreadListCell extends ListCell<CommentModel>
 {
-    CommentThreadControl control;
-    boolean initialized;
+    CommentThreadPane control;
+    Label text;
+
+    private boolean initialized;
+    private final FontIcon closedIcon;
+    private final FontIcon openIcon;
 
     public CommentThreadListCell()
     {
-        this.control = new CommentThreadControl();
-        this.control.LoadFXML();
+        this.closedIcon = new FontIcon(FontAwesome.PLUS_SQUARE_O);
+        this.openIcon = new FontIcon(FontAwesome.MINUS_SQUARE_O);
+
+        this.control = new CommentThreadPane(0);
+        this.text = new Label();
+        //this.control.LoadFXML();
+
+        // Max Width Binding! (recursive)
+        //this.control.prefWidthProperty().bind(this.prefWidthProperty());
+
+        //this.control.maxWidthProperty().bind(this.maxWidthProperty());
+
+        //setGraphic(this.text);
+
+
+        this.initialized = false;
+
+        // Leave all the styling to the CSS
+        setPadding(new Insets(0));
+
+        getStyleClass().add("comment-thread-list-cell");
     }
 
     @Override
@@ -28,20 +53,9 @@ public class CommentThreadListCell extends ListCell<CommentModel>
         }
         else
         {
-            // Comment Thread Control:  Custom control for hosting an entire
-            //                          comment tree view.
-            //
-            if (!this.initialized)
-            {
-                // Build Tree
-                this.control.Initialize(item);
-                this.initialized = true;
-
-                this.control.setMaxHeight(Region.USE_COMPUTED_SIZE);
-                this.control.requestLayout();
-
-                setGraphic(this.control);
-            }
+            setGraphic(null);
+            this.control.set(item);
+            setGraphic(this.control);
         }
     }
 }

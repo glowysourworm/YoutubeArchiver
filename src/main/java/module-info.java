@@ -34,6 +34,7 @@ module com.youtubearchiver.youtubearchiver
     requires jdk.jfr;
     requires org.apache.httpcomponents.httpclient;
     requires proto.google.common.protos;
+    requires java.security.jgss;
 
     exports com.youtubearchiver.youtubearchiver;
     exports com.youtubearchiver.youtubearchiver.model;

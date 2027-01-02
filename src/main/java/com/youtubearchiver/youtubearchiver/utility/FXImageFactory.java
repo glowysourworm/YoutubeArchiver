@@ -2,8 +2,13 @@ package com.youtubearchiver.youtubearchiver.utility;
 
 import YoutubeArchiverDatabase.utility.ApplicationLog;
 import com.youtubearchiver.youtubearchiver.MainApplication;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.image.Image;
 import javafx.scene.image.WritableImage;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
+import org.kordamp.ikonli.fontawesome.FontAwesome;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.util.MissingResourceException;
 
@@ -34,6 +39,20 @@ public class FXImageFactory
             return new WritableImage(width, height);
 
         return image;
+    }
+
+    public static Image GetImage(FontAwesome icon, Paint fill, int iconSize)
+    {
+        var result = new FontIcon(icon);
+        result.setIconSize(iconSize);
+        result.setIconColor(fill);
+
+        // Ensure the background is transparent rather than solid white
+        var params = new SnapshotParameters();
+        params.setFill(Color.TRANSPARENT);
+
+        // Renders the node into a WritableImage
+        return result.snapshot(params, null);
     }
 
     /// Returns image resource for specified enumerated resource (image)

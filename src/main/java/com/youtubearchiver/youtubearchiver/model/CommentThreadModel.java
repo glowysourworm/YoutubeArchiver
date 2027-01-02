@@ -34,6 +34,8 @@ public class CommentThreadModel<T extends YoutubeArchiverEntityBase> extends Dis
 
     private void RebuildComments(List<CommentView> comments)
     {
+        var allCommentViews = new HashMap<String, CommentView>();
+
         this.rootComments.clear();
         this.allComments.clear();
 
@@ -42,6 +44,7 @@ public class CommentThreadModel<T extends YoutubeArchiverEntityBase> extends Dis
         {
             var commentModel = new CommentModel(comment);
 
+            allCommentViews.put(comment.id,comment);
             this.allComments.put(comment.GetId(), commentModel);
 
             if (comment.parentId == null)
@@ -55,16 +58,38 @@ public class CommentThreadModel<T extends YoutubeArchiverEntityBase> extends Dis
         //                     an incomplete tree depending on how the model is used)
         for (CommentView comment : comments)
         {
-            // -> Children (if parent is present)
             if (comment.parentId != null)
             {
-                var model = this.allComments.get(comment.GetId());
-                var parent = this.allComments.get(comment.parentId);
-
-                // Set Child / Set Parent
-                parent.getChildren().add(model);
-                model.setParent(parent);
+                // Recurse Upwards
+                LinkCommentsRecurse(comment, allCommentViews);
             }
+        }
+    }
+
+    private void LinkCommentsRecurse(CommentView commentView, HashMap<String, CommentView> allCommentViews)
+    {
+        CommentModel parentComment = commentView.parentId != null ? this.allComments.get(commentView.parentId) : null;
+
+        if (parentComment != null)
+        {
+            var comment = this.allComments.get(commentView.id);
+
+            // Recurse (already visited)
+            if (comment.getParent() != null)
+            {
+                // Recurse
+                LinkCommentsRecurse(allCommentViews.get(commentView.parentId),  allCommentViews);
+                return;
+            }
+
+            // -> Parent
+            comment.setParent(parentComment);
+
+            // -> Children
+            parentComment.getChildren().add(comment);
+
+            // Recurse
+            LinkCommentsRecurse(allCommentViews.get(commentView.parentId),  allCommentViews);
         }
     }
 }

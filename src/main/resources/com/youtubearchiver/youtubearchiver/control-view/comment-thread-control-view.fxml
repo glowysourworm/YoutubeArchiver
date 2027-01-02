@@ -1,19 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
+<?import com.youtubearchiver.youtubearchiver.ui.CommentPane?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.*?>
 
 <fx:root xmlns="http://javafx.com/javafx"
          xmlns:fx="http://javafx.com/fxml"
-         type="AnchorPane">
+         type="AnchorPane"
+         stylesheets="@../styles/style.css, @../styles/comment-thread.css"
+         styleClass="reply-list"
+         AnchorPane.bottomAnchor="0"
+         AnchorPane.leftAnchor="0"
+         AnchorPane.rightAnchor="0"
+         AnchorPane.topAnchor="0">
 
-    <TreeView fx:id="treeView"
+    <GridPane fx:id="container"
               AnchorPane.bottomAnchor="0"
               AnchorPane.leftAnchor="0"
               AnchorPane.rightAnchor="0"
-              AnchorPane.topAnchor="0" />
+              AnchorPane.topAnchor="0">
+
+        <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS" />
+        </columnConstraints>
+
+        <rowConstraints>
+            <RowConstraints />
+            <RowConstraints minHeight="0" />
+        </rowConstraints>
+
+        <Label fx:id="header" />
+
+        <CommentPane fx:id="replyList"
+                     GridPane.rowIndex="1"
+                     minHeight="0" />
+
+    </GridPane>
 
 </fx:root>

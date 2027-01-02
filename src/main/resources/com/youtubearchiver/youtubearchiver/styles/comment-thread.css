@@ -1,0 +1,56 @@
+.list-view .list-cell {
+    -fx-padding: 0px !important;
+}
+
+.comment-thread-list {
+
+}
+
+.comment-thread-list .comment-thread-list-cell {
+
+}
+
+.comment-thread-list .comment-thread-list-cell .comment-thread-pane {
+
+}
+
+.comment-thread-list .comment-thread-list-cell .comment-thread-pane .comment-pane {
+    /*
+    -fx-border-color: gray;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-background-color: rgba(230, 230, 230, 0.8);
+     */
+}
+
+.comment-thread-list .comment-thread-list-cell .comment-thread-pane .comment-pane .label {
+    -fx-font-family: "Roboto";
+    -fx-font-size: 14;
+}
+
+/* Selected item when the ListView is focused */
+.comment-thread-list .list-cell:filled:selected:focused {
+    -fx-background-color: #e6f0fa;
+}
+
+/* Selected item when the ListView loses focus */
+.comment-thread-list .list-cell:filled:selected {
+    -fx-background-color: #e6f0fa;
+}
+
+/* Optional: Hover effect for unselected items */
+.comment-thread-list .list-cell:filled:hover {
+    -fx-background-color: #e6f0fa;
+    -fx-text-fill: black;
+}
+.comment-thread-list .list-cell:empty:hover {
+    -fx-background-color: #e6f0fa;
+}
+
+.comment-thread-list .list-cell .label {
+    -fx-text-fill: gray;
+}
+.comment-thread-list .list-cell .text {
+    -fx-fill: #3F3F3F;
+}
